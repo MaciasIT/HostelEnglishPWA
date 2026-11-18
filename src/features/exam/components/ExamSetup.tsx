@@ -3,6 +3,9 @@ import { ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { useSmoothFocusScroll } from '@/hooks/useSmoothFocusScroll';
 import { useAppStore } from '@/store/useAppStore';
 import { ROLE_META } from '@/services/certificationCalculator';
+import { useIsPremium } from '@/hooks/useIsPremium';
+import { isProRole } from '@/utils/roleFilter';
+import UpgradeProModal from '@/components/UpgradeProModal';
 
 interface ExamSetupProps {
   onStart: (config: { limit: number; role: string; studentName: string }) => void;
@@ -18,14 +21,20 @@ const ROLES = [
   { value: 'mantenimiento', label: 'Mantenimiento', icon: '🔧' },
 ] as const;
 
+type ExamRoleValue = (typeof ROLES)[number]['value'];
+
 export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetupProps) {
   const prefs = useAppStore(state => state.prefs);
   const setPreferredRole = useAppStore(state => state.setPreferredRole);
   const saveStudentName = useAppStore(state => state.setStudentName);
+  const isPremium = useIsPremium();
+  const [proModalOpen, setProModalOpen] = useState(false);
 
   const langLabel = targetLanguage === 'eu' ? 'euskera' : 'inglés';
   const handleFocusScroll = useSmoothFocusScroll();
-  const [selectedRole, setSelectedRole] = useState(prefs.preferredRole || 'bar');
+  const [selectedRole, setSelectedRole] = useState<ExamRoleValue>(
+    (prefs.preferredRole as ExamRoleValue) || 'recepcion'
+  );
   const [studentName, setStudentName] = useState(prefs.studentName || '');
   const [isRoleCert, setIsRoleCert] = useState(true);
 
@@ -40,6 +49,22 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
       saveStudentName(studentName);
     }
   }, [studentName, saveStudentName]);
+
+  const handleRoleSelect = (roleVal: ExamRoleValue) => {
+    if (!isPremium && isProRole(roleVal)) {
+      setProModalOpen(true);
+      return;
+    }
+    setSelectedRole(roleVal);
+  };
+
+  const handleToggleExamType = (roleCert: boolean) => {
+    if (!roleCert && !isPremium) {
+      setProModalOpen(true);
+      return;
+    }
+    setIsRoleCert(roleCert);
+  };
 
   const handleStart = () => {
     if (isRoleCert) {
@@ -61,17 +86,17 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
           <button
             type="button"
             aria-pressed={!isRoleCert}
-            onClick={() => setIsRoleCert(false)}
+            onClick={() => handleToggleExamType(false)}
             className={`min-h-11 flex-1 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${
               !isRoleCert ? 'bg-surface/10 text-primary shadow-lg' : 'text-tertiary hover:text-primary'
             }`}
           >
-            Examen Global
+            Examen Global {!isPremium && <span className="ml-1 text-xs" aria-hidden="true">🔒</span>}
           </button>
           <button
             type="button"
             aria-pressed={isRoleCert}
-            onClick={() => setIsRoleCert(true)}
+            onClick={() => handleToggleExamType(true)}
             className={`min-h-11 flex-1 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${
               isRoleCert ? 'bg-accent text-on-accent shadow-lg' : 'text-tertiary hover:text-on-accent'
             }`}
@@ -101,22 +126,31 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
                 Selecciona tu puesto
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {ROLES.map(role => (
-                  <button
-                    key={role.value}
-                    type="button"
-                    aria-pressed={selectedRole === role.value}
-                    onClick={() => setSelectedRole(role.value)}
-                    className={`min-h-20 p-3 sm:p-4 rounded-2xl border-2 transition-all text-center ${
-                      selectedRole === role.value
-                        ? 'bg-accent/20 border-accent text-primary'
-                        : 'bg-surface/5 border-border/10 text-tertiary hover:border-border/30 hover:text-primary'
-                    }`}
-                  >
-                    <span className="text-2xl block mb-1">{role.icon}</span>
-                    <span className="text-[11px] font-bold leading-tight block">{role.label}</span>
-                  </button>
-                ))}
+                {ROLES.map(role => {
+                  const isLocked = isProRole(role.value) && !isPremium;
+                  return (
+                    <button
+                      key={role.value}
+                      type="button"
+                      aria-pressed={selectedRole === role.value}
+                      aria-label={`${role.label}${isLocked ? ' (Exclusivo Pro)' : ''}`}
+                      onClick={() => handleRoleSelect(role.value)}
+                      className={`min-h-20 p-3 sm:p-4 rounded-2xl border-2 transition-all text-center relative ${
+                        selectedRole === role.value
+                          ? 'bg-accent/20 border-accent text-primary'
+                          : 'bg-surface/5 border-border/10 text-tertiary hover:border-border/30 hover:text-primary'
+                      }`}
+                    >
+                      <span className="text-2xl block mb-1">{role.icon}</span>
+                      <span className="text-[11px] font-bold leading-tight block">{role.label}</span>
+                      {isLocked && (
+                        <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-accent/20 text-accent-text border border-accent/30 mt-1 inline-block">
+                          PRO 🔒
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -159,6 +193,7 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
         <div>Por Rol</div>
         <div>70% Mínimo</div>
       </div>
+      <UpgradeProModal isOpen={proModalOpen} onClose={() => setProModalOpen(false)} />
     </div>
   );
 }

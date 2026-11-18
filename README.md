@@ -16,6 +16,13 @@
 
 ➡️ **[Visita la Demo en Vivo](https://maciasit.github.io/HostelEnglishPWA/)** ⬅️
 
+> [!NOTE]
+> **Versión Básica vs. Versión Pro (Por Invitación):**
+> - **Versión Básica (Abierta al público):** Acceso completo a los departamentos de **Recepción** y **Restaurante** (biblioteca de frases, flashcards con FSRS-6, retos diarios y roleplays con IA).
+> - **Versión Pro (Por Invitación):** Desbloquea los departamentos de **Barra & Coctelería**, **Pisos & Limpieza** y **Mantenimiento Técnico**, la vista combinada "Todo", el generador de imprevistos procedurales y el **Examen de Certificación con Diploma QR**.
+>
+> Esta aplicación es un proyecto personal sin fines comerciales ni pasarelas de pago. Si eres profesional de hostelería o conocido y te interesa la versión completa, escríbeme a **[michelmacias.it@gmail.com](mailto:michelmacias.it@gmail.com?subject=Invitaci%C3%B3n%20HostelIngl%C3%A9s%20Pro)** y te enviaré un código de activación personal.
+
 ---
 
 ## 🎨 Identidad Visual 2026: «Cyber-Hospitality & Tech»
@@ -155,7 +162,7 @@ El proyecto cuenta con un pipeline automatizado de integración y entrega contin
 
 Este proyecto está distribuido bajo la licencia **GNU Affero General Public License v3.0 (AGPL-3.0)**. Garantiza la libertad de uso, estudio y colaboración abierta para la comunidad.
 
-⚠️ **Uso Comercial:** Para implantaciones privadas, marcas blancas o despliegues empresariales cerrados, consulta los términos en la [Licencia Comercial](docs/LICENCIA-COMERCIAL.md) o ponte en contacto con el autor.
+⚠️ **Uso Comercial y Activaciones Pro:** Este proyecto no se comercializa como producto SaaS ni de suscripción. El acceso Pro para la plantilla completa se gestiona mediante invitación personal y activación offline. Para cualquier colaboración, consulta o solicitud de activación, contacta con el autor en **[michelmacias.it@gmail.com](mailto:michelmacias.it@gmail.com)**.
 
 ---
 

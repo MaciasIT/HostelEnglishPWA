@@ -13,11 +13,11 @@ describe('UpgradeProModal', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('muestra ventajas y enlace de compra', () => {
+  it('muestra ventajas y enlace de invitación', () => {
     render(<UpgradeProModal isOpen onClose={() => {}} />);
     expect(screen.getByText(/Roleplay ilimitado/i)).toBeTruthy();
     expect(screen.getByText(/Diploma con QR/i)).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Obtener Pase Pro/i })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Pedir invitación/i })).toBeTruthy();
   });
 
   it('muestra error con clave vacía', async () => {

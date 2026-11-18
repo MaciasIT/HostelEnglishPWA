@@ -13,13 +13,14 @@ import {
 } from '@heroicons/react/24/outline';
 
 export const PRO_PURCHASE_URL: string =
-  (import.meta.env.VITE_PRO_PURCHASE_URL as string | undefined) || 'https://hostelenglish.app/pro';
+  (import.meta.env.VITE_PRO_PURCHASE_URL as string | undefined) ||
+  'mailto:michelmacias.it@gmail.com?subject=Invitaci%C3%B3n%20HostelIngl%C3%A9s%20Pro&body=Hola%20Michel,%20me%20gustar%C3%ADa%20solicitar%20un%20c%C3%B3digo%20de%20invitaci%C3%B3n%20para%20la%20versi%C3%B3n%20completa%20Pro%20de%20HostelIngl%C3%A9s.';
 
 const BENEFITS = [
-  { icon: BuildingOffice2Icon, text: 'Todos los departamentos desbloqueados' },
-  { icon: ChatBubbleLeftRightIcon, text: 'Roleplay ilimitado' },
+  { icon: BuildingOffice2Icon, text: 'Bar, Limpieza y Mantenimiento desbloqueados' },
+  { icon: ChatBubbleLeftRightIcon, text: 'Roleplay ilimitado con imprevistos' },
   { icon: MicrophoneIcon, text: 'Scoring fonético de pronunciación' },
-  { icon: QrCodeIcon, text: 'Diploma con QR verificable' },
+  { icon: QrCodeIcon, text: 'Diploma con QR verificable para CV' },
 ];
 
 interface UpgradeProModalProps {
@@ -173,14 +174,17 @@ const UpgradeProModal: React.FC<UpgradeProModalProps> = ({ isOpen, onClose }) =>
               </button>
             </form>
 
-            <a
-              href={PRO_PURCHASE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 block text-center text-sm font-bold text-accent-text hover:underline"
-            >
-              Obtener Pase Pro
-            </a>
+            <div className="mt-4 pt-3 border-t border-border/10 text-center space-y-1">
+              <p className="text-xs text-tertiary">
+                La versión abierta incluye Recepción y Restaurante. Acceso Pro por invitación personal.
+              </p>
+              <a
+                href={PRO_PURCHASE_URL}
+                className="inline-block text-xs font-bold text-accent-text hover:underline"
+              >
+                Pedir invitación a Michel por email &rarr;
+              </a>
+            </div>
           </>
         )}
       </div>
