@@ -387,6 +387,7 @@ function RoleplaySession({ session, accent, onExit, onRegenerate }: RoleplaySess
           <RoleplayControls
             isListening={ctrl.isListening}
             asrSupported={ctrl.asrSupported}
+            micPermissionError={ctrl.micPermissionError}
             disabled={ctrl.phase === 'thinking'}
             onToggleListening={ctrl.actions.toggleListening}
             onSubmitText={ctrl.actions.submitText}

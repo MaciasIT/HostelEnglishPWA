@@ -61,6 +61,7 @@ export interface RoleplayController {
   isListening: boolean;
   asrSupported: boolean;
   asrError: string | null;
+  micPermissionError: string | null;
   /** Pista sugerida tras inactividad; `null` si aún no se ha generado. */
   hint: RoleplayHint | null;
   /** Si la pista debe mostrarse (inactividad detectada y no descartada). */
@@ -366,6 +367,8 @@ export function useRoleplayController(
     isListening: asr.isListening,
     asrSupported: asr.browserSupportsSpeechRecognition,
     asrError: asr.error,
+    // H-06: solo el error de permiso de micrófono denegado se muestra al alumno.
+    micPermissionError: asr.error?.startsWith('Permiso denegado') ? asr.error : null,
     hint,
     hintVisible,
     turnFeedback,

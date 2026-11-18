@@ -6,6 +6,7 @@ interface DictationInputProps {
   isListening: boolean;
   transcript: string;
   browserSupportsSpeechRecognition: boolean;
+  micPermissionError?: string | null;
   onChange: (val: string) => void;
   onCheck: () => void;
   onToggleListening: () => void;
@@ -16,6 +17,7 @@ export default function DictationInput({
   isListening,
   transcript,
   browserSupportsSpeechRecognition,
+  micPermissionError = null,
   onChange,
   onCheck,
   onToggleListening
@@ -74,6 +76,11 @@ export default function DictationInput({
           <MicrophoneIcon className={`w-8 h-8 ${isListening ? 'animate-pulse' : ''}`} aria-hidden="true" />
         </button>
       </div>
+      {micPermissionError && (
+        <p role="alert" className="text-error-text text-sm text-center">
+          {micPermissionError}
+        </p>
+      )}
     </div>
   );
 }
