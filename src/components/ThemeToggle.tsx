@@ -42,7 +42,7 @@ const ThemeToggle: React.FC = () => {
             title={label}
             onClick={() => setTheme(value)}
             className={`p-1.5 rounded-full transition-colors active:scale-95 ${
-              theme === value ? 'bg-accent text-white' : 'text-primary hover:bg-surface/10'
+              theme === value ? 'bg-accent text-white' : 'text-on-accent hover:bg-surface/10'
             }`}
           >
             <Icon className="w-4 h-4" />

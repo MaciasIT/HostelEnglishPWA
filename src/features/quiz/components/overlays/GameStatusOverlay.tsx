@@ -90,7 +90,7 @@ const GameStatusOverlay: React.FC<GameStatusOverlayProps> = ({
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={onRetry}
-              className="w-full bg-accent text-primary font-black py-5 rounded-2xl shadow-[0_10px_30px_rgba(230,126,34,0.4)] flex items-center justify-center gap-3 hover:brightness-110 transition-all uppercase tracking-widest text-lg"
+              className="w-full bg-accent text-on-accent font-black py-5 rounded-2xl shadow-[0_10px_30px_rgba(230,126,34,0.4)] flex items-center justify-center gap-3 hover:brightness-110 transition-all uppercase tracking-widest text-lg"
             >
               <ArrowPathIcon className="w-6 h-6" />
               REINTENTAR

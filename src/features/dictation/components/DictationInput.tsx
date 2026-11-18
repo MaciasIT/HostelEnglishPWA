@@ -56,7 +56,7 @@ export default function DictationInput({
       <div className="flex gap-4">
         <button
           onClick={onCheck}
-          className="flex-[2] bg-accent hover:brightness-110 text-primary font-black py-5 px-6 rounded-2xl text-lg transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3"
+          className="flex-[2] bg-accent hover:brightness-110 text-on-accent font-black py-5 px-6 rounded-2xl text-lg transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3"
           aria-label="Comprobar respuesta"
         >
           <CheckCircleIcon className="w-6 h-6" aria-hidden="true" />

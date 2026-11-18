@@ -16,7 +16,7 @@ export default function FlashcardControls({ onNext, onPrev, onShuffle }: Flashca
       </button>
       <button
         onClick={onShuffle}
-        className="p-4 bg-accent text-primary rounded-2xl font-bold hover:brightness-110 active:scale-95 transition-all shadow-lg text-sm uppercase tracking-tighter"
+        className="p-4 bg-accent text-on-accent rounded-2xl font-bold hover:brightness-110 active:scale-95 transition-all shadow-lg text-sm uppercase tracking-tighter"
         aria-label="Mezclar mazo aleatoriamente"
       >
         Mezclar

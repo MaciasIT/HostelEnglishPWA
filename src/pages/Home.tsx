@@ -18,7 +18,7 @@ const DEPARTMENTS = [
 const METRICS = [
   { value: '100%', label: 'On-Device (Zero Server Lag)' },
   { value: 'FSRS-6', label: 'Algoritmo FSRS-6' },
-  { value: '20+', label: 'Escenarios Roleplay' },
+  { value: '30+', label: 'Escenarios Roleplay' },
   { value: 'QR', label: 'Certificaciones QR' },
 ];
 
@@ -29,10 +29,10 @@ function HeroShowcase() {
   const [listening, setListening] = useState(false);
 
   return (
-    <div className="relative mx-auto w-full max-w-md">
+    <div className="relative mx-auto w-full max-w-full sm:max-w-md">
       <div className="absolute -inset-6 bg-accent/20 blur-3xl rounded-full" aria-hidden="true" />
 
-      <div className="relative bg-surface/70 backdrop-blur-xl border border-border rounded-2xl sm:rounded-[2rem] p-4 sm:p-5 shadow-2xl space-y-3 sm:space-y-4">
+      <div className="relative bg-surface/70 backdrop-blur-xl border border-border rounded-2xl sm:rounded-[2rem] p-3.5 sm:p-5 shadow-2xl space-y-3 sm:space-y-4">
         {/* Racha diaria */}
         <div className="flex items-center justify-between">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/15 border border-accent/30 text-accent-text font-black text-xs sm:text-sm tracking-wide">
@@ -104,7 +104,7 @@ export default function Home() {
   return (
     <div className="text-primary min-h-screen bg-background overflow-x-hidden">
       {/* Hero */}
-      <section className="relative pt-4 sm:pt-10 lg:pt-14 pb-10 sm:pb-16 px-4 sm:px-6 overflow-hidden">
+      <section className="relative pt-4 sm:pt-10 lg:pt-14 pb-10 sm:pb-16 px-3 sm:px-6 overflow-hidden">
         <div className="absolute -top-24 -left-24 w-72 sm:w-96 h-72 sm:h-96 bg-emerald-500/20 blur-[120px] rounded-full" aria-hidden="true" />
         <div className="absolute bottom-0 -right-24 w-72 sm:w-96 h-72 sm:h-96 bg-cyan-500/15 blur-[120px] rounded-full" aria-hidden="true" />
 
@@ -124,17 +124,17 @@ export default function Home() {
               Practica frases, roleplays y pronunciación con feedback instantáneo, sin servidores y sin esperas.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full max-w-full">
               <Link
                 to="/dashboard"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 text-slate-950 font-black shadow-lg shadow-emerald-500/25 py-3.5 px-6 sm:py-4 sm:px-10 rounded-2xl text-base sm:text-lg tracking-wider sm:tracking-widest transition-all active:scale-95"
+                className="w-full max-w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 text-slate-950 font-black shadow-lg shadow-emerald-500/25 py-3.5 px-4 sm:px-10 rounded-2xl text-base sm:text-lg tracking-wide sm:tracking-widest transition-all active:scale-95"
               >
                 EMPEZAR AHORA
                 <ArrowRightIcon className="w-5 h-5" aria-hidden="true" />
               </Link>
               <Link
                 to="/progreso"
-                className="w-full sm:w-auto bg-surface/60 hover:bg-surface-elevated text-primary font-bold py-3.5 px-6 sm:py-4 sm:px-10 rounded-2xl text-base sm:text-lg border border-border transition-all text-center tracking-wider sm:tracking-widest"
+                className="w-full max-w-full sm:w-auto bg-surface/60 hover:bg-surface-elevated text-primary font-bold py-3.5 px-4 sm:px-10 rounded-2xl text-base sm:text-lg border border-border transition-all text-center tracking-wide sm:tracking-widest"
               >
                 MI PROGRESO
               </Link>

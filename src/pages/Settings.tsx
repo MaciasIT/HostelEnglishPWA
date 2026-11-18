@@ -89,7 +89,7 @@ const Settings = () => {
                     <button
                         type="button"
                         onClick={() => setRoleModalOpen(true)}
-                        className="bg-accent text-primary px-6 py-3 rounded-2xl font-black shadow-lg hover:brightness-110 active:scale-95 transition-all"
+                        className="bg-accent text-on-accent px-6 py-3 rounded-2xl font-black shadow-lg hover:brightness-110 active:scale-95 transition-all"
                     >
                         Cambiar rol
                     </button>
@@ -168,7 +168,7 @@ const Settings = () => {
                                         }
                                     }}
                                     disabled={isTesting}
-                                    className="w-full py-3 px-4 bg-accent text-primary rounded-xl font-bold flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-md disabled:opacity-50"
+                                    className="w-full py-3 px-4 bg-accent text-on-accent rounded-xl font-bold flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-md disabled:opacity-50"
                                 >
                                     <SpeakerWaveIcon className="w-5 h-5" />
                                     <span>{isTesting ? 'Reproduciendo...' : `Probar motor TTS (${targetLanguage === 'eu' ? 'Euskera' : 'Inglés'})`}</span>
@@ -222,7 +222,7 @@ const Settings = () => {
                     <h4 id="transfer-title" className="text-xl font-black text-primary mb-2">Cambiar de dispositivo</h4>
                     <p className="text-tertiary text-sm mb-4">Lleva tu racha, licencia y progreso a otro móvil u ordenador sin cuentas ni servidores.</p>
                     <div className="flex flex-col sm:flex-row gap-3">
-                        <button onClick={() => setTransferMode('send')} className="px-5 py-3 rounded-xl bg-accent text-primary font-black">Pasar a otro dispositivo</button>
+                        <button onClick={() => setTransferMode('send')} className="px-5 py-3 rounded-xl bg-accent text-on-accent font-black">Pasar a otro dispositivo</button>
                         <button onClick={() => setTransferMode('receive')} className="px-5 py-3 rounded-xl bg-surface/10 text-primary font-black">Recibir desde otro dispositivo</button>
                     </div>
                 </section>

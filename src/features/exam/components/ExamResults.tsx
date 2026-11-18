@@ -104,7 +104,7 @@ export default function ExamResults({
         <div className="flex flex-col gap-4">
           <button
             onClick={onRestart}
-            className="bg-accent text-primary font-black py-5 rounded-2xl text-xl shadow-2xl hover:brightness-110 active:scale-95 transition-all tracking-widest uppercase"
+            className="bg-accent text-on-accent font-black py-5 rounded-2xl text-xl shadow-2xl hover:brightness-110 active:scale-95 transition-all tracking-widest uppercase"
           >
             Nuevo Examen
           </button>

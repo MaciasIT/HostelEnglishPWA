@@ -24,7 +24,7 @@ const LanguageSelector: React.FC = () => {
                     aria-checked={targetLanguage === lang.code}
                     aria-label={`Aprender en ${lang.label}`}
                     className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${targetLanguage === lang.code
-                            ? 'bg-accent text-primary shadow-lg'
+                            ? 'bg-accent text-on-accent shadow-lg'
                             : 'text-tertiary hover:text-primary hover:bg-surface/5'
                         }`}
                 >

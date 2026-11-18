@@ -33,7 +33,7 @@ export const createDataSlice: StateCreator<DataSlice> = (set, get) => ({
   loadFrases: async () => {
     if (get().frasesLoaded) return;
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}data/hostelenglish_dataset_clean.json?v=${Date.now()}`);
+      const res = await fetch(`${import.meta.env.BASE_URL}data/hostelenglish_dataset_clean.json`);
       const data = await res.json();
       set({ frases: data.phrases || [], frasesLoaded: true });
       get().initializeCategories();
@@ -45,7 +45,7 @@ export const createDataSlice: StateCreator<DataSlice> = (set, get) => ({
   loadConversations: async () => {
     if (get().conversationsLoaded) return;
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}data/conversations_extended_v4.json?v=${Date.now()}`);
+      const res = await fetch(`${import.meta.env.BASE_URL}data/conversations_extended_v4.json`);
       const data = await res.json();
       set({ conversations: data.conversations || [], conversationsLoaded: true });
       get().initializeCategories();

@@ -68,7 +68,7 @@ const Flashcard: React.FC<FlashcardProps> = ({ phrase }) => {
           </div>
           <button
             onClick={(e) => handlePlayAudio('target', e)}
-            className="p-5 bg-accent text-primary rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all mb-8"
+            className="p-5 bg-accent text-on-accent rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all mb-8"
           >
             <SpeakerWaveIcon className="w-8 h-8" />
           </button>

@@ -124,7 +124,7 @@ const UpgradeProModal: React.FC<UpgradeProModalProps> = ({ isOpen, onClose }) =>
             <button
               type="button"
               onClick={onClose}
-              className="mt-4 px-6 py-3 rounded-2xl bg-accent text-primary font-bold hover:scale-105 active:scale-95 transition-transform"
+              className="mt-4 px-6 py-3 rounded-2xl bg-accent text-on-accent font-bold hover:scale-105 active:scale-95 transition-transform"
             >
               Continuar
             </button>
@@ -167,7 +167,7 @@ const UpgradeProModal: React.FC<UpgradeProModalProps> = ({ isOpen, onClose }) =>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full px-6 py-3 rounded-2xl bg-accent text-primary font-bold hover:brightness-110 active:scale-95 transition disabled:opacity-50"
+                className="w-full px-6 py-3 rounded-2xl bg-accent text-on-accent font-bold hover:brightness-110 active:scale-95 transition disabled:opacity-50"
               >
                 {loading ? 'Validando…' : 'Activar'}
               </button>

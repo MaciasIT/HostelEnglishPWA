@@ -73,7 +73,7 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
             aria-pressed={isRoleCert}
             onClick={() => setIsRoleCert(true)}
             className={`min-h-11 flex-1 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${
-              isRoleCert ? 'bg-accent text-primary shadow-lg' : 'text-tertiary hover:text-primary'
+              isRoleCert ? 'bg-accent text-on-accent shadow-lg' : 'text-tertiary hover:text-on-accent'
             }`}
           >
             Certificación por Rol
@@ -141,7 +141,7 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
         <div className="space-y-4">
           <button
             onClick={handleStart}
-            className="w-full min-h-14 bg-accent hover:brightness-110 text-primary font-black py-4 rounded-2xl text-xl shadow-lg transition-all active:scale-95"
+            className="w-full min-h-14 bg-accent hover:brightness-110 text-on-accent font-black py-4 rounded-2xl text-xl shadow-lg transition-all active:scale-95"
           >
             {isRoleCert ? 'Iniciar Certificación' : 'Comenzar Examen'}
           </button>
