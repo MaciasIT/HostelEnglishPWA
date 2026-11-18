@@ -11,9 +11,11 @@ export const initNotifications = (): void => {
         const showWelcome = async () => {
             try {
                 const title = '¡Bienvenido a HostelEnglish!';
+                const base = import.meta.env.BASE_URL || '/';
                 const options: NotificationOptions = {
                     body: 'Recibe novedades y recordatorios para mejorar tu inglés.',
-                    icon: '/favicon.ico'
+                    icon: `${base}icons/pwa-192x192.png`,
+                    badge: `${base}icons/pwa-192x192.png`
                 };
 
                 // En móviles Android/iOS, 'new Notification()' lanza TypeError: Illegal constructor.
