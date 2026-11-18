@@ -1,0 +1,4 @@
+{
+  "mutation": "off",
+  "mutation_reason": "scripts/ son herramientas internas CLI sin tests unitarios y la app es frontend React/TS"
+}

@@ -5,6 +5,13 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.4] - sin fecha de publicación (pendiente de decisión de Michel)
+### Changed
+- Cifras de documentación verificadas con comandos: 892 frases, 103 diálogos, 2180 tests unitarios (vitest run, 320 ficheros). Los badges de README se han corregido.
+- Insignia "WCAG AAA (7:1)" retirada del README: no está verificada (ver informe de auditoría).
+### Notes
+- Versión en package.json y package-lock.json: 2.6.4. Esta entrada documenta la versión que ya figura en esos ficheros.
+
 ## [2.6.3] - 2026-11-02
 ### Added
 - **Edge LLM Proxy**: Integration with Cloudflare Workers proxy (`puestoya-plano-ia`) forwarding to Nous Research API (`meta-llama/llama-3.3-70b-instruct`) with streaming SSE.

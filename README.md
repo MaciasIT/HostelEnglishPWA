@@ -2,14 +2,14 @@
 
 ![CI/CD](https://github.com/MaciasIT/HostelEnglishPWA/actions/workflows/deploy.yml/badge.svg)
 [![Version](https://img.shields.io/badge/version-2.6.4-emerald?style=for-the-badge)](https://github.com/MaciasIT/HostelEnglishPWA/releases)
-[![Accessibility](https://img.shields.io/badge/WCAG_AAA-Certified_(7:1)-blue?style=for-the-badge&logo=w3c)](https://www.w3.org/WAI/WCAG21/quickref/?currentsidebar=%23col_customize&levels=aaa)
+
 [![Security](https://img.shields.io/badge/Security-Audit_Passed-green?style=for-the-badge&logo=shield)](./AUDITORIA_360_HostelEnglishPWA.md)
 [![React](https://img.shields.io/badge/React-19.0.0-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.0.16-646CFF?style=for-the-badge&logo=vite)](https://vitejs.dev/)
 [![Tailwind](https://img.shields.io/badge/Tailwind-4.0.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/Tests-603%20Passed-success?style=for-the-badge&logo=vitest)](https://vitest.dev/)
-[![E2E Playwright](https://img.shields.io/badge/E2E-30%20Passed-success?style=for-the-badge&logo=playwright)](https://playwright.dev/)
+[![Tests](https://img.shields.io/badge/Tests-2180%20Passed-success?style=for-the-badge&logo=vitest)](https://vitest.dev/)
+[![E2E Playwright](https://img.shields.io/badge/E2E-24%20casos-success?style=for-the-badge&logo=playwright)](https://playwright.dev/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge)](https://www.gnu.org/licenses/agpl-3.0)
 
 **HostelInglés** es una Progressive Web App (PWA) interactiva y offline-first de nivel profesional, diseñada específicamente para capacitar al personal de hostelería en el dominio del inglés y euskera aplicados a situaciones laborales reales. Combina diseño de vanguardia, inteligencia artificial on-device, síntesis de voz neuronal y rigor pedagógico.
@@ -23,7 +23,7 @@
 La aplicación ha sido rediseñada desde sus cimientos bajo una dirección de arte moderna, profesional y de alta gama:
 - **Atmósfera:** Base carbón mate profundo (`#090D12`), tarjetas y superficies en `#121820` / `#182230`, y acentos verde esmeralda eléctrico (`#10B981` / `#34D399`) combinados con sutiles toques cian.
 - **Home Dinámica:** Nueva portada interactiva que sustituye los assets estáticos por un panel de control con métricas en vivo, accesos rápidos por departamento y selector de modos de estudio.
-- **Dashboard & Gamificación:** Visualización de rachas con badges dinámicos en llamas, progreso diario, métricas de fluidez y contraste optimizado según estándares **WCAG AAA**.
+- **Dashboard & Gamificación:** Visualización de rachas con badges dinámicos en llamas, progreso diario, métricas de fluidez y contraste optimizado según estándares **WCAG** (pendiente de verificación AA/AAA, ver informe de auditoría).
 
 ---
 
@@ -48,8 +48,8 @@ HostelInglés implementa una arquitectura híbrida pionera que prioriza la compu
 
 ## ✨ Funcionalidades y Corpus Lingüístico
 
-- 📊 **Corpus Enriquecido (770+ frases):** Vocabulario integral clasificado por áreas operativas: Recepción, Bar/Cafetería, Sala, Cocina/Alérgenos, Pisos y Asistencia Técnica.
-- 💬 **100+ Diálogos Interactivos:** Escenarios de nivel A2 a B2 que abarcan gestión de quejas graves, protocolos de intoxicación o alergia cruzada, check-in VIP y peticiones complejas.
+- 📊 **Corpus Enriquecido (892 frases):** Vocabulario integral clasificado por áreas operativas: Recepción, Bar/Cafetería, Sala, Cocina/Alérgenos, Pisos y Asistencia Técnica.
+- 💬 **103 Diálogos Interactivos:** Escenarios de nivel A2 a B2 que abarcan gestión de quejas graves, protocolos de intoxicación o alergia cruzada, check-in VIP y peticiones complejas.
 - 🌐 **Matriz de Variantes Regionales:** Diccionario integrado con 41 equivalencias críticas entre inglés británico, americano y australiano (*bill/check*, *aubergine/eggplant*, *chips/fries/crisps*).
 - 🧠 **Repetición Espaciada Inteligente (FSRS):** Algoritmo basado en el modelo *Free Spaced Repetition Scheduler* para optimizar los intervalos de retención de la memoria a largo plazo.
 - 🎮 **Gamificación y Modos de Aprendizaje:**
@@ -138,7 +138,7 @@ npm run preview
 | **Audio** | Piper TTS + Web Speech API | Arquitectura jerárquica con caché local |
 | **PWA & Offline** | vite-plugin-pwa / Workbox | Service Worker con precaché de 12 MiB para modelos |
 | **Persistencia** | IndexedDB (`idb`) | Almacenamiento local de progreso, métricas y licencias |
-| **Testing** | Vitest + RTL + Playwright | **83 suites / 545 tests** unitarios e integración (100% verdes) |
+| **Testing** | Vitest + RTL + Playwright | **320 ficheros / 2180 tests** unitarios e integración (vitest run, verificado) |
 
 ---
 
@@ -146,7 +146,7 @@ npm run preview
 
 El proyecto cuenta con un pipeline automatizado de integración y entrega continua en GitHub Actions:
 - **Node.js 22 LTS**: Entorno de ejecución estandarizado.
-- **Quality Gates**: Auditoría de dependencias (`--audit-level=critical`), verificación estricta de tipos (`tsc -b`), linter de código y ejecución de los 545 tests unitarios.
+- **Quality Gates**: Auditoría de dependencias (`--audit-level=critical`), verificación estricta de tipos (`tsc -b`), linter de código y ejecución de los 2180 tests unitarios.
 - **Despliegue Continuo**: Compilación optimizada y publicación instantánea en GitHub Pages.
 
 ---
