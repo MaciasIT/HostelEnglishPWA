@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { countDueReviews } from '@/services/badgeService';
 import { useSmoothFocusScroll } from '@/hooks/useSmoothFocusScroll';
 import { useAppStore, useShallow } from '@/store/useAppStore';
+import type { Phrase } from '@/store/types';
 import PhraseCard from '@/components/PhraseCard';
 import VoiceSettings from '@/components/VoiceSettings';
 import {
@@ -49,7 +50,7 @@ export default function Frases() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isSessionActive, setIsSessionActive] = useState(false);
-  const [activePhrases, setActivePhrases] = useState<any[]>([]);
+  const [activePhrases, setActivePhrases] = useState<Phrase[]>([]);
 
   useEffect(() => {
     if (frases.length === 0) loadFrases();
@@ -189,10 +190,10 @@ export default function Frases() {
                   <p className="text-tertiary mb-6 sm:mb-10 text-sm sm:text-base">Hemos encontrado <span className="text-accent-text font-bold">{filteredFrases.length}</span> frases según tus filtros.</p>
 
                   <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
-                    {[10, 25, 'all'].map(size => (
+                    {([10, 25, 'all'] as const).map(size => (
                       <button
                         key={size}
-                        onClick={() => startStudySession(size as any)}
+                        onClick={() => startStudySession(size)}
                         className={`px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-black uppercase tracking-wider sm:tracking-widest transition-all active:scale-95 shadow-xl flex items-center gap-2 text-sm sm:text-base ${size === 'all' ? 'bg-accent text-primary' : 'bg-surface/10 text-primary hover:bg-surface/20'}`}
                       >
                         <PlayIcon className="w-5 h-5" />

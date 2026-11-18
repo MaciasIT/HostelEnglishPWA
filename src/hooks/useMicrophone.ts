@@ -6,7 +6,7 @@ export async function requestMicrophonePermission(): Promise<boolean> {
   try {
     await navigator.mediaDevices.getUserMedia({ audio: true });
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }

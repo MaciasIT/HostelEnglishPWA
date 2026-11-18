@@ -230,7 +230,7 @@ export function useWorkerSearch({
             setResults(results);
             setIsSearching(false);
             setError(null);
-          } catch (err) {
+          } catch {
             setError('Búsqueda fallida en fallback');
             setIsSearching(false);
           }

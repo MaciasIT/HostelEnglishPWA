@@ -43,10 +43,10 @@ describe('App', () => {
   });
 
   it('should render the main application without crashing', () => {
-    vi.mocked(useAppStore).mockImplementation((selector: any) => {
+    vi.mocked(useAppStore).mockImplementation(((selector?: (state: typeof mockState) => unknown) => {
       if (typeof selector === 'function') return selector(mockState);
       return mockState;
-    });
+    }) as never);
 
     render(<App />);
     // screen.debug(); // For local debugging

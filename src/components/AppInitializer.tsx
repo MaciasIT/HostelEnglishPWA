@@ -10,7 +10,7 @@ import { initBadgeService } from '@/services/badgeService';
 const HYDRATION_TIMEOUT_MS = 2500;
 
 const AppInitializer = ({ children }: { children: ReactNode }) => {
-    const [hasHydrated, setHasHydrated] = useState(false);
+    const [hasHydrated, setHasHydrated] = useState(() => useAppStore.persist.hasHydrated());
     const { frasesLoaded, conversationsLoaded, initializeCategories, loadFrases, loadConversations } = useAppStore();
 
     const finish = useCallback(() => {
@@ -31,10 +31,6 @@ const AppInitializer = ({ children }: { children: ReactNode }) => {
         const unsub = useAppStore.persist.onFinishHydration(() => {
             finish();
         });
-
-        if (useAppStore.persist.hasHydrated()) {
-            finish();
-        }
 
         const timeout = setTimeout(() => {
             if (!hasHydrated) {

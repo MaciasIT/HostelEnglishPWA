@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import Frases from './Frases';
-import { useAppStore } from '@/store/useAppStore';
+import { useAppStore, type AppState } from '@/store/useAppStore';
 import { MemoryRouter } from 'react-router';
 
 // Mock a parte del store para evitar warnings de Zustand
@@ -36,10 +36,10 @@ const mockState = {
 };
 
 // --- Helper para renderizar con estado inicial ---
-const renderFrasesComponent = (initialState: any = mockState) => {
-  vi.mocked(useAppStore).mockImplementation((selector: any) => {
+const renderFrasesComponent = (initialState: typeof mockState = mockState) => {
+  vi.mocked(useAppStore).mockImplementation((selector?: (state: AppState) => unknown) => {
     if (selector) {
-      return selector(initialState);
+      return selector(initialState as unknown as AppState);
     }
     return initialState;
   });

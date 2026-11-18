@@ -3,15 +3,15 @@ import { vi, expect, describe, it, beforeEach } from 'vitest';
 import ConversationDetail from './ConversationDetail';
 
 // Mock speechSynthesis API
-(globalThis as any).speechSynthesis = {
+(globalThis as unknown as Record<string, unknown>).speechSynthesis = {
   speak: vi.fn(),
   cancel: vi.fn(),
   getVoices: () => [{ voiceURI: 'test', name: 'Test', lang: 'en-US' }],
   addEventListener: vi.fn(),
   removeEventListener: vi.fn(),
-} as any;
+};
 
-(globalThis as any).SpeechSynthesisUtterance = function (text: string) {
+(globalThis as unknown as Record<string, unknown>).SpeechSynthesisUtterance = function (text: string) {
   this.text = text;
   this.lang = '';
   this.rate = 1;
@@ -45,7 +45,7 @@ describe('ConversationDetail - Playback Cancellation', () => {
     );
     const backBtn = screen.getByLabelText(/volver/i);
     fireEvent.click(backBtn);
-    expect((globalThis as any).speechSynthesis.cancel).toHaveBeenCalled();
+    expect(globalThis.speechSynthesis.cancel).toHaveBeenCalled();
     expect(onBack).toHaveBeenCalled();
   });
 
@@ -59,7 +59,7 @@ describe('ConversationDetail - Playback Cancellation', () => {
     const playBtns = screen.getAllByLabelText(/reproducir frase/i);
     fireEvent.click(playBtns[0]);
 
-    expect((globalThis as any).speechSynthesis.cancel).toHaveBeenCalled();
+    expect(globalThis.speechSynthesis.cancel).toHaveBeenCalled();
   });
 
   it('cancels playback on unmount', () => {
@@ -67,6 +67,6 @@ describe('ConversationDetail - Playback Cancellation', () => {
       <ConversationDetail conversation={conversation} onBack={onBack} onConversationEnd={onConversationEnd} />
     );
     unmount();
-    expect((globalThis as any).speechSynthesis.cancel).toHaveBeenCalled();
+    expect(globalThis.speechSynthesis.cancel).toHaveBeenCalled();
   });
 });

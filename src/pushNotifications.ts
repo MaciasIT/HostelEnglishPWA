@@ -25,7 +25,7 @@ export const initNotifications = (): void => {
                             await reg.showNotification(title, options);
                             return;
                         }
-                    } catch {}
+                    } catch { /* Notification API no disponible; se usa el fallback */ }
                 }
 
                 // Fallback para entornos donde el constructor de Notification sí es legal (desktop/tests)

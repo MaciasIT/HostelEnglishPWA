@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { SpeakerWaveIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { playAudio } from '@/utils/audio';
 import { haptics } from '@/utils/haptics';
@@ -16,11 +16,13 @@ interface FlashcardItemProps {
 
 const FlashcardItem: React.FC<FlashcardItemProps> = ({ phrase, targetLanguage, phraseSettings }) => {
   const [isFlipped, setIsFlipped] = useState(false);
+  const [flippedPhraseId, setFlippedPhraseId] = useState(phrase.id);
 
-  // Reset flip state when phrase changes
-  useEffect(() => {
+  // Reset flip state when phrase changes (ajuste de estado durante el render)
+  if (flippedPhraseId !== phrase.id) {
+    setFlippedPhraseId(phrase.id);
     setIsFlipped(false);
-  }, [phrase.id]);
+  }
 
   const handleFlip = () => {
     haptics.trigger('SELECTION');
@@ -75,7 +77,7 @@ const FlashcardItem: React.FC<FlashcardItemProps> = ({ phrase, targetLanguage, p
           <p className="text-xs uppercase tracking-[0.3em] font-black text-accent-text mb-6">Original ({targetLangName})</p>
           <div className="flex-grow flex items-center justify-center w-full px-4">
             <h2 className={`font-black text-primary leading-tight ${phrase.eu?.length && phrase.eu.length > 50 ? 'text-2xl' : 'text-3xl'}`}>
-              "{targetLanguage === 'eu' ? (phrase.eu || '...') : phrase.en}"
+              &quot;{targetLanguage === 'eu' ? (phrase.eu || '...') : phrase.en}&quot;
             </h2>
           </div>
           <button
@@ -97,7 +99,7 @@ const FlashcardItem: React.FC<FlashcardItemProps> = ({ phrase, targetLanguage, p
           <p className="text-xs uppercase tracking-[0.3em] font-black text-info-text mb-6">Traducción (Español)</p>
           <div className="flex-grow flex items-center justify-center w-full px-4">
             <h2 className={`font-black text-primary leading-tight ${phrase.es.length > 50 ? 'text-2xl' : 'text-3xl'}`}>
-              "{phrase.es}"
+              &quot;{phrase.es}&quot;
             </h2>
           </div>
           <button

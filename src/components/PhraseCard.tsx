@@ -90,7 +90,7 @@ const PhraseCard = ({
         </span>
 
         <h3 className="text-2xl sm:text-3xl font-black text-primary mb-4 italic leading-tight text-center">
-          "{phrase.es}"
+          &quot;{phrase.es}&quot;
         </h3>
 
         <p className={`text-lg sm:text-xl font-medium mb-10 text-center ${!phrase[targetLanguage === 'eu' ? 'eu' : 'en'] ? 'text-warning-text italic' : 'text-tertiary'}`}>

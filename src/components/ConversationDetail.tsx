@@ -33,31 +33,8 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
     })),
   );
   const [selectedRole, setSelectedRole] = useState('Todos');
-  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [isFocusMode, setIsFocusMode] = useState(true);
   const [currentTurnIndex, setCurrentTurnIndex] = useState(0);
-
-  const getSortedVoices = useCallback((voices: SpeechSynthesisVoice[]) => {
-    const langCode = targetLanguage === 'eu' ? 'eu' : 'en';
-    const primaryVoices = voices.filter(voice => voice.lang.startsWith(langCode));
-    const otherVoices = voices.filter(voice => !voice.lang.startsWith(langCode));
-    return [...primaryVoices.sort((a, b) => a.name.localeCompare(b.name)), ...otherVoices.sort((a, b) => a.name.localeCompare(b.name))];
-  }, [targetLanguage]);
-
-  useEffect(() => {
-    const populateVoices = () => {
-      const voices = window.speechSynthesis.getVoices();
-      setAvailableVoices(getSortedVoices(voices));
-    };
-
-    if (window.speechSynthesis.getVoices().length > 0) {
-      populateVoices();
-      return;
-    } else {
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-      return () => { window.speechSynthesis.onvoiceschanged = null; };
-    }
-  }, [getSortedVoices]);
 
   useEffect(() => {
     return () => {
@@ -152,7 +129,7 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
     };
 
     playNextTurn();
-  }, [conversation, conversationSettings, availableVoices, onConversationEnd, targetLanguage]);
+  }, [conversation, conversationSettings, onConversationEnd, targetLanguage, currentTurnIndex]);
 
   const handleStop = () => {
     isPlayingAllRef.current = false;
@@ -198,7 +175,7 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
       </div>
 
       <p className="text-tertiary text-center mb-10 max-w-xl mx-auto italic">
-        "{conversation.description}"
+        &quot;{conversation.description}&quot;
       </p>
 
       {/* Profile & Controls */}

@@ -4,7 +4,7 @@ import { initNotifications } from '../src/pushNotifications';
 describe('Notificaciones Push', () => {
   let permissionMock: 'default' | 'granted' | 'denied' = 'default';
   let requestPermissionMock: ReturnType<typeof vi.fn>;
-  let NotificationMock: any;
+  let NotificationMock: ReturnType<typeof vi.fn> & { permission?: string; requestPermission?: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     requestPermissionMock = vi.fn(() => Promise.resolve(permissionMock));
@@ -13,7 +13,7 @@ describe('Notificaciones Push', () => {
     });
     NotificationMock.permission = permissionMock;
     NotificationMock.requestPermission = requestPermissionMock;
-    // @ts-ignore
+    // @ts-expect-error mock parcial de API del navegador en test
     global.Notification = NotificationMock;
     vi.resetModules();
     // Use vi.stubGlobal for session storage

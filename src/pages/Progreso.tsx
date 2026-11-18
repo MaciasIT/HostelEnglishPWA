@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { type ComponentType, type SVGProps } from 'react';
 import { Link } from 'react-router';
 import { useProgressLogic } from '@/features/progress/hooks/useProgressLogic';
 import AchievementBadge from '@/features/progress/components/AchievementBadge';
@@ -28,7 +28,7 @@ import {
 } from 'recharts';
 import { motion } from 'framer-motion';
 
-const ACHIEVEMENT_METADATA: Record<string, { title: string, desc: string, icon: any, color: string }> = {
+const ACHIEVEMENT_METADATA: Record<string, { title: string, desc: string, icon: ComponentType<SVGProps<SVGSVGElement>>, color: string }> = {
   'first_exam': {
     title: 'Primer Paso',
     desc: 'Completaste tu primer examen oficial.',
@@ -288,7 +288,15 @@ const Progreso: React.FC = () => {
   );
 };
 
-function StatCard({ icon: Icon, label, value, color, delay }: any) {
+interface StatCardProps {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  label: string;
+  value: string | number;
+  color: string;
+  delay: number;
+}
+
+function StatCard({ icon: Icon, label, value, color, delay }: StatCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.9 }}

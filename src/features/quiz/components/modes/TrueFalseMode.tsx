@@ -45,7 +45,7 @@ const TrueFalseMode: React.FC<TrueFalseModeProps> = ({
         className="p-8 bg-background/30 rounded-[2rem] border border-border/10 text-center shadow-inner"
       >
         <p className="text-[10px] text-accent-text font-black uppercase tracking-widest mb-3">Traducción propuesta:</p>
-        <p className="text-3xl font-black text-primary italic">"{currentQuestion.tfTranslation}"</p>
+        <p className="text-3xl font-black text-primary italic">&quot;{currentQuestion.tfTranslation}&quot;</p>
       </motion.div>
 
       <div className="grid grid-cols-2 gap-6">

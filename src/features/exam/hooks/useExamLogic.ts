@@ -46,7 +46,6 @@ export function useExamLogic() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [results, setResults] = useState<ExamResultsData>({ score: 0, total: 0, correctIds: [], incorrectIds: [] });
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
   const [examConfig, setExamConfig] = useState<ExamConfig>({ limit: 10, role: '', studentName: '' });
   const [questionResults, setQuestionResults] = useState<ExamQuestionResult[]>([]);
   const [certification, setCertification] = useState<ReturnType<typeof buildCertification> | null>(null);
@@ -68,13 +67,10 @@ export function useExamLogic() {
     return shuffle([...distractors, correctText]);
   }, [frases, targetLanguage]);
 
-  useEffect(() => {
-    if (examState === 'active' && currentQuestion) {
-      setShuffledOptions(generateOptions(currentQuestion));
-      setSelectedOption(null);
-      questionStartRef.current = Date.now();
-    }
-  }, [currentIndex, examState, currentQuestion, generateOptions]);
+  const shuffledOptions = useMemo(
+    () => (examState === 'active' && currentQuestion ? generateOptions(currentQuestion) : []),
+    [examState, currentQuestion, generateOptions],
+  );
 
   const startExam = useCallback((config: ExamConfig) => {
     let subset = [...frases];
@@ -103,6 +99,8 @@ export function useExamLogic() {
     setCertification(null);
     setResults({ score: 0, total: selected.length, correctIds: [], incorrectIds: [] });
     setExamConfig(config);
+    setSelectedOption(null);
+    questionStartRef.current = Date.now();
     setExamState('active');
   }, [frases]);
 
@@ -144,6 +142,7 @@ export function useExamLogic() {
 
       if (currentIndex < examPhrases.length - 1) {
         setCurrentIndex(prev => prev + 1);
+        setSelectedOption(null);
         questionStartRef.current = Date.now();
       } else {
         const finalScore = isCorrect ? results.score + 1 : results.score;

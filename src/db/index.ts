@@ -7,8 +7,17 @@ export const DB_VERSION = 3;
 const STORE_NAME = 'appState'; // Store para el estado persistido de la app
 const OUTBOX_STORE = 'outboxQueue';
 
+/** Subconjunto estructural de IDBPDatabase que usa el upgrade (válido para cualquier esquema). */
+interface UpgradeDB {
+  objectStoreNames: { contains(name: string): boolean };
+  createObjectStore(
+    name: string,
+    options?: IDBObjectStoreParameters,
+  ): { createIndex(name: string, keyPath: string): unknown };
+}
+
 /** Upgrade único compartido por appState y outboxQueue (misma BD, misma versión). */
-export const upgradeHostelDB = (db: IDBPDatabase<any>): void => {
+export const upgradeHostelDB = (db: UpgradeDB): void => {
   if (!db.objectStoreNames.contains(STORE_NAME)) {
     db.createObjectStore(STORE_NAME);
   }
@@ -21,7 +30,7 @@ export const upgradeHostelDB = (db: IDBPDatabase<any>): void => {
 
 interface MyDB extends IDBPDatabase {
   schemas: {
-    appState: { key: string; value: any };
+    appState: { key: string; value: unknown };
   };
 }
 

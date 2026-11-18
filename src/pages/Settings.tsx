@@ -28,13 +28,15 @@ const Settings = () => {
     );
     const [isTesting, setIsTesting] = useState(false);
 
-    useEffect(() => {
+    const [testTextLanguage, setTestTextLanguage] = useState(targetLanguage);
+    if (testTextLanguage !== targetLanguage) {
+        setTestTextLanguage(targetLanguage);
         setTestText(
             targetLanguage === 'eu'
                 ? 'Kaixo, hau euskera ahotsaren testa da. Ondo entzuten al da?'
                 : 'Good evening! Welcome to our hotel. How can I help you today?'
         );
-    }, [targetLanguage]);
+    }
 
     useEffect(() => {
         const loadVoices = () => {

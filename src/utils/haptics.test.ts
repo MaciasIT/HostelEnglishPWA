@@ -10,7 +10,7 @@ vi.mock('@/store/useAppStore', () => ({
 
 import { haptics, HAPTIC_PATTERNS } from './haptics';
 
-const vibrateMock = vi.fn((_pattern: number[]) => true);
+const vibrateMock = vi.fn(() => true);
 
 const setVibrate = (value: unknown) => {
   Object.defineProperty(navigator, 'vibrate', {

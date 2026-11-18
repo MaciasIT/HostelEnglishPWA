@@ -6,9 +6,10 @@ const render = (ui: React.ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryR
 import RoleSelectionModal from './RoleSelectionModal';
 import RoleScopeTabs, { type RoleScope } from './RoleScopeTabs';
 import { useAppStore } from '@/store/useAppStore';
+import type { JobRole } from '@/store/types';
 import { filterByRole, roleMatchesCategory } from '@/utils/roleFilter';
 
-const setRole = (r: any) =>
+const setRole = (r: JobRole | null) =>
   useAppStore.setState((s) => ({ prefs: { ...s.prefs, selectedRole: r } }));
 
 describe('RoleSelectionModal', () => {
@@ -65,7 +66,7 @@ describe('roleFilter', () => {
 });
 
 describe('RoleScopeTabs', () => {
-  const Wrapper = ({ role }: { role: any }) => {
+  const Wrapper = ({ role }: { role: JobRole | null }) => {
     const [scope, setScope] = useState<RoleScope>('role');
     return <RoleScopeTabs role={role} scope={scope} onChange={setScope} />;
   };

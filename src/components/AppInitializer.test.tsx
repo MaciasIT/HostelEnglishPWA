@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+
+type PersistMock = {
+  onFinishHydration: Mock;
+  hasHydrated: Mock;
+  clearStorage: Mock;
+};
 
 const { mockUseAppStore, mockBaseState } = vi.hoisted(() => {
-  const baseState: any = {
+  const baseState: Record<string, unknown> = {
     frasesLoaded: false,
     conversationsLoaded: false,
     initializeCategories: vi.fn(),
@@ -10,17 +17,17 @@ const { mockUseAppStore, mockBaseState } = vi.hoisted(() => {
     prefs: { targetLanguage: 'en' },
   };
 
-  const persist: any = {
+  const persist = {
     onFinishHydration: vi.fn(() => vi.fn()),
     hasHydrated: vi.fn(() => false),
     clearStorage: vi.fn(() => Promise.resolve()),
   };
 
-  const useAppStore = vi.fn((selector?: (state: any) => any) => {
+  const useAppStore = vi.fn((selector?: (state: Record<string, unknown>) => unknown) => {
     if (typeof selector === 'function') return selector(baseState);
     return baseState;
   });
-  (useAppStore as any).persist = persist;
+  Object.assign(useAppStore, { persist });
 
   return { mockUseAppStore: useAppStore, mockBaseState: baseState };
 });
@@ -63,7 +70,7 @@ describe('<AppInitializer />', () => {
     mockBaseState.initializeCategories = vi.fn();
 
     // Resetear persist mocks
-    const persist = (mockUseAppStore as any).persist;
+    const persist = (mockUseAppStore as unknown as { persist: PersistMock }).persist;
     persist.hasHydrated.mockReturnValue(false);
     persist.onFinishHydration.mockReturnValue(() => vi.fn());
   });
@@ -79,7 +86,7 @@ describe('<AppInitializer />', () => {
   });
 
   it('debería marcar como hidratado cuando el store ya está hidratado', () => {
-    (mockUseAppStore as any).persist.hasHydrated.mockReturnValue(true);
+    (mockUseAppStore as unknown as { persist: PersistMock }).persist.hasHydrated.mockReturnValue(true);
 
     render(
       <AppInitializer>
@@ -108,7 +115,7 @@ describe('<AppInitializer />', () => {
   });
 
   it('debería cargar frases y conversaciones tras hidratar', () => {
-    (mockUseAppStore as any).persist.hasHydrated.mockReturnValue(true);
+    (mockUseAppStore as unknown as { persist: PersistMock }).persist.hasHydrated.mockReturnValue(true);
     mockBaseState.frasesLoaded = false;
     mockBaseState.conversationsLoaded = false;
 

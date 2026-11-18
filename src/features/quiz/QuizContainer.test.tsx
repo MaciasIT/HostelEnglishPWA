@@ -22,7 +22,7 @@ const mockState = {
 };
 
 vi.mock('@/store/useAppStore', () => ({
-  useAppStore: (selector: any) => {
+  useAppStore: (selector?: (state: typeof mockState) => unknown) => {
     return selector ? selector(mockState) : mockState;
   }
 }));

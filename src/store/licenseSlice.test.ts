@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useAppStore } from '@/store/useAppStore';
 import { setTestPublicKeyOverride, clearTestPublicKeyOverride } from '@/services/licenseService';
+import type { LicensePayload } from '@/services/licenseService';
 
 function base64UrlEncode(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes))
@@ -47,7 +48,7 @@ describe('licenseSlice', () => {
     await clearTestPublicKeyOverride();
   });
 
-  const buildPayload = (overrides: Partial<any> = {}): any => ({
+  const buildPayload = (overrides: Partial<LicensePayload> = {}): LicensePayload => ({
     email: 'test@example.com',
     tier: 'pro',
     type: 'lifetime',
@@ -56,7 +57,7 @@ describe('licenseSlice', () => {
     ...overrides,
   });
 
-  const sign = async (payload: any): Promise<string> => {
+  const sign = async (payload: LicensePayload): Promise<string> => {
     const payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
     const signature = await crypto.subtle.sign({ name: 'Ed25519' }, privateKey, payloadBytes);
     return `${base64UrlEncode(payloadBytes)}.${base64UrlEncode(new Uint8Array(signature))}`;

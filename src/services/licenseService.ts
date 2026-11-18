@@ -95,7 +95,7 @@ export function getRedeemedPromoCodes(): Record<string, { redeemedAt: number; ex
       const raw = window.localStorage.getItem(PROMO_STORAGE_KEY);
       if (raw) return JSON.parse(raw);
     }
-  } catch {}
+  } catch { /* localStorage inaccesible: se usa la caché en memoria */ }
   return { ...memoryPromoCache };
 }
 
@@ -124,7 +124,7 @@ export function resetDevicePromoTrackingForTesting(): void {
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.removeItem(PROMO_STORAGE_KEY);
     }
-  } catch {}
+  } catch { /* localStorage inaccesible: nada que limpiar */ }
 }
 
 export async function verifyLicenseToken(

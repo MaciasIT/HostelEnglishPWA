@@ -83,7 +83,8 @@ const Dictation: React.FC = () => {
             onCheck={actions.handleCheckAnswer}
             onToggleListening={() => {
               actions.cancelSpeech();
-              state.isListening ? actions.stopListening() : actions.startListening();
+              if (state.isListening) actions.stopListening();
+              else actions.startListening();
             }}
           />
 

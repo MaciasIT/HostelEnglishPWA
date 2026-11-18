@@ -2,7 +2,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import Quiz from './Quiz';
-import { useAppStore } from '@/store/useAppStore';
+import { useAppStore, type AppState } from '@/store/useAppStore';
 import { MemoryRouter } from 'react-router';
 
 vi.mock('@/store/useAppStore');
@@ -33,10 +33,10 @@ const mockState = {
     setPhraseSetting: vi.fn(),
 };
 
-const renderQuizComponent = (initialState: any = mockState) => {
-    vi.mocked(useAppStore).mockImplementation((selector: any) => {
+const renderQuizComponent = (initialState: typeof mockState = mockState) => {
+    vi.mocked(useAppStore).mockImplementation((selector?: (state: AppState) => unknown) => {
         if (selector) {
-            return selector(initialState);
+            return selector(initialState as unknown as AppState);
         }
         return initialState;
     });

@@ -60,7 +60,7 @@ export default function ConversationUI({ conversation, onBack, onConversationEnd
       </div>
 
       <p className="text-tertiary text-center mb-10 max-w-xl mx-auto italic font-medium">
-        "{conversation.description}"
+        &quot;{conversation.description}&quot;
       </p>
 
       {/* Profile & Controls */}

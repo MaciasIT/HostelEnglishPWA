@@ -14,11 +14,11 @@ vi.mock('@/store/useAppStore', () => {
   };
 
   return {
-    useAppStore: vi.fn((selector: (state: any) => any) => {
+    useAppStore: vi.fn((selector: (state: unknown) => unknown) => {
       if (typeof selector === 'function') return selector(mockState);
       return mockState;
     }),
-    useShallow: (fn: (state: any) => any) => fn,
+    useShallow: (fn: (state: unknown) => unknown) => fn,
   };
 });
 

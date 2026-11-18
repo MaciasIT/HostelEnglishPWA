@@ -53,34 +53,34 @@ const RushHour: React.FC = () => {
   const [answers, setAnswers] = useState<RushHourAnswerScore[]>([]);
   const [input, setInput] = useState('');
 
-  const deadlineRef = useRef(0);
+  const [deadline, setDeadline] = useState(0);
   const presentedAtRef = useRef(0);
 
-  // Tic del contador (solo durante la ronda).
-  useEffect(() => {
-    if (phase !== 'running') return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, [phase]);
-
+  const stopAmbient = ambient.stop;
   const finishRound = useCallback(() => {
     setPhase('finished');
-    ambient.stop();
-  }, [ambient.stop]);
+    stopAmbient();
+  }, [stopAmbient]);
 
-  const remaining = phase === 'running' ? remainingMs(deadlineRef.current, now) : RUSH_HOUR_TIME_LIMIT_MS;
-
-  // Vencimiento por tiempo: finaliza automáticamente.
+  // Tic del contador (solo durante la ronda); al vencer el tiempo finaliza automáticamente.
   useEffect(() => {
-    if (phase === 'running' && remaining <= 0) finishRound();
-  }, [phase, remaining, finishRound]);
+    if (phase !== 'running') return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (remainingMs(deadline, t) <= 0) finishRound();
+    }, 250);
+    return () => clearInterval(id);
+  }, [phase, deadline, finishRound]);
+
+  const remaining = phase === 'running' ? remainingMs(deadline, now) : RUSH_HOUR_TIME_LIMIT_MS;
 
   const startRound = () => {
     setAnswers([]);
     setIndex(0);
     setInput('');
     presentedAtRef.current = Date.now();
-    deadlineRef.current = Date.now() + RUSH_HOUR_TIME_LIMIT_MS;
+    setDeadline(Date.now() + RUSH_HOUR_TIME_LIMIT_MS);
     setNow(Date.now());
     setPhase('running');
     if (ambient.level !== 'off') void ambient.start();

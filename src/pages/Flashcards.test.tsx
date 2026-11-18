@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import Flashcards from './Flashcards';
-import { useAppStore } from '@/store/useAppStore';
+import { useAppStore, type AppState } from '@/store/useAppStore';
 
 // Mock del store de Zustand
 vi.mock('@/store/useAppStore');
@@ -31,8 +31,8 @@ describe('<Flashcards />', () => {
   };
 
   beforeEach(() => {
-    vi.mocked(useAppStore).mockImplementation((selector: any) => {
-      if (typeof selector === 'function') return selector(mockState);
+    vi.mocked(useAppStore).mockImplementation((selector?: (state: AppState) => unknown) => {
+      if (typeof selector === 'function') return selector(mockState as unknown as AppState);
       return mockState;
     });
   });

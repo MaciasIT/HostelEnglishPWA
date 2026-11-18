@@ -169,4 +169,4 @@ NEW_PHRASES = [
     {"es": "La avería quedó resuelta; le agradezco la paciencia.", "en": "The fault has been fixed; thank you for your patience.", "eu": "Matxura konponduta geratu da; eskerrik asko zure pazientziagatik.", "ipa": "ðə fɔːlt hæz biːn fɪkst θæŋk juː fə jɔː ˈpeɪʃns", "categoria": "Mantenimiento"},
 ]
 
-assert len(NEW_PHRASES) == 132, len(NEW_PHRASES)
+assert len(NEW_PHRASES) == 132  # nosec B101: comprobación de integridad del script interno, len(NEW_PHRASES)

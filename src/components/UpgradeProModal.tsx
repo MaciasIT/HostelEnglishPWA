@@ -46,13 +46,12 @@ const UpgradeProModal: React.FC<UpgradeProModalProps> = ({ isOpen, onClose }) =>
     return () => document.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      setKey('');
-      setError(null);
-      setJustActivated(false);
-    }
-  }, [isOpen]);
+  // Reiniciar el formulario al cerrar (ajuste de estado durante el render).
+  if (!isOpen && (key !== '' || error !== null || justActivated)) {
+    setKey('');
+    setError(null);
+    setJustActivated(false);
+  }
 
   if (!isOpen) return null;
 

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import Dictation from './Dictation';
-import { useAppStore } from '@/store/useAppStore';
+import { useAppStore, type AppState } from '@/store/useAppStore';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 
 // --- Mocks ---
@@ -21,7 +21,7 @@ describe('<Dictation />', () => {
   beforeEach(() => {
     user = userEvent.setup();
 
-    vi.mocked(useAppStore).mockImplementation((selector: any) => {
+    vi.mocked(useAppStore).mockImplementation((selector?: (state: AppState) => unknown) => {
       const state = {
         frases: mockFrases,
         loadFrases: vi.fn(),
@@ -35,7 +35,7 @@ describe('<Dictation />', () => {
         advancePhraseProgress: vi.fn(),
       };
       if (typeof selector === 'function') {
-        return selector(state);
+        return selector(state as unknown as AppState);
       }
       return state;
     });
@@ -79,7 +79,7 @@ describe('<Dictation />', () => {
     await user.click(playButton);
 
     expect(window.speechSynthesis.speak).toHaveBeenCalled();
-    const utterance = (window.speechSynthesis.speak as any).mock.calls[0][0];
+    const utterance = vi.mocked(window.speechSynthesis.speak).mock.calls[0][0];
     expect(utterance.text).toBe(mockFrases[0].en);
   });
 

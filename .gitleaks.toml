@@ -1,0 +1,17 @@
+# Excepciones de gitleaks: falsos positivos verificados el 17/11/2026.
+# Son identificadores de escenarios de roleplay (pm03_*, pm0x_*), no claves.
+# Solo se excluyen esos dos ficheros y la regla generic-api-key; el resto del escaneo sigue activo.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Identificadores de escenarios de roleplay (falsos positivos generic-api-key)"
+targetRules = ["generic-api-key"]
+paths = [
+  '''src/services/llm/roleplayPromptBuilder\.ts''',
+  '''public/data/roleplays\.json''',
+]
+regexes = [
+  '''pm0[0-9]_[a-z_]+''',
+]

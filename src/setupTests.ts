@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
+import { createRequire } from 'node:module';
 
 // Proveer fake-indexeddb para tests que usan IndexedDB directamente
 import 'fake-indexeddb/auto';
@@ -7,24 +8,24 @@ import 'fake-indexeddb/auto';
 // Asegurar que indexedDB es accesible como variable global para librerías ESM
 // como idb, que lo consultan como indexedDB.open(...) en vez de globalThis.indexedDB.
 if (typeof indexedDB === 'undefined' && globalThis.indexedDB) {
-  (globalThis as any).indexedDB = globalThis.indexedDB;
+  (globalThis as unknown as { indexedDB: IDBFactory }).indexedDB = globalThis.indexedDB;
 }
 
 // Si fake-indexeddb no instaló indexedDB como global, construimos un polyfill
 // mínimo suficiente para idb/openDB.
 // ---------------------------------------------------------------------------
-let _fakeIDB: any = null;
-function ensureIndexedDB(): any {
+let _fakeIDB: IDBFactory | null = null;
+function ensureIndexedDB(): IDBFactory | null {
   if (typeof indexedDB !== 'undefined') return indexedDB;
   if (_fakeIDB) return _fakeIDB;
   try {
     // dynamic import para no fallar si el paquete no está
     // fake-indexeddb v7 expone FDBDatabase como clase con .open()
-    const mod = require('fake-indexeddb');
-    const FDBDatabase = mod.FDBDatabase || (mod as any).default?.FDBDatabase;
+    const mod = createRequire(import.meta.url)('fake-indexeddb');
+    const FDBDatabase = mod.FDBDatabase || mod.default?.FDBDatabase;
     if (FDBDatabase) {
       const db = new FDBDatabase();
-      _fakeIDB = {
+      _fakeIDB = ({
         open: (name: string, version?: number) => {
           const req = db.open(name, version);
           return new Promise((resolve, reject) => {
@@ -40,8 +41,8 @@ function ensureIndexedDB(): any {
           });
         },
         databases: () => Promise.resolve([]),
-      };
-      (globalThis as any).indexedDB = _fakeIDB;
+      }) as unknown as IDBFactory;
+      (globalThis as unknown as { indexedDB: IDBFactory }).indexedDB = _fakeIDB;
       return _fakeIDB;
     }
   } catch { /* ignore */ }
@@ -71,15 +72,15 @@ Object.defineProperty(window, 'speechSynthesis', {
 });
 
 // Mock de la clase SpeechSynthesisUtterance
-(globalThis as any).SpeechSynthesisUtterance = class SpeechSynthesisUtterance {
+(globalThis as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = class SpeechSynthesisUtterance {
   text: string;
   lang: string;
   pitch: number;
   rate: number;
-  voice: any;
+  voice: unknown;
   volume: number;
-  onend: any;
-  onerror: any;
+  onend: (() => void) | null;
+  onerror: ((event: unknown) => void) | null;
 
   constructor(text: string) {
     this.text = text;

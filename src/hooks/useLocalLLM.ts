@@ -51,19 +51,21 @@ export function useLocalLLM(config?: LocalLLMEngineConfig): UseLocalLLMResult {
   const [capability, setCapability] = useState<LLMCapability | null>(null);
   const [error, setError] = useState<LLMError | null>(null);
 
+  const [initialConfig] = useState(config);
   const engineRef = useRef<LocalLLMEngine | null>(null);
-  if (!engineRef.current) {
-    engineRef.current = new LocalLLMEngine(config);
-  }
+  const getEngine = useCallback((): LocalLLMEngine => {
+    if (!engineRef.current) engineRef.current = new LocalLLMEngine(initialConfig);
+    return engineRef.current;
+  }, [initialConfig]);
 
   // Limpieza al desmontar.
   useEffect(() => {
-    const engine = engineRef.current;
+    const engine = getEngine();
     return () => {
       engine?.dispose();
       engineRef.current = null;
     };
-  }, []);
+  }, [getEngine]);
 
   const detect = useCallback(async () => {
     setStatus('detecting');
@@ -86,7 +88,7 @@ export function useLocalLLM(config?: LocalLLMEngineConfig): UseLocalLLMResult {
     setProgress({ progress: 0, text: 'Preparando…', timeElapsed: 0 });
     setError(null);
     try {
-      await engineRef.current!.load((p) => setProgress(p));
+      await getEngine().load((p) => setProgress(p));
       setStatus('ready');
       setProgress(null);
     } catch (err) {
@@ -95,7 +97,7 @@ export function useLocalLLM(config?: LocalLLMEngineConfig): UseLocalLLMResult {
       setStatus('error');
       throw llmError;
     }
-  }, []);
+  }, [getEngine]);
 
   const generate = useCallback(
     async (
@@ -107,7 +109,7 @@ export function useLocalLLM(config?: LocalLLMEngineConfig): UseLocalLLMResult {
       setPartialText('');
       setError(null);
       try {
-        const result = await engineRef.current!.generate(
+        const result = await getEngine().generate(
           messages,
           {
             onToken: (_token, partial) => setPartialText(partial),
@@ -124,7 +126,7 @@ export function useLocalLLM(config?: LocalLLMEngineConfig): UseLocalLLMResult {
         throw llmError;
       }
     },
-    [],
+    [getEngine],
   );
 
   const abort = useCallback(() => {

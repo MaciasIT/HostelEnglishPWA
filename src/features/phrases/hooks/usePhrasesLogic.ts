@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAppStore, useShallow } from '@/store/useAppStore';
 import { shuffle } from '@/utils/shuffle';
+import type { Phrase } from '@/store/types';
 
 export function usePhrasesLogic() {
   const {
@@ -30,7 +31,7 @@ export function usePhrasesLogic() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isSessionActive, setIsSessionActive] = useState(false);
-  const [activePhrases, setActivePhrases] = useState<any[]>([]);
+  const [activePhrases, setActivePhrases] = useState<Phrase[]>([]);
 
   useEffect(() => {
     if (frases.length === 0) loadFrases();

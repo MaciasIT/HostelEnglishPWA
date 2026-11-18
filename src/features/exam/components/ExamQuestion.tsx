@@ -27,7 +27,7 @@ export default function ExamQuestion({
       >
         <p id="question-label" className="text-[10px] uppercase font-black text-accent-text tracking-[0.2em] mb-4">Traduce esta frase:</p>
         <h3 id="current-question" className="text-3xl sm:text-4xl font-black text-primary mb-12 italic leading-tight">
-          "{question}"
+          &quot;{question}&quot;
         </h3>
 
         <div className="grid grid-cols-1 gap-4">

@@ -173,4 +173,4 @@ NEW_CONVERSATIONS = [
     },
 ]
 
-assert len(NEW_CONVERSATIONS) == 10, len(NEW_CONVERSATIONS)
+assert len(NEW_CONVERSATIONS) == 10  # nosec B101: comprobación de integridad del script interno, len(NEW_CONVERSATIONS)

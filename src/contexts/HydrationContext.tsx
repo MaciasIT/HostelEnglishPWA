@@ -15,8 +15,10 @@ interface HydrationProviderProps {
   children: ReactNode;
 }
 
-export const HydrationProvider: React.FC<HydrationProviderProps> = ({ isHydrating, children }) => (
-  <HydrationContext.Provider value={{ isHydrating }}>
-    {children}
-  </HydrationContext.Provider>
-);
+export function HydrationProvider({ isHydrating, children }: HydrationProviderProps): ReactNode {
+  return (
+    <HydrationContext.Provider value={{ isHydrating }}>
+      {children}
+    </HydrationContext.Provider>
+  );
+}

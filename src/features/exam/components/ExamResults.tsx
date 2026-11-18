@@ -166,7 +166,7 @@ export default function ExamResults({
                   if (!p) return null;
                   return (
                     <div key={id} className="p-6 bg-background/40 rounded-2xl border border-border/5">
-                      <p className="text-sm text-tertiary italic mb-2">"{p.es}"</p>
+                      <p className="text-sm text-tertiary italic mb-2">&quot;{p.es}&quot;</p>
                       <p className="text-primary font-black text-lg">{getTargetText(p, targetLanguage)}</p>
                     </div>
                   );

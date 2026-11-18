@@ -63,7 +63,7 @@ const Flashcard: React.FC<FlashcardProps> = ({ phrase }) => {
           <p className="text-xs uppercase tracking-[0.3em] font-black text-accent-text mb-6">Original ({targetLanguage === 'eu' ? 'Euskera' : 'Inglés'})</p>
           <div className="flex-grow flex items-center justify-center w-full px-4">
             <h2 className={`font-black text-primary leading-tight ${phrase.eu?.length && phrase.eu.length > 50 ? 'text-2xl' : 'text-3xl'}`}>
-              "{targetLanguage === 'eu' ? (phrase.eu || '...') : phrase.en}"
+              &quot;{targetLanguage === 'eu' ? (phrase.eu || '...') : phrase.en}&quot;
             </h2>
           </div>
           <button
@@ -80,7 +80,7 @@ const Flashcard: React.FC<FlashcardProps> = ({ phrase }) => {
           <p className="text-xs uppercase tracking-[0.3em] font-black text-info-text mb-6">Traducción</p>
           <div className="flex-grow flex items-center justify-center w-full px-4">
             <h2 className={`font-black text-primary leading-tight ${phrase.es.length > 50 ? 'text-2xl' : 'text-3xl'}`}>
-              "{phrase.es}"
+              &quot;{phrase.es}&quot;
             </h2>
           </div>
           <button

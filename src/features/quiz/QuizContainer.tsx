@@ -22,9 +22,11 @@ const QuizContainer: React.FC<QuizContainerProps> = ({ category, mode, role, onE
   const { state, actions } = useQuizLogic(category, mode, role);
   const { speak } = useSpeech();
 
+  const { startQuiz } = actions;
+
   useEffect(() => {
-    actions.startQuiz();
-  }, [actions.startQuiz]);
+    startQuiz();
+  }, [startQuiz]);
 
   const handleAnswer = (answer: string | boolean) => {
     actions.handleAnswer(answer);
@@ -102,7 +104,7 @@ const QuizContainer: React.FC<QuizContainerProps> = ({ category, mode, role, onE
                   data-testid="quiz-question" 
                   className="text-2xl sm:text-3xl font-black mb-10 text-primary italic leading-[1.1] text-center"
                 >
-                  "{state.currentQuestion.target.es}"
+                  &quot;{state.currentQuestion.target.es}&quot;
                 </p>
               )}
 
