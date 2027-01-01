@@ -89,11 +89,14 @@ export default function RoleplayScenarioPicker({
                 <button
                   key={scenario.key}
                   onClick={() => onSelect(scenario)}
-                  className="text-left bg-surface/5 backdrop-blur-xl p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-border/15 hover:bg-surface/10 hover:-translate-y-1 transition-all shadow-xl group"
+                  aria-label={meta.title}
+                  className="text-left bg-surface/5 backdrop-blur-xl p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-border/15 hover:bg-surface/10 hover:-translate-y-1 transition-all shadow-xl group relative"
                 >
-                  <span className="inline-block bg-accent/20 text-accent-text text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3">
-                    {ROLEPLAY_DEPARTMENT_LABELS[scenario.department]}
-                  </span>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-block bg-accent/20 text-accent-text text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
+                      {ROLEPLAY_DEPARTMENT_LABELS[scenario.department]}
+                    </span>
+                  </div>
                   <h3 className="text-lg font-black text-primary mb-2 group-hover:text-accent-text transition-colors">
                     {meta.title}
                   </h3>

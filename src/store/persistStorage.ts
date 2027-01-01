@@ -24,14 +24,14 @@ const readAndMigrate = async (name: string): Promise<string | null> => {
   const raw = await get(name);
   if (!raw) return null;
 
-  const stored = raw as any;
+  const stored = raw as Record<string, unknown>;
   // Contrato zustand persist: { state, version }. Los datos legacy (v0)
   // se guardaron planos, sin envoltorio.
   const isEnvelope =
     stored && typeof stored === 'object' && stored.state && typeof stored.state === 'object';
   const zustandVersion: number =
     isEnvelope && typeof stored.version === 'number' ? stored.version : 0;
-  let data: any = isEnvelope ? stored.state : stored;
+  let data = (isEnvelope ? stored.state : stored) as Record<string, unknown>;
 
   if (!data || typeof data !== 'object') {
     throw new Error('Estado persistido con formato inválido');
@@ -46,7 +46,7 @@ const readAndMigrate = async (name: string): Promise<string | null> => {
   }
 
   // 2. Validación Zod + reparación. Zod descarta claves desconocidas
-  // (isPremium, licenseInfo, retos...), así que se conservan las originales.
+  // (retos, barra lateral...), así que se conservan las originales.
   const { DataValidator } = await import('../db/DataValidator');
   const validated = DataValidator.validateAndRepair(data);
   const state = { ...data, ...validated };

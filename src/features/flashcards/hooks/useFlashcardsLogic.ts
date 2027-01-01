@@ -29,9 +29,12 @@ export function useFlashcardsLogic() {
   }, [frases, selectedCategory, targetLanguage, scope, selectedRole]);
 
   // Reset index when filtration changes
-  useEffect(() => {
+  const filterKey = `${filteredFrases.length}|${selectedCategory}`;
+  const [appliedFilterKey, setAppliedFilterKey] = useState(filterKey);
+  if (appliedFilterKey !== filterKey) {
+    setAppliedFilterKey(filterKey);
     setCurrentPhraseIndex(0);
-  }, [filteredFrases.length, selectedCategory]);
+  }
 
   const handleNext = useCallback(() => {
     if (filteredFrases.length === 0) return;

@@ -2,18 +2,18 @@ import { describe, it, vi, expect, beforeEach } from 'vitest';
 
 describe('Permiso de micrófono', () => {
   let getUserMediaMock: ReturnType<typeof vi.fn>;
-  let originalMediaDevices: any;
+  let originalMediaDevices: MediaDevices | undefined;
 
   beforeEach(() => {
     getUserMediaMock = vi.fn(() => Promise.resolve('stream'));
     originalMediaDevices = navigator.mediaDevices;
-    // @ts-ignore
+    // @ts-expect-error mock parcial de API del navegador en test
     navigator.mediaDevices = { getUserMedia: getUserMediaMock };
     vi.resetModules();
   });
 
   afterEach(() => {
-    // @ts-ignore
+    // @ts-expect-error mock parcial de API del navegador en test
     navigator.mediaDevices = originalMediaDevices;
   });
 
@@ -31,7 +31,7 @@ describe('Permiso de micrófono', () => {
 
   it('devuelve false si el usuario deniega el permiso', async () => {
     getUserMediaMock = vi.fn(() => Promise.reject('denegado'));
-    // @ts-ignore
+    // @ts-expect-error mock parcial de API del navegador en test
     navigator.mediaDevices = { getUserMedia: getUserMediaMock };
     const { requestMicrophonePermission } = await import('./useMicrophone');
     const result = await requestMicrophonePermission();

@@ -239,6 +239,7 @@ function sentencesOf(text: string): string[] {
  */
 function countHits(normalized: string, markers: readonly string[]): number {
   return markers.filter((marker) =>
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
     new RegExp(`\\b${escapeRegex(marker)}\\b`).test(normalized),
   ).length;
 }

@@ -16,7 +16,7 @@ vi.mock('idb', () => ({
   })),
 }));
 
-(globalThis as any).SpeechSynthesisUtterance = function (text: string) {
+(globalThis as unknown as Record<string, unknown>).SpeechSynthesisUtterance = function (text: string) {
   this.text = text;
   this.lang = '';
   this.rate = 1;
@@ -26,23 +26,23 @@ vi.mock('idb', () => ({
   this.onerror = null;
 };
 
-(globalThis as any).speechSynthesis = {
+(globalThis as unknown as Record<string, unknown>).speechSynthesis = {
   speak: vi.fn(),
   cancel: vi.fn(),
   getVoices: () => [{ voiceURI: 'test', name: 'Test', lang: 'en-US' }],
   addEventListener: vi.fn(),
   removeEventListener: vi.fn(),
-} as any;
+};
 
 // Mock fetch para evitar errores de carga de JSON
 beforeAll(() => {
-  (globalThis as any).fetch = vi.fn(() => Promise.resolve({
+  (globalThis as unknown as Record<string, unknown>).fetch = vi.fn(() => Promise.resolve({
     ok: true,
     json: () => Promise.resolve([]),
-  })) as any;
+  }));
 
   // Mock indexedDB y constructores requeridos por idb
-  (globalThis as any).indexedDB = {
+  (globalThis as unknown as Record<string, unknown>).indexedDB = {
     open: vi.fn(() => ({
       addEventListener: vi.fn(),
       result: {},
@@ -52,13 +52,13 @@ beforeAll(() => {
     })),
     deleteDatabase: vi.fn(),
   };
-  (globalThis as any).IDBRequest = function () { };
-  (globalThis as any).IDBDatabase = function () { };
-  (globalThis as any).IDBObjectStore = function () { };
-  (globalThis as any).IDBTransaction = function () { };
-  (globalThis as any).IDBCursor = function () { };
-  (globalThis as any).IDBIndex = function () { };
-  (globalThis as any).IDBKeyRange = {
+  (globalThis as unknown as Record<string, unknown>).IDBRequest = function () { };
+  (globalThis as unknown as Record<string, unknown>).IDBDatabase = function () { };
+  (globalThis as unknown as Record<string, unknown>).IDBObjectStore = function () { };
+  (globalThis as unknown as Record<string, unknown>).IDBTransaction = function () { };
+  (globalThis as unknown as Record<string, unknown>).IDBCursor = function () { };
+  (globalThis as unknown as Record<string, unknown>).IDBIndex = function () { };
+  (globalThis as unknown as Record<string, unknown>).IDBKeyRange = {
     only: vi.fn(),
     bound: vi.fn(),
     lowerBound: vi.fn(),
@@ -78,6 +78,6 @@ describe('Frases - Playback Cancellation', () => {
       </MemoryRouter>
     );
     unmount();
-    expect((globalThis as any).speechSynthesis.cancel).toHaveBeenCalled();
+    expect(globalThis.speechSynthesis.cancel).toHaveBeenCalled();
   });
 });

@@ -17,8 +17,8 @@ describe('audio utils', () => {
   });
 
   describe('playAudio', () => {
-    let mockVoices: any[];
-    let speakMock: any;
+    let mockVoices: Pick<SpeechSynthesisVoice, "name" | "lang" | "voiceURI">[];
+    let speakMock: ReturnType<typeof vi.fn>;
 
     beforeEach(() => {
       mockVoices = [
@@ -26,14 +26,14 @@ describe('audio utils', () => {
         { name: 'Google Español', lang: 'es-ES', voiceURI: 'google-es' },
       ];
 
-      speakMock = vi.fn((utterance: any) => {
+      speakMock = vi.fn((utterance: { onend?: (() => void) | null }) => {
         // Simular que el navegador finaliza la locución de forma asíncrona
         setTimeout(() => {
           if (utterance.onend) utterance.onend();
         }, 5);
       });
 
-      (window as any).speechSynthesis = {
+      (window as unknown as { speechSynthesis: unknown }).speechSynthesis = {
         cancel: vi.fn(),
         speak: speakMock,
         getVoices: vi.fn(() => mockVoices),

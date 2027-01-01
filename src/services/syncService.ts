@@ -1,4 +1,4 @@
-import { getPending, removeItem, updateItem, enqueue, type OutboxItem } from '@/db/outboxQueue';
+import { getPending, removeItem, updateItem, enqueue } from '@/db/outboxQueue';
 
 export type ProgressEventType =
   | 'advance_phrase'
@@ -31,7 +31,7 @@ export const initSync = (): void => {
       const pending = await getPending();
       for (const item of pending) {
         try {
-          await syncItem(item);
+          await syncItem();
           await removeItem(item.id!);
         } catch (err) {
           console.error('[Sync] Failed to sync item', item, err);
@@ -82,7 +82,7 @@ export const queueProgressEvent = async (event: ProgressEvent): Promise<void> =>
  * Processes a single outbox item.
  * In production this would POST to an API; here we simulate a successful sync.
  */
-const syncItem = async (_item: OutboxItem): Promise<void> => {
+const syncItem = async (): Promise<void> => {
   // Production: await fetch('/api/progress/sync', { method: 'POST', body: JSON.stringify(item) });
   await new Promise((resolve) => setTimeout(resolve, 50));
 };

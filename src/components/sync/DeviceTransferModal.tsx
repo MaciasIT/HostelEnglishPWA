@@ -89,7 +89,7 @@ const SendPane = () => {
       {plan.mode === 'file' && (
         <p className="text-sm text-tertiary text-center">Tu progreso es demasiado grande para QR. Usa el archivo.</p>
       )}
-      <button onClick={download} className="px-5 py-3 rounded-xl bg-accent text-primary font-black">
+      <button onClick={download} className="px-5 py-3 rounded-xl bg-accent text-on-accent font-black">
         Descargar archivo .he-backup
       </button>
       <p className="text-xs text-tertiary text-center">Los datos se generan en tu dispositivo y no pasan por ningún servidor.</p>
@@ -202,7 +202,7 @@ const ReceivePane = ({ onDone }: { onDone: () => void }) => {
     return (
       <div className="text-center space-y-4" role="status">
         <p className="text-lg font-black text-primary">✅ Progreso restaurado correctamente.</p>
-        <button onClick={onDone} className="px-5 py-3 rounded-xl bg-accent text-primary font-black">Cerrar</button>
+        <button onClick={onDone} className="px-5 py-3 rounded-xl bg-accent text-on-accent font-black">Cerrar</button>
       </div>
     );
   }
@@ -216,13 +216,12 @@ const ReceivePane = ({ onDone }: { onDone: () => void }) => {
           <li>{s.phrasesStudied} frases con progreso</li>
           <li>{s.reviewItems} elementos de repaso</li>
           <li>{s.certifications} certificaciones · {s.achievements} logros</li>
-          <li>Licencia Pro: {s.premium ? 'sí' : 'no'}</li>
         </ul>
         <p role="alert" className="text-sm font-bold text-red-500">
           Esto reemplazará todo el progreso actual de este dispositivo.
         </p>
         <div className="flex gap-3">
-          <button onClick={confirm} className="flex-1 px-4 py-3 rounded-xl bg-accent text-primary font-black">Restaurar</button>
+          <button onClick={confirm} className="flex-1 px-4 py-3 rounded-xl bg-accent text-on-accent font-black">Restaurar</button>
           <button onClick={() => setPending(null)} className="flex-1 px-4 py-3 rounded-xl border border-border/20 font-bold">Cancelar</button>
         </div>
       </div>
@@ -262,7 +261,7 @@ const ReceivePane = ({ onDone }: { onDone: () => void }) => {
           aria-label="Código de respaldo"
           className="w-full h-24 mt-2 p-2 rounded-xl bg-surface/10 text-xs font-mono"
         />
-        <button onClick={() => handlePayload(text)} disabled={!text.trim()} className="mt-2 px-4 py-2 rounded-xl bg-accent text-primary font-bold disabled:opacity-40">Validar</button>
+        <button onClick={() => handlePayload(text)} disabled={!text.trim()} className="mt-2 px-4 py-2 rounded-xl bg-accent text-on-accent font-bold disabled:opacity-40">Validar</button>
       </details>
 
       {error && <p role="alert" className="text-sm font-bold text-red-500">{error}</p>}

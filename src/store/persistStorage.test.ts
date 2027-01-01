@@ -18,18 +18,18 @@ describe('persistStorage – arranque resistente (BUG-01)', () => {
   });
 
   it('estado corrupto (string en vez de objeto) → null y reset del dato', async () => {
-    await db.set('k-corrupt', 'basura{{{' as any);
+    await db.set('k-corrupt', 'basura{{{' as never);
     expect(await readPersistedState('k-corrupt')).toBeNull();
     await vi.waitFor(async () => expect(await db.get('k-corrupt')).toBeUndefined());
   });
 
   it('estado legacy con progress corrupto no lanza → null', async () => {
-    await db.set('k-legacy', { progress: 'no-es-objeto-pero-truthy', version: 0 } as any);
+    await db.set('k-legacy', { progress: 'no-es-objeto-pero-truthy', version: 0 } as never);
     await expect(readPersistedState('k-legacy')).resolves.toBeDefined();
   });
 
   it('esquema legacy válido se migra a v1', async () => {
-    await db.set('k-ok', { progress: { 1: 2 }, prefs: { targetLanguage: 'en' } } as any);
+    await db.set('k-ok', { progress: { 1: 2 }, prefs: { targetLanguage: 'en' } } as never);
     const out = await readPersistedState('k-ok');
     expect(out).not.toBeNull();
     expect(JSON.parse(out!).state.version).toBe(1);

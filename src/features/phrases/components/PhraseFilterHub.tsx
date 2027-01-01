@@ -8,8 +8,8 @@ interface PhraseFilterHubProps {
   selectedCategory: string;
   onCategoryChange: (value: string) => void;
   categories: string[];
-  phraseSettings: any;
-  onPhraseSettingChange: (setting: string, value: any) => void;
+  phraseSettings: { voiceURI: string; rate: number; pitch: number };
+  onPhraseSettingChange: (setting: 'voiceURI' | 'rate' | 'pitch', value: string | number) => void;
 }
 
 export default function PhraseFilterHub({
@@ -56,7 +56,7 @@ export default function PhraseFilterHub({
             </optgroup>
             <optgroup label="Categorías" className="bg-surface text-accent-text">
               {categories.map(category => {
-                let label = category;
+                const label = category;
                 const mapping: Record<string, string> = {
                   'Jatetxea': 'Restaurante',
                   'Harrera': 'Recepción',

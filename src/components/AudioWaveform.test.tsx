@@ -7,7 +7,7 @@ const ctx2d = {
   setTransform: vi.fn(), fillStyle: '', globalAlpha: 1,
 };
 
-const created: any[] = [];
+const created: MockAudioContext[] = [];
 class MockAudioContext {
   state = 'running';
   destination = {};
@@ -30,8 +30,8 @@ describe('<AudioWaveform />', () => {
   beforeEach(() => {
     created.length = 0;
     vi.stubGlobal('AudioContext', MockAudioContext);
-    (window as any).AudioContext = MockAudioContext;
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx2d as any);
+    Object.assign(window, { AudioContext: MockAudioContext });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx2d as unknown as CanvasRenderingContext2D);
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
   });

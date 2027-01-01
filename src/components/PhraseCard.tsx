@@ -90,7 +90,7 @@ const PhraseCard = ({
         </span>
 
         <h3 className="text-2xl sm:text-3xl font-black text-primary mb-4 italic leading-tight text-center">
-          "{phrase.es}"
+          &quot;{phrase.es}&quot;
         </h3>
 
         <p className={`text-lg sm:text-xl font-medium mb-10 text-center ${!phrase[targetLanguage === 'eu' ? 'eu' : 'en'] ? 'text-warning-text italic' : 'text-tertiary'}`}>
@@ -109,7 +109,7 @@ const PhraseCard = ({
             <button
               onClick={() => handlePlayAudio('target')}
               aria-label={`Escuchar frase en ${targetLabel.toLowerCase()}`}
-              className="min-w-14 min-h-14 p-4 bg-accent text-primary rounded-2xl hover:brightness-110 active:scale-90 transition-all shadow-lg flex items-center justify-center gap-2"
+              className="min-w-14 min-h-14 p-4 bg-accent text-on-accent rounded-2xl hover:brightness-110 active:scale-90 transition-all shadow-lg flex items-center justify-center gap-2"
             >
               <SpeakerWaveIcon className="w-6 h-6" />
               <span className="font-bold text-sm hidden sm:inline">{targetLabel}</span>

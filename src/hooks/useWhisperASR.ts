@@ -136,8 +136,10 @@ export function useWhisperASR(options: UseWhisperASROptions = {}): UseWhisperASR
     options.webSpeechTranscriber ?? transcribeWithWebSpeech,
   );
 
-  modelRef.current = options.model ?? 'whisper-tiny';
-  webSpeechRef.current = options.webSpeechTranscriber ?? transcribeWithWebSpeech;
+  useEffect(() => {
+    modelRef.current = options.model ?? 'whisper-tiny';
+    webSpeechRef.current = options.webSpeechTranscriber ?? transcribeWithWebSpeech;
+  });
 
   const rejectAll = useCallback((err: Error): void => {
     for (const deferred of pending.current.values()) deferred.reject(err);
@@ -302,11 +304,12 @@ export function useWhisperASR(options: UseWhisperASROptions = {}): UseWhisperASR
   }, [rejectAll]);
 
   useEffect(() => {
+    const pendingMap = pending.current;
     return () => {
       // Limpieza al desmontar: terminar el worker y soltar pendientes sin
       // rechazarlas (nadie las espera tras el unmount; rechazar generaría
       // rechazos no manejados).
-      pending.current.clear();
+      pendingMap.clear();
       loadDeferred.current = null;
       loadDone.current = false;
       workerRef.current?.terminate();

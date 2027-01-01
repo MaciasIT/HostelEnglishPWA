@@ -1,13 +1,13 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import Examen from './Examen';
-import { useAppStore } from '@/store/useAppStore';
+import { useAppStore, type AppState } from '@/store/useAppStore';
 import { HashRouter } from 'react-router';
 
 // Mock the store
 vi.mock('@/store/useAppStore', () => ({
     useAppStore: vi.fn(),
-    useShallow: (fn: any) => fn,
+    useShallow: (fn: unknown) => fn,
 }));
 
 const mockFrases = [
@@ -39,8 +39,8 @@ describe('Examen Module', () => {
         };
         
         // Handle both direct call and selector call
-        vi.mocked(useAppStore).mockImplementation((selector: any) => {
-            return selector ? selector(mockStore) : mockStore;
+        vi.mocked(useAppStore).mockImplementation((selector?: (state: AppState) => unknown) => {
+            return selector ? selector(mockStore as unknown as AppState) : mockStore;
         });
     });
 

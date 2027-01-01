@@ -9,14 +9,13 @@ import { DataSlice, createDataSlice } from "./slices/dataSlice";
 import { PrefsSlice, createPrefsSlice } from "./slices/prefsSlice";
 import { ProgressSlice, createProgressSlice } from "./slices/progressSlice";
 import { UISlice, createUISlice } from "./slices/uiSlice";
-import { LicenseSlice, createLicenseSlice } from "./slices/licenseSlice";
 import { ReviewSlice, createReviewSlice } from "./slices/reviewSlice";
 import { DailyChallengeSlice, createDailyChallengeSlice } from "./slices/dailyChallengeSlice";
 
 /**
  * Unified application state type combining all slices
  */
-export type AppState = DataSlice & PrefsSlice & ProgressSlice & UISlice & LicenseSlice & ReviewSlice & DailyChallengeSlice & {
+export type AppState = DataSlice & PrefsSlice & ProgressSlice & UISlice & ReviewSlice & DailyChallengeSlice & {
   version: number;
 };
 
@@ -32,7 +31,6 @@ export const useAppStore = create<AppState>()(
       ...createPrefsSlice(...a),
       ...createProgressSlice(...a),
       ...createUISlice(...a),
-      ...createLicenseSlice(...a),
       ...createReviewSlice(...a),
       ...createDailyChallengeSlice(...a),
     }),
@@ -53,8 +51,6 @@ export const useAppStore = create<AppState>()(
         examHistory: state.examHistory,
         achievements: state.achievements,
         isSideNavCollapsed: state.isSideNavCollapsed,
-        isPremium: state.isPremium,
-        licenseInfo: state.licenseInfo,
         reviewItems: state.reviewItems,
         currentChallenge: state.currentChallenge,
         lastChallengeDate: state.lastChallengeDate,

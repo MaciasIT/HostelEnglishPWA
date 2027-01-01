@@ -14,7 +14,7 @@ describe('Sync Service', () => {
     vi.clearAllMocks();
     try {
       await clear();
-    } catch (e) {
+    } catch {
       // ignore if DB not yet initialized
     }
   });
@@ -90,7 +90,7 @@ describe('Sync Service', () => {
 
     const id = await enqueue(item);
     const items = await getPending();
-    const target = items.find((i: any) => i.id === id)!;
+    const target = items.find((i) => i.id === id)!;
 
     await updateItem({ ...target, status: 'failed', retries: 1 });
 

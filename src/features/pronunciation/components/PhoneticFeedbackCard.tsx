@@ -192,7 +192,7 @@ export default function PhoneticFeedbackCard({
           type="button"
           onClick={onPlayReference}
           disabled={!onPlayReference}
-          className="flex-1 min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent text-primary font-bold px-4 py-3 disabled:opacity-50"
+          className="flex-1 min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent text-on-accent font-bold px-4 py-3 disabled:opacity-50"
         >
           <SpeakerWaveIcon className="w-5 h-5" aria-hidden="true" />
           Escuchar nativo

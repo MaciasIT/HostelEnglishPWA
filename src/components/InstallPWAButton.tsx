@@ -40,20 +40,16 @@ function useScrollDirection(): 'up' | 'down' | null {
 
 const InstallPWAButton: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useBeforeInstallPrompt();
-  const [visible, setVisible] = React.useState(false);
   const [dismissed, setDismissed] = React.useState(false);
   const scrollDir = useScrollDirection();
 
-  React.useEffect(() => {
-    setVisible(!!deferredPrompt);
-  }, [deferredPrompt]);
+  const visible = !!deferredPrompt;
 
   const handleInstall = async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       setDeferredPrompt(null);
-      setVisible(false);
     }
   };
 

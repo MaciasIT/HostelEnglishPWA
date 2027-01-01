@@ -63,7 +63,7 @@ export default function Quiz() {
 
   const chip = (active: boolean) =>
     `px-4 min-h-11 rounded-full text-sm font-bold border transition-all ${
-      active ? 'bg-accent border-accent text-primary' : 'bg-surface/5 border-border/10 text-secondary hover:bg-surface/10'
+      active ? 'bg-accent border-accent text-on-accent' : 'bg-surface/5 border-border/10 text-secondary hover:bg-surface/10'
     }`;
 
   return (
@@ -101,7 +101,7 @@ export default function Quiz() {
                   aria-checked={selectedMode === m.id}
                   onClick={() => setSelectedMode(m.id)}
                   className={`min-h-12 rounded-xl text-sm font-black flex items-center justify-center gap-1.5 transition-all ${
-                    selectedMode === m.id ? 'bg-accent text-primary shadow' : 'text-secondary hover:bg-surface/10'
+                    selectedMode === m.id ? 'bg-accent text-on-accent shadow' : 'text-secondary hover:bg-surface/10'
                   }`}
                 >
                   <span aria-hidden="true">{m.emoji}</span>
@@ -136,7 +136,7 @@ export default function Quiz() {
               <button
                 type="button"
                 onClick={handleStartQuiz}
-                className="w-full bg-accent text-primary py-4 rounded-2xl font-black text-lg shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-3"
+                className="w-full bg-accent text-on-accent py-4 rounded-2xl font-black text-lg shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-3"
               >
                 <AcademicCapIcon className="w-6 h-6" aria-hidden="true" />
                 ¡EMPEZAR ENTRENAMIENTO!

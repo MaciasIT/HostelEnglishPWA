@@ -45,7 +45,7 @@ const ScrambleMode: React.FC<ScrambleModeProps> = ({
               key={word.id}
               onClick={() => onRemoveWord(word)}
               aria-label={`Quitar palabra ${word.text} de la respuesta`}
-              className="px-5 py-3 bg-accent rounded-xl font-black text-primary shadow-xl hover:bg-error transition-colors z-10"
+              className="px-5 py-3 bg-accent rounded-xl font-black text-on-accent shadow-xl hover:bg-error transition-colors z-10"
               disabled={!!feedback}
             >
               {word.text}

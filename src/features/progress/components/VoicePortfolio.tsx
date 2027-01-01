@@ -10,6 +10,8 @@ import {
   type VoiceSample,
 } from '@/services/portfolio/voicePortfolio';
 
+const nowMs = (): number => Date.now();
+
 const pickMime = (): string => {
   const MR = (globalThis as { MediaRecorder?: typeof MediaRecorder }).MediaRecorder;
   if (!MR?.isTypeSupported) return 'audio/webm';
@@ -24,27 +26,29 @@ const VoicePortfolio: React.FC = () => {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const applySamples = useCallback((list: VoiceSample[]) => {
+    setSamples(list);
+    setUrls((prev) => {
+      Object.values(prev).forEach((u) => URL.revokeObjectURL?.(u));
+      return Object.fromEntries(list.map((s) => [s.slot, URL.createObjectURL(sampleToBlob(s))]));
+    });
+  }, []);
+
   const refresh = useCallback(async () => {
     try {
-      const list = await listSamples();
-      setSamples(list);
-      setUrls((prev) => {
-        Object.values(prev).forEach((u) => URL.revokeObjectURL?.(u));
-        return Object.fromEntries(list.map((s) => [s.slot, URL.createObjectURL(sampleToBlob(s))]));
-      });
+      applySamples(await listSamples());
     } catch {
       setMessage('No se pudo acceder al almacenamiento local.');
     }
-  }, []);
+  }, [applySamples]);
 
   useEffect(() => {
-    void refresh();
+    listSamples().then(applySamples, () => setMessage('No se pudo acceder al almacenamiento local.'));
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
       recorderRef.current?.stream?.getTracks().forEach((t) => t.stop());
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [applySamples]);
 
   const startRecording = async (slot: number) => {
     setMessage('');
@@ -57,13 +61,13 @@ const VoicePortfolio: React.FC = () => {
       const mimeType = pickMime();
       const rec = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 24000 });
       const chunks: Blob[] = [];
-      const t0 = Date.now();
+      const t0 = nowMs();
       rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       rec.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         if (timerRef.current) clearTimeout(timerRef.current);
         setRecordingSlot(null);
-        const seconds = Math.min(MAX_DURATION_SECONDS, (Date.now() - t0) / 1000);
+        const seconds = Math.min(MAX_DURATION_SECONDS, (nowMs() - t0) / 1000);
         try {
           await saveSample(slot, new Blob(chunks, { type: mimeType.split(';')[0] }), seconds);
           setMessage(`Muestra ${slot + 1} guardada.`);

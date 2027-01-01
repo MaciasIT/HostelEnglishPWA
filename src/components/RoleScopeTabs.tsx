@@ -13,6 +13,7 @@ interface Props {
 /** Pestañas "Mi departamento" / "Todo". No se muestra para rol general o sin rol. */
 const RoleScopeTabs: React.FC<Props> = ({ role, scope, onChange }) => {
   if (!role || role === 'general') return null;
+
   const tab = (id: RoleScope, label: string) => (
     <button
       type="button"
@@ -20,12 +21,13 @@ const RoleScopeTabs: React.FC<Props> = ({ role, scope, onChange }) => {
       aria-selected={scope === id}
       onClick={() => onChange(id)}
       className={`px-5 py-2 rounded-xl text-sm font-black transition-all ${
-        scope === id ? 'bg-accent text-primary shadow-lg' : 'bg-surface/5 text-tertiary hover:text-primary'
+        scope === id ? 'bg-accent text-on-accent shadow-lg' : 'bg-surface/5 text-tertiary hover:text-on-accent'
       }`}
     >
       {label}
     </button>
   );
+
   return (
     <div role="tablist" aria-label="Ámbito de contenido" className="flex gap-2 mb-4">
       {tab('role', ROLE_LABELS[role])}

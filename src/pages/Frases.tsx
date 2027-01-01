@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { countDueReviews } from '@/services/badgeService';
 import { useSmoothFocusScroll } from '@/hooks/useSmoothFocusScroll';
 import { useAppStore, useShallow } from '@/store/useAppStore';
+import type { Phrase } from '@/store/types';
 import PhraseCard from '@/components/PhraseCard';
 import VoiceSettings from '@/components/VoiceSettings';
 import {
@@ -49,7 +50,7 @@ export default function Frases() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isSessionActive, setIsSessionActive] = useState(false);
-  const [activePhrases, setActivePhrases] = useState<any[]>([]);
+  const [activePhrases, setActivePhrases] = useState<Phrase[]>([]);
 
   useEffect(() => {
     if (frases.length === 0) loadFrases();
@@ -189,11 +190,11 @@ export default function Frases() {
                   <p className="text-tertiary mb-6 sm:mb-10 text-sm sm:text-base">Hemos encontrado <span className="text-accent-text font-bold">{filteredFrases.length}</span> frases según tus filtros.</p>
 
                   <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
-                    {[10, 25, 'all'].map(size => (
+                    {([10, 25, 'all'] as const).map(size => (
                       <button
                         key={size}
-                        onClick={() => startStudySession(size as any)}
-                        className={`px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-black uppercase tracking-wider sm:tracking-widest transition-all active:scale-95 shadow-xl flex items-center gap-2 text-sm sm:text-base ${size === 'all' ? 'bg-accent text-primary' : 'bg-surface/10 text-primary hover:bg-surface/20'}`}
+                        onClick={() => startStudySession(size)}
+                        className={`px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-black uppercase tracking-wider sm:tracking-widest transition-all active:scale-95 shadow-xl flex items-center gap-2 text-sm sm:text-base ${size === 'all' ? 'bg-accent text-on-accent' : 'bg-surface/10 text-on-accent hover:bg-surface/20'}`}
                       >
                         <PlayIcon className="w-5 h-5" />
                         {size === 'all' ? 'Todas' : size}
@@ -204,14 +205,20 @@ export default function Frases() {
               ) : (
                 <div className="py-10">
                   <XMarkIcon className="w-16 h-16 text-secondary mx-auto mb-4" />
-                  <h3 className="text-xl font-bold text-primary mb-2">No hay frases para este filtro</h3>
-                  <p className="text-tertiary mb-8">Prueba a cambiar la categoría o limpiar la búsqueda.</p>
-                  <button
-                    onClick={() => { setSelectedCategory('all'); setSearchTerm(''); }}
-                    className="text-accent-text font-black uppercase tracking-widest text-sm hover:underline"
-                  >
-                    Ver todas las nuevas
-                  </button>
+                  <h3 className="text-xl font-bold text-primary mb-2">
+                    {frases.length === 0 ? 'No se han podido cargar las frases' : 'No hay frases para este filtro'}
+                  </h3>
+                  <p className="text-tertiary mb-8">
+                    {frases.length === 0 ? 'Reintenta con conexión para acceder al corpus.' : 'Prueba a cambiar la categoría o limpiar la búsqueda.'}
+                  </p>
+                  {frases.length > 0 && (
+                    <button
+                      onClick={() => { setSelectedCategory('all'); setSearchTerm(''); }}
+                      className="text-accent-text font-black uppercase tracking-widest text-sm hover:underline"
+                    >
+                      Ver todas las nuevas
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -253,7 +260,7 @@ export default function Frases() {
               </button>
               <button
                 onClick={() => setCurrentIndex(prev => (prev + 1) % activePhrases.length)}
-                className="p-6 bg-accent border border-accent rounded-full text-primary hover:brightness-110 active:scale-90 transition-all shadow-xl"
+                className="p-6 bg-accent border border-accent rounded-full text-on-accent hover:brightness-110 active:scale-90 transition-all shadow-xl"
                 aria-label="Siguiente frase"
               >
                 <ArrowRightIcon className="w-8 h-8" />

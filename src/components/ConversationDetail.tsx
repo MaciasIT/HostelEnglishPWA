@@ -33,31 +33,8 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
     })),
   );
   const [selectedRole, setSelectedRole] = useState('Todos');
-  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [isFocusMode, setIsFocusMode] = useState(true);
   const [currentTurnIndex, setCurrentTurnIndex] = useState(0);
-
-  const getSortedVoices = useCallback((voices: SpeechSynthesisVoice[]) => {
-    const langCode = targetLanguage === 'eu' ? 'eu' : 'en';
-    const primaryVoices = voices.filter(voice => voice.lang.startsWith(langCode));
-    const otherVoices = voices.filter(voice => !voice.lang.startsWith(langCode));
-    return [...primaryVoices.sort((a, b) => a.name.localeCompare(b.name)), ...otherVoices.sort((a, b) => a.name.localeCompare(b.name))];
-  }, [targetLanguage]);
-
-  useEffect(() => {
-    const populateVoices = () => {
-      const voices = window.speechSynthesis.getVoices();
-      setAvailableVoices(getSortedVoices(voices));
-    };
-
-    if (window.speechSynthesis.getVoices().length > 0) {
-      populateVoices();
-      return;
-    } else {
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-      return () => { window.speechSynthesis.onvoiceschanged = null; };
-    }
-  }, [getSortedVoices]);
 
   useEffect(() => {
     return () => {
@@ -152,7 +129,7 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
     };
 
     playNextTurn();
-  }, [conversation, conversationSettings, availableVoices, onConversationEnd, targetLanguage]);
+  }, [conversation, conversationSettings, onConversationEnd, targetLanguage, currentTurnIndex]);
 
   const handleStop = () => {
     isPlayingAllRef.current = false;
@@ -187,7 +164,7 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsFocusMode(!isFocusMode)}
-            className={`p-3 border rounded-2xl transition-all active:scale-90 flex items-center gap-2 ${isFocusMode ? 'bg-accent border-accent text-primary shadow-lg' : 'bg-surface/5 border-border/10 text-tertiary'}`}
+            className={`p-3 border rounded-2xl transition-all active:scale-90 flex items-center gap-2 ${isFocusMode ? 'bg-accent border-accent text-on-accent shadow-lg' : 'bg-surface/5 border-border/10 text-tertiary'}`}
             title={isFocusMode ? "Cambiar a vista de lista" : "Cambiar a vista enfocada"}
           >
             {isFocusMode ? <Bars3BottomLeftIcon className="w-5 h-5" /> : <ViewColumnsIcon className="w-5 h-5" />}
@@ -198,7 +175,7 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
       </div>
 
       <p className="text-tertiary text-center mb-10 max-w-xl mx-auto italic">
-        "{conversation.description}"
+        &quot;{conversation.description}&quot;
       </p>
 
       {/* Profile & Controls */}
@@ -209,7 +186,7 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => { handleStop(); setSelectedRole('Todos'); }}
-                className={`px-6 py-3 rounded-2xl font-bold transition-all border ${selectedRole === 'Todos' ? 'bg-accent border-accent text-primary' : 'bg-surface/5 border-border/10 text-tertiary hover:bg-surface/10'}`}
+                className={`px-6 py-3 rounded-2xl font-bold transition-all border ${selectedRole === 'Todos' ? 'bg-accent border-accent text-on-accent' : 'bg-surface/5 border-border/10 text-tertiary hover:bg-surface/10'}`}
               >
                 Escuchar ambos
               </button>
@@ -217,7 +194,7 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
                 <button
                   key={p}
                   onClick={() => { handleStop(); setSelectedRole(p); }}
-                  className={`px-6 py-3 rounded-2xl font-bold transition-all border ${selectedRole === p ? 'bg-accent border-accent text-primary' : 'bg-surface/5 border-border/10 text-tertiary hover:bg-surface/10'}`}
+                  className={`px-6 py-3 rounded-2xl font-bold transition-all border ${selectedRole === p ? 'bg-accent border-accent text-on-accent' : 'bg-surface/5 border-border/10 text-tertiary hover:bg-surface/10'}`}
                 >
                   Ser {p}
                 </button>
@@ -231,7 +208,7 @@ const ConversationDetail = ({ conversation, onBack, onConversationEnd }: Convers
             {!isPlaying ? (
               <button
                 onClick={handlePlayAll}
-                className="bg-accent hover:brightness-110 text-primary font-black py-4 px-8 rounded-2xl shadow-xl transition-all active:scale-95 flex items-center gap-3"
+                className="bg-accent hover:brightness-110 text-on-accent font-black py-4 px-8 rounded-2xl shadow-xl transition-all active:scale-95 flex items-center gap-3"
               >
                 <PlayIcon className="w-5 h-5 fill-current" />
                 REPRODUCIR TODO

@@ -25,8 +25,6 @@ const seed = () =>
     reviewItems: {},
     dailyActivity: { '2026-11-01': 3 },
     achievements: ['first'],
-    isPremium: true,
-    licenseInfo: { email: 'a@b.c', tier: 'pro', type: 'promo', issuedAt: 1, expiresAt: 2 } as never,
   } as never);
 
 describe('backupService', () => {
@@ -55,12 +53,18 @@ describe('backupService', () => {
   it('exporta e importa el estado completo (roundtrip)', async () => {
     const before = collectState();
     const payload = await createBackupPayload();
-    useAppStore.setState({ progress: {}, achievements: [], isPremium: false, licenseInfo: null, dailyActivity: {} } as never);
+    useAppStore.setState({ progress: {}, achievements: [], dailyActivity: {} } as never);
     await importBackupPayload(payload);
     const after = collectState();
     expect(after).toEqual(before);
-    expect(useAppStore.getState().isPremium).toBe(true);
-    expect(useAppStore.getState().licenseInfo?.email).toBe('a@b.c');
+  });
+
+  it('acepta respaldos antiguos con licencia Pro y descarta ese dato', async () => {
+    const legacy = { ...collectState(), isPremium: true, licenseInfo: { email: 'a@b.c' } };
+    const { state } = await parseBackupPayload(await createBackupPayload(legacy as never));
+    expect(state.progress).toEqual({ '12': 2 });
+    expect(state).not.toHaveProperty('isPremium');
+    expect(state).not.toHaveProperty('licenseInfo');
   });
 
   it('detecta manipulación (firma SHA-256)', async () => {
@@ -135,7 +139,6 @@ describe('backupService', () => {
 
   it('summarizeState resume el contenido', () => {
     const s = summarizeState(collectState());
-    expect(s.premium).toBe(true);
     expect(s.achievements).toBe(1);
   });
 });

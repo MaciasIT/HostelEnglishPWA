@@ -162,6 +162,7 @@ const LEXICAL_SYNONYMS: Record<string, string[]> = {
 /** Sustituye una ocurrencia (word-boundary, case-insensitive) de un token. */
 function replaceToken(text: string, from: string, to: string): string {
   const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
   const re = new RegExp(`\\b${escaped}\\b`, 'i');
   return text.replace(re, to);
 }
@@ -376,6 +377,7 @@ function escapeRegExp(s: string): string {
 
 function replacePhrase(sentence: string, from: string, to: string): string {
   // Preserva la mayúscula inicial de la coincidencia (p. ej. "There are" → "There is").
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
   return sentence.replace(new RegExp(escapeRegExp(from), 'i'), (match) =>
     /^[A-Z]/.test(match) ? to.charAt(0).toUpperCase() + to.slice(1) : to,
   );
@@ -405,6 +407,7 @@ const ERROR_RULES: ErrorRule[] = [
       errorType: 'preposition',
       explanation: `Preposición incorrecta: ${e.hint}.`,
       apply: (s) =>
+        // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
         new RegExp(escapeRegExp(e.correct), 'i').test(s)
           ? replacePhrase(s, e.correct, e.wrong)
           : null,
@@ -416,6 +419,7 @@ const ERROR_RULES: ErrorRule[] = [
       errorType: 'agreement',
       explanation: `Error de concordancia: ${e.hint}.`,
       apply: (s) =>
+        // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
         new RegExp(escapeRegExp(e.correct), 'i').test(s)
           ? replacePhrase(s, e.correct, e.wrong)
           : null,

@@ -226,7 +226,7 @@ function ruleBased(word: string): Phoneme[] {
       continue;
     }
 
-    i = consonantSound(symbols, s, i, n);
+    i = consonantSound(symbols, s, i);
   }
 
   // Acento primario sobre la primera vocal tónica.
@@ -296,7 +296,7 @@ function vowelSound(s: string, pos: number, totalLen: number, silentE: boolean):
 }
 
 /** Consonantes y dígrafos: empuja a `symbols` y devuelve la nueva posición. */
-function consonantSound(symbols: string[], s: string, pos: number, _n: number): number {
+function consonantSound(symbols: string[], s: string, pos: number): number {
   const c = s[pos];
   const next = s[pos + 1] ?? '';
   const two = (c + next).toLowerCase();

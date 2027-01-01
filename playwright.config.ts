@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = (globalThis as any).process?.env?.PW_BASE_URL || 'http://localhost:5173/HostelEnglishPWA/';
+const baseURL = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.PW_BASE_URL || 'http://localhost:5173/HostelEnglishPWA/';
 
 export default defineConfig({
   testDir: './e2e',

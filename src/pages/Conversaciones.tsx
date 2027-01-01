@@ -138,7 +138,7 @@ const Conversaciones: React.FC = () => {
               <div className="flex flex-col gap-3">
                 <button
                   onClick={() => handleNextConversation()}
-                  className="w-full py-4 bg-accent text-primary font-black rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all uppercase tracking-widest"
+                  className="w-full py-4 bg-accent text-on-accent font-black rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all uppercase tracking-widest"
                 >
                   Siguiente Diálogo
                 </button>

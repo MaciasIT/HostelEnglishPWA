@@ -55,7 +55,7 @@ const Flashcards: React.FC = () => {
           </p>
           <button
             onClick={() => actions.setSelectedCategory('all')}
-            className="bg-accent text-primary px-8 py-3 rounded-2xl font-bold shadow-lg hover:brightness-110 active:scale-95 transition-all"
+            className="bg-accent text-on-accent px-8 py-3 rounded-2xl font-bold shadow-lg hover:brightness-110 active:scale-95 transition-all"
             aria-label="Volver a mostrar todas las categorías"
           >
             Ver todas las categorías

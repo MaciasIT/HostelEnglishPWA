@@ -129,7 +129,7 @@ export default function Estudio() {
           </button>
           <button
             onClick={() => setCurrentIndex(prev => Math.min(filteredFrases.length - 1, prev + 1))}
-            className="flex-1 py-4 bg-accent text-primary rounded-2xl font-bold hover:brightness-110 disabled:opacity-30 shadow-xl"
+            className="flex-1 py-4 bg-accent text-on-accent rounded-2xl font-bold hover:brightness-110 disabled:opacity-30 shadow-xl"
             disabled={currentIndex === filteredFrases.length - 1}
           >
             SIGUIENTE

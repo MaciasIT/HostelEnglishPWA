@@ -84,7 +84,7 @@ const Roleplay: React.FC = () => {
           stats={[
             { label: 'Escenarios', value: catalog.length },
             { label: 'Turnos', value: '3–5' },
-            { label: 'Voz', value: 'ASR + TTS' },
+            { label: 'Voz', value: 'Habla o escribe' },
           ]}
         />
       </PageContainer>
@@ -117,7 +117,7 @@ const Roleplay: React.FC = () => {
       <PageContainer title="Roleplay Conversacional">
         <div className="max-w-4xl mx-auto animate-fade-in">
           <p className="text-tertiary text-center mb-6 max-w-xl mx-auto">
-            Elige una situación. La IA adoptará el rol de cliente y evaluará tu capacidad de resolución.
+            Elige una situación. Un cliente simulado te hablará y la app comprobará si usas las expresiones clave.
           </p>
           <div className="mb-8 max-w-xl mx-auto">
             <Link
@@ -151,7 +151,7 @@ const Roleplay: React.FC = () => {
               <BoltIcon className="w-5 h-5" aria-hidden="true" />
               Generar Situación Inesperada
             </button>
-            <p className="text-xs text-tertiary mt-2">Práctica libre infinita: cada pulsación crea un escenario nuevo.</p>
+            <p className="text-xs text-tertiary mt-2">Práctica libre: cada pulsación combina una situación distinta.</p>
           </div>
           <RoleplayScenarioPicker onSelect={setScenario} scenarios={catalog} />
         </div>
@@ -387,6 +387,7 @@ function RoleplaySession({ session, accent, onExit, onRegenerate }: RoleplaySess
           <RoleplayControls
             isListening={ctrl.isListening}
             asrSupported={ctrl.asrSupported}
+            micPermissionError={ctrl.micPermissionError}
             disabled={ctrl.phase === 'thinking'}
             onToggleListening={ctrl.actions.toggleListening}
             onSubmitText={ctrl.actions.submitText}

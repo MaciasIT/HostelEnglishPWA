@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import subprocess
+import subprocess  # nosec B404: herramienta interna, sin entrada externa
 import sys
 
 BOARD = "hostel-english-2026"
@@ -344,7 +344,7 @@ def main():
             cmd.extend(["--parent", p])
             
         print(f"Creating task {t['title']}...")
-        res = subprocess.run(cmd, capture_output=True, text=True)
+        res = subprocess.run(cmd, capture_output=True, text=True)  # nosec B603: lista fija de argumentos, sin shell=True
         if res.returncode != 0:
             print(f"Error creating {t['title']}: {res.stderr}")
             sys.exit(1)

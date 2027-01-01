@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router';
 import PageContainer from '@/components/layout/PageContainer';
 import { useAppStore } from '@/store/useAppStore';
 import RoleSelectionModal from '@/components/RoleSelectionModal';
 import { ROLE_LABELS } from '@/utils/roleFilter';
-import UpgradeProButton from '@/components/UpgradeProButton';
 import {
     SpeakerWaveIcon,
     BeakerIcon,
@@ -14,7 +14,7 @@ import { playAudio } from '@/utils/audio';
 import DeviceTransferModal, { type TransferMode } from '@/components/sync/DeviceTransferModal';
 
 const Settings = () => {
-    const { prefs, isPremium, licenseInfo } = useAppStore();
+    const { prefs } = useAppStore();
     const targetLanguage = prefs.targetLanguage;
     const selectedRole = prefs.selectedRole;
     const [roleModalOpen, setRoleModalOpen] = useState(false);
@@ -28,13 +28,15 @@ const Settings = () => {
     );
     const [isTesting, setIsTesting] = useState(false);
 
-    useEffect(() => {
+    const [testTextLanguage, setTestTextLanguage] = useState(targetLanguage);
+    if (testTextLanguage !== targetLanguage) {
+        setTestTextLanguage(targetLanguage);
         setTestText(
             targetLanguage === 'eu'
                 ? 'Kaixo, hau euskera ahotsaren testa da. Ondo entzuten al da?'
                 : 'Good evening! Welcome to our hotel. How can I help you today?'
         );
-    }, [targetLanguage]);
+    }
 
     useEffect(() => {
         const loadVoices = () => {
@@ -87,25 +89,12 @@ const Settings = () => {
                     <button
                         type="button"
                         onClick={() => setRoleModalOpen(true)}
-                        className="bg-accent text-primary px-6 py-3 rounded-2xl font-black shadow-lg hover:brightness-110 active:scale-95 transition-all"
+                        className="bg-accent text-on-accent px-6 py-3 rounded-2xl font-black shadow-lg hover:brightness-110 active:scale-95 transition-all"
                     >
                         Cambiar rol
                     </button>
                 </div>
                 {roleModalOpen && <RoleSelectionModal open onClose={() => setRoleModalOpen(false)} />}
-
-                {/* Suscripción */}
-                <section aria-labelledby="sub-title" className="bg-surface/5 backdrop-blur-xl border border-border/10 rounded-[2rem] p-6 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h2 id="sub-title" className="text-xl font-black text-primary">Suscripción</h2>
-                        <p className="text-sm text-tertiary">
-                            {isPremium
-                                ? `Licencia Pro activa${licenseInfo ? ` · ${licenseInfo.email}` : ''}`
-                                : 'Versión gratuita. Activa tu clave o consigue el Pase Pro.'}
-                        </p>
-                    </div>
-                    <UpgradeProButton label={isPremium ? 'Gestionar Pro' : 'Activar Pro'} />
-                </section>
 
                 {/* TTS Diagnostic Section */}
                 <div className="bg-surface/5 backdrop-blur-xl border border-border/10 rounded-[2.5rem] p-8 shadow-2xl relative overflow-hidden">
@@ -166,7 +155,7 @@ const Settings = () => {
                                         }
                                     }}
                                     disabled={isTesting}
-                                    className="w-full py-3 px-4 bg-accent text-primary rounded-xl font-bold flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-md disabled:opacity-50"
+                                    className="w-full py-3 px-4 bg-accent text-on-accent rounded-xl font-bold flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-md disabled:opacity-50"
                                 >
                                     <SpeakerWaveIcon className="w-5 h-5" />
                                     <span>{isTesting ? 'Reproduciendo...' : `Probar motor TTS (${targetLanguage === 'eu' ? 'Euskera' : 'Inglés'})`}</span>
@@ -218,13 +207,20 @@ const Settings = () => {
                 {/* Transferencia P2P (PM-05) */}
                 <section aria-labelledby="transfer-title" className="bg-surface/5 border border-border/10 rounded-[2rem] p-8">
                     <h4 id="transfer-title" className="text-xl font-black text-primary mb-2">Cambiar de dispositivo</h4>
-                    <p className="text-tertiary text-sm mb-4">Lleva tu racha, licencia y progreso a otro móvil u ordenador sin cuentas ni servidores.</p>
+                    <p className="text-tertiary text-sm mb-4">Lleva tu racha y tu progreso a otro móvil u ordenador, sin crear una cuenta.</p>
                     <div className="flex flex-col sm:flex-row gap-3">
-                        <button onClick={() => setTransferMode('send')} className="px-5 py-3 rounded-xl bg-accent text-primary font-black">Pasar a otro dispositivo</button>
+                        <button onClick={() => setTransferMode('send')} className="px-5 py-3 rounded-xl bg-accent text-on-accent font-black">Pasar a otro dispositivo</button>
                         <button onClick={() => setTransferMode('receive')} className="px-5 py-3 rounded-xl bg-surface/10 text-primary font-black">Recibir desde otro dispositivo</button>
                     </div>
                 </section>
                 {transferMode && <DeviceTransferModal mode={transferMode} onClose={() => setTransferMode(null)} />}
+
+                {/* Privacidad */}
+                <section aria-labelledby="privacy-title" className="bg-surface/5 border border-border/10 rounded-[2rem] p-8">
+                    <h2 id="privacy-title" className="text-xl font-black text-primary mb-2">Privacidad</h2>
+                    <p className="text-tertiary text-sm mb-4">Qué guarda la app, qué sale de tu dispositivo y quién lo recibe.</p>
+                    <Link to="/privacidad" className="inline-block px-5 py-3 rounded-xl bg-surface/10 text-primary font-black">Ver información de privacidad</Link>
+                </section>
 
                 {/* Info Card */}
                 <div className="bg-accent/10 border border-accent/20 rounded-[2rem] p-8 flex items-start gap-6">

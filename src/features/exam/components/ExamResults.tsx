@@ -104,7 +104,7 @@ export default function ExamResults({
         <div className="flex flex-col gap-4">
           <button
             onClick={onRestart}
-            className="bg-accent text-primary font-black py-5 rounded-2xl text-xl shadow-2xl hover:brightness-110 active:scale-95 transition-all tracking-widest uppercase"
+            className="bg-accent text-on-accent font-black py-5 rounded-2xl text-xl shadow-2xl hover:brightness-110 active:scale-95 transition-all tracking-widest uppercase"
           >
             Nuevo Examen
           </button>
@@ -166,7 +166,7 @@ export default function ExamResults({
                   if (!p) return null;
                   return (
                     <div key={id} className="p-6 bg-background/40 rounded-2xl border border-border/5">
-                      <p className="text-sm text-tertiary italic mb-2">"{p.es}"</p>
+                      <p className="text-sm text-tertiary italic mb-2">&quot;{p.es}&quot;</p>
                       <p className="text-primary font-black text-lg">{getTargetText(p, targetLanguage)}</p>
                     </div>
                   );

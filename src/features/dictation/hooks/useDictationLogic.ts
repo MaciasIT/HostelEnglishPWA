@@ -27,8 +27,11 @@ export function useDictationLogic() {
     transcript, 
     startListening, 
     stopListening, 
-    browserSupportsSpeechRecognition 
+    browserSupportsSpeechRecognition,
+    error: speechError
   } = useSpeechRecognition();
+  // H-06: solo se expone el error de permiso de micrófono denegado.
+  const micPermissionError = speechError?.startsWith('Permiso denegado') ? speechError : null;
   
   const { cancelSpeech } = useAudioControl();
 
@@ -117,6 +120,7 @@ export function useDictationLogic() {
       isListening,
       transcript,
       browserSupportsSpeechRecognition,
+      micPermissionError,
       phraseSettings,
       targetLanguage
     },

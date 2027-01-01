@@ -3,13 +3,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 vi.mock('@/hooks/useBeforeInstallPrompt', () => {
-  let deferredPrompt: any = null;
+  let deferredPrompt: unknown = null;
   return {
     useBeforeInstallPrompt: () => {
-      const [prompt, setPrompt] = React.useState<any>(deferredPrompt);
+      const [prompt, setPrompt] = React.useState<unknown>(deferredPrompt);
       return [prompt, setPrompt];
     },
-    __setDeferredPrompt: (prompt: any) => {
+    __setDeferredPrompt: (prompt: unknown) => {
       deferredPrompt = prompt;
     }
   };

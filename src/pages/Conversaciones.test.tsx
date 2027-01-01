@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import Conversaciones from './Conversaciones';
-import { useAppStore } from '@/store/useAppStore';
+import { useAppStore, type AppState } from '@/store/useAppStore';
 
 vi.mock('@/store/useAppStore', () => {
   const mockState = {
@@ -27,11 +27,11 @@ vi.mock('@/store/useAppStore', () => {
   };
 
   return {
-    useAppStore: vi.fn((selector: (state: any) => any) => {
+    useAppStore: vi.fn((selector: (state: unknown) => unknown) => {
       if (typeof selector === 'function') return selector(mockState);
       return mockState;
     }),
-    useShallow: (fn: (state: any) => any) => fn,
+    useShallow: (fn: (state: unknown) => unknown) => fn,
   };
 });
 
@@ -73,15 +73,15 @@ const mockConversationSettings = {
 };
 
 // Mock de speechSynthesis
-(globalThis as any).speechSynthesis = {
+(globalThis as unknown as Record<string, unknown>).speechSynthesis = {
 	getVoices: () => [],
 	speak: vi.fn(),
 	cancel: vi.fn(),
 	addEventListener: vi.fn(),
 	removeEventListener: vi.fn(),
-} as any;
+};
 
-(globalThis as any).SpeechSynthesisUtterance = function (text: string) {
+(globalThis as unknown as Record<string, unknown>).SpeechSynthesisUtterance = function (text: string) {
 	this.text = text;
 	this.lang = '';
 	this.rate = 1;
@@ -110,8 +110,8 @@ describe('<Conversaciones />', () => {
 	};
 
 	beforeEach(() => {
-		vi.mocked(useAppStore).mockImplementation((selector: any) => {
-			if (typeof selector === 'function') return selector(mockState);
+		vi.mocked(useAppStore).mockImplementation((selector?: (state: AppState) => unknown) => {
+			if (typeof selector === 'function') return selector(mockState as unknown as AppState);
 			return mockState;
 		});
 	});

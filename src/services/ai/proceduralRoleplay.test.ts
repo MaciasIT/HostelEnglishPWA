@@ -24,7 +24,7 @@ function makeEngine(
   fail = false,
 ): DialogueEngine {
   return {
-    async generate(_messages, _callbacks, _options) {
+    async generate() {
       if (fail) throw new Error('motor caído');
       return { id: 'test-id', fullText: line, elapsedMs: 1 };
     },
@@ -156,7 +156,7 @@ describe('generateOpeningDialogue', () => {
 
     const seen: Array<{ role: string; content: string }> = [];
     const engine: DialogueEngine = {
-      async generate(messages, _callbacks, _options) {
+      async generate(messages) {
         seen.push(...messages.map((m) => ({ role: m.role, content: m.content })));
         return { id: 't', fullText: 'Could you check this for me, please?', elapsedMs: 1 };
       },

@@ -41,7 +41,7 @@ export default function DictationFeedback({
       {correctAnswer && !feedback.isCorrect && (
         <div className="mt-6 pt-6 border-t border-border/5">
           <p className="text-[10px] text-tertiary uppercase font-black mb-2">Respuesta Correcta:</p>
-          <p className="text-xl text-primary font-black italic">"{correctAnswer}"</p>
+          <p className="text-xl text-primary font-black italic">&quot;{correctAnswer}&quot;</p>
         </div>
       )}
 

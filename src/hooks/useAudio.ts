@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import useSpeech from './useSpeech'; // Importar useSpeech
 
 interface UseAudioResult {
@@ -8,11 +8,16 @@ interface UseAudioResult {
 }
 
 export function useAudio(): UseAudioResult { // Cambiado a named export
-  const [audio] = useState(new Audio());
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const getAudio = useCallback((): HTMLAudioElement => {
+    if (!audioRef.current) audioRef.current = new Audio();
+    return audioRef.current;
+  }, []);
   const [playing, setPlaying] = useState(false);
   const { speak, cancel: cancelSpeech } = useSpeech(); // Usar useSpeech para TTS
 
   useEffect(() => {
+    const audio = getAudio();
     const handlePlay = () => setPlaying(true);
     const handlePause = () => setPlaying(false);
     const handleEnded = () => setPlaying(false);
@@ -27,12 +32,13 @@ export function useAudio(): UseAudioResult { // Cambiado a named export
       audio.removeEventListener('ended', handleEnded);
       cancelSpeech(); // Cancelar cualquier síntesis de voz pendiente al desmontar
     };
-  }, [audio, cancelSpeech]);
+  }, [getAudio, cancelSpeech]);
 
   const playAudio = (url: string, speed: number = 1, useTTSFallback: boolean = false, lang: string = 'en') => {
     stopAudio(); // Detener cualquier audio o TTS anterior
     cancelSpeech();
 
+    const audio = getAudio();
     audio.playbackRate = speed;
 
     if (url && !useTTSFallback) {
@@ -49,6 +55,7 @@ export function useAudio(): UseAudioResult { // Cambiado a named export
   };
 
   const stopAudio = () => {
+    const audio = getAudio();
     audio.pause();
     audio.currentTime = 0;
   };

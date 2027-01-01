@@ -11,20 +11,46 @@ interface SpeechRecognitionHook {
   requestingPermission: boolean;
 }
 
+/** Subconjunto de la Web Speech API que usa el hook (no está en lib.dom). */
+interface SpeechRecognitionResultItem {
+  isFinal: boolean;
+  [index: number]: { transcript: string };
+}
+interface SpeechRecognitionResultEvent {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultItem>;
+}
+interface SpeechRecognitionErrorEvent {
+  error: string;
+}
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+
 // Extend Window interface to include webkitSpeechRecognition
 declare global {
   interface Window {
-    webkitSpeechRecognition: any;
-    SpeechRecognition: any;
+    webkitSpeechRecognition: SpeechRecognitionConstructor;
+    SpeechRecognition: SpeechRecognitionConstructor;
   }
 }
 
 const useSpeechRecognition = (): SpeechRecognitionHook => {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [requestingPermission, setRequestingPermission] = useState(false);
-  const recognitionRef = useRef<any | null>(null);
+  const [recognitionError, setError] = useState<string | null>(null);
+  // El navegador pide el permiso del micrófono al llamar a start(), es decir, al pulsar el botón.
+  const requestingPermission = false;
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   
   const targetLanguage = useAppStore(state => state.prefs.targetLanguage);
 
@@ -32,11 +58,12 @@ const useSpeechRecognition = (): SpeechRecognitionHook => {
     typeof window !== 'undefined' &&
     ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
+  const error = !browserSupportsSpeechRecognition
+    ? 'Tu navegador no soporta la API de reconocimiento de voz.'
+    : recognitionError;
+
   useEffect(() => {
-    if (!browserSupportsSpeechRecognition) {
-      setError('Tu navegador no soporta la API de reconocimiento de voz.');
-      return;
-    }
+    if (!browserSupportsSpeechRecognition) return;
 
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -45,16 +72,13 @@ const useSpeechRecognition = (): SpeechRecognitionHook => {
     recognitionRef.current.interimResults = true; // Get interim results
     recognitionRef.current.lang = targetLanguage === 'eu' ? 'eu-ES' : 'en-US';
 
-    recognitionRef.current.onresult = (event: any) => {
-      let interimTranscript = '';
+    recognitionRef.current.onresult = (event) => {
       let finalTranscript = '';
 
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const transcriptPart = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
           finalTranscript += transcriptPart + ' ';
-        } else {
-          interimTranscript += transcriptPart;
         }
       }
       setTranscript(finalTranscript.trim());
@@ -69,7 +93,7 @@ const useSpeechRecognition = (): SpeechRecognitionHook => {
       setIsListening(false);
     };
 
-    recognitionRef.current.onerror = (event: any) => {
+    recognitionRef.current.onerror = (event) => {
       if (event.error === 'not-allowed') {
         setError('Permiso denegado: Por favor, habilita el acceso al micrófono en tu navegador.');
       } else {
@@ -77,19 +101,6 @@ const useSpeechRecognition = (): SpeechRecognitionHook => {
       }
       setIsListening(false);
     };
-
-    // Automatically request microphone permissions
-    if (browserSupportsSpeechRecognition && recognitionRef.current) {
-      try {
-        setRequestingPermission(true);
-        recognitionRef.current.start();
-        recognitionRef.current.stop();
-        setRequestingPermission(false);
-      } catch (e) {
-        console.warn('No se pudo solicitar permisos automáticamente:', e);
-        setRequestingPermission(false);
-      }
-    }
 
     return () => {
       if (recognitionRef.current) {

@@ -18,6 +18,8 @@ const ROLES = [
   { value: 'mantenimiento', label: 'Mantenimiento', icon: '🔧' },
 ] as const;
 
+type ExamRoleValue = (typeof ROLES)[number]['value'];
+
 export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetupProps) {
   const prefs = useAppStore(state => state.prefs);
   const setPreferredRole = useAppStore(state => state.setPreferredRole);
@@ -25,7 +27,9 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
 
   const langLabel = targetLanguage === 'eu' ? 'euskera' : 'inglés';
   const handleFocusScroll = useSmoothFocusScroll();
-  const [selectedRole, setSelectedRole] = useState(prefs.preferredRole || 'bar');
+  const [selectedRole, setSelectedRole] = useState<ExamRoleValue>(
+    (prefs.preferredRole as ExamRoleValue) || 'recepcion'
+  );
   const [studentName, setStudentName] = useState(prefs.studentName || '');
   const [isRoleCert, setIsRoleCert] = useState(true);
 
@@ -73,7 +77,7 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
             aria-pressed={isRoleCert}
             onClick={() => setIsRoleCert(true)}
             className={`min-h-11 flex-1 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${
-              isRoleCert ? 'bg-accent text-primary shadow-lg' : 'text-tertiary hover:text-primary'
+              isRoleCert ? 'bg-accent text-on-accent shadow-lg' : 'text-tertiary hover:text-on-accent'
             }`}
           >
             Certificación por Rol
@@ -101,22 +105,25 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
                 Selecciona tu puesto
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {ROLES.map(role => (
-                  <button
-                    key={role.value}
-                    type="button"
-                    aria-pressed={selectedRole === role.value}
-                    onClick={() => setSelectedRole(role.value)}
-                    className={`min-h-20 p-3 sm:p-4 rounded-2xl border-2 transition-all text-center ${
-                      selectedRole === role.value
-                        ? 'bg-accent/20 border-accent text-primary'
-                        : 'bg-surface/5 border-border/10 text-tertiary hover:border-border/30 hover:text-primary'
-                    }`}
-                  >
-                    <span className="text-2xl block mb-1">{role.icon}</span>
-                    <span className="text-[11px] font-bold leading-tight block">{role.label}</span>
-                  </button>
-                ))}
+                {ROLES.map(role => {
+                  return (
+                    <button
+                      key={role.value}
+                      type="button"
+                      aria-pressed={selectedRole === role.value}
+                      aria-label={role.label}
+                      onClick={() => setSelectedRole(role.value)}
+                      className={`min-h-20 p-3 sm:p-4 rounded-2xl border-2 transition-all text-center relative ${
+                        selectedRole === role.value
+                          ? 'bg-accent/20 border-accent text-primary'
+                          : 'bg-surface/5 border-border/10 text-tertiary hover:border-border/30 hover:text-primary'
+                      }`}
+                    >
+                      <span className="text-2xl block mb-1">{role.icon}</span>
+                      <span className="text-[11px] font-bold leading-tight block">{role.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -141,7 +148,7 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
         <div className="space-y-4">
           <button
             onClick={handleStart}
-            className="w-full min-h-14 bg-accent hover:brightness-110 text-primary font-black py-4 rounded-2xl text-xl shadow-lg transition-all active:scale-95"
+            className="w-full min-h-14 bg-accent hover:brightness-110 text-on-accent font-black py-4 rounded-2xl text-xl shadow-lg transition-all active:scale-95"
           >
             {isRoleCert ? 'Iniciar Certificación' : 'Comenzar Examen'}
           </button>

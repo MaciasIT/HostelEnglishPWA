@@ -50,7 +50,7 @@ export default function ConversationUI({ conversation, onBack, onConversationEnd
         </div>
         <button
           onClick={() => actions.setIsFocusMode(!state.isFocusMode)}
-          className={`min-w-11 min-h-11 p-2 border rounded-2xl transition-all active:scale-90 flex items-center justify-center gap-2 ${state.isFocusMode ? 'bg-accent border-accent text-primary shadow-lg' : 'bg-surface/5 border-border/10 text-tertiary'}`}
+          className={`min-w-11 min-h-11 p-2 border rounded-2xl transition-all active:scale-90 flex items-center justify-center gap-2 ${state.isFocusMode ? 'bg-accent border-accent text-on-accent shadow-lg' : 'bg-surface/5 border-border/10 text-tertiary'}`}
           aria-pressed={state.isFocusMode}
           aria-label={state.isFocusMode ? "Cambiar a vista de lista completa" : "Cambiar a vista de enfoque interactivo"}
         >
@@ -60,7 +60,7 @@ export default function ConversationUI({ conversation, onBack, onConversationEnd
       </div>
 
       <p className="text-tertiary text-center mb-10 max-w-xl mx-auto italic font-medium">
-        "{conversation.description}"
+        &quot;{conversation.description}&quot;
       </p>
 
       {/* Profile & Controls */}
@@ -73,7 +73,7 @@ export default function ConversationUI({ conversation, onBack, onConversationEnd
             <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Selecciona tu rol en la conversación">
               <button
                 onClick={() => { actions.handleStop(); actions.setSelectedRole('Todos'); }}
-                className={`px-6 py-3 rounded-2xl font-bold transition-all border ${state.selectedRole === 'Todos' ? 'bg-accent border-accent text-primary shadow-lg scale-105' : 'bg-surface/5 border-border/10 text-tertiary hover:bg-surface/10'}`}
+                className={`px-6 py-3 rounded-2xl font-bold transition-all border ${state.selectedRole === 'Todos' ? 'bg-accent border-accent text-on-accent shadow-lg scale-105' : 'bg-surface/5 border-border/10 text-tertiary hover:bg-surface/10'}`}
                 aria-checked={state.selectedRole === 'Todos'}
                 role="radio"
               >
@@ -83,7 +83,7 @@ export default function ConversationUI({ conversation, onBack, onConversationEnd
                 <button
                   key={p}
                   onClick={() => { actions.handleStop(); actions.setSelectedRole(p); }}
-                  className={`px-6 py-3 rounded-2xl font-bold transition-all border ${state.selectedRole === p ? 'bg-accent border-accent text-primary shadow-lg scale-105' : 'bg-surface/5 border-border/10 text-tertiary hover:bg-surface/10'}`}
+                  className={`px-6 py-3 rounded-2xl font-bold transition-all border ${state.selectedRole === p ? 'bg-accent border-accent text-on-accent shadow-lg scale-105' : 'bg-surface/5 border-border/10 text-tertiary hover:bg-surface/10'}`}
                   aria-checked={state.selectedRole === p}
                   role="radio"
                 >
@@ -97,7 +97,7 @@ export default function ConversationUI({ conversation, onBack, onConversationEnd
             {!state.isPlaying ? (
               <button
                 onClick={actions.handlePlayAll}
-                className="bg-accent hover:brightness-110 text-primary font-black py-4 px-10 rounded-2xl shadow-xl transition-all active:scale-95 flex items-center gap-3 group"
+                className="bg-accent hover:brightness-110 text-on-accent font-black py-4 px-10 rounded-2xl shadow-xl transition-all active:scale-95 flex items-center gap-3 group"
                 aria-label="Reproducir conversación completa automáticamente"
               >
                 <PlayIcon className="w-5 h-5 fill-current group-hover:scale-110 transition-transform" />

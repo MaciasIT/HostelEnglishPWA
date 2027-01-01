@@ -79,11 +79,13 @@ const Dictation: React.FC = () => {
             isListening={state.isListening}
             transcript={state.transcript}
             browserSupportsSpeechRecognition={state.browserSupportsSpeechRecognition}
+            micPermissionError={state.micPermissionError}
             onChange={(val) => { actions.cancelSpeech(); actions.setUserAnswer(val); }}
             onCheck={actions.handleCheckAnswer}
             onToggleListening={() => {
               actions.cancelSpeech();
-              state.isListening ? actions.stopListening() : actions.startListening();
+              if (state.isListening) actions.stopListening();
+              else actions.startListening();
             }}
           />
 

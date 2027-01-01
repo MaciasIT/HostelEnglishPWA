@@ -4,6 +4,7 @@ import { MicrophoneIcon, StopIcon, PaperAirplaneIcon } from '@heroicons/react/24
 interface RoleplayControlsProps {
   isListening: boolean;
   asrSupported: boolean;
+  micPermissionError?: string | null;
   disabled?: boolean;
   onToggleListening: () => void;
   onSubmitText: (text: string) => void;
@@ -16,6 +17,7 @@ interface RoleplayControlsProps {
 export default function RoleplayControls({
   isListening,
   asrSupported,
+  micPermissionError = null,
   disabled = false,
   onToggleListening,
   onSubmitText,
@@ -34,6 +36,12 @@ export default function RoleplayControls({
       {!asrSupported && (
         <p className="text-tertiary text-xs text-center" role="status">
           Tu navegador no soporta reconocimiento de voz; usa el teclado.
+        </p>
+      )}
+
+      {micPermissionError && (
+        <p className="text-error-text text-xs text-center" role="alert">
+          {micPermissionError}
         </p>
       )}
 

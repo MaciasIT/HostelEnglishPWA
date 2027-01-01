@@ -56,7 +56,7 @@ describe('BUG-03: AppErrorBoundary ante crash de render', () => {
   it('muestra recuperación, diagnóstico y registra en __heDiag; nunca pantalla vacía', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const log = vi.fn();
-    (window as any).__heDiag = { log };
+    (window as unknown as { __heDiag?: unknown }).__heDiag = { log };
     const Boom = () => {
       throw new Error('fallo de hidratación simulado');
     };
@@ -70,6 +70,6 @@ describe('BUG-03: AppErrorBoundary ante crash de render', () => {
     expect(screen.getByText('Limpiar y reiniciar')).toBeTruthy();
     expect(screen.getByTestId('error-detail').textContent).toContain('fallo de hidratación simulado');
     expect(log).toHaveBeenCalledWith('react-render', expect.any(Error));
-    delete (window as any).__heDiag;
+    delete (window as unknown as { __heDiag?: unknown }).__heDiag;
   });
 });

@@ -44,7 +44,7 @@ const RoleSelectionModal: React.FC<RoleSelectionModalProps> = ({ open, onClose }
           ¿Cuál es tu puesto de trabajo?
         </h2>
         <p className="text-tertiary mb-6">
-          Personalizaremos frases, flashcards y retos para tu departamento. Puedes cambiarlo cuando quieras en Ajustes.
+          Personalizaremos frases, flashcards y retos para tu departamento.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Rol laboral">
           {JOB_ROLES.map((r) => (
@@ -53,9 +53,12 @@ const RoleSelectionModal: React.FC<RoleSelectionModalProps> = ({ open, onClose }
               type="button"
               role="radio"
               aria-checked={selectedRole === r.id}
+              aria-label={`${r.label}: ${r.desc}`}
               onClick={() => choose(r.id)}
-              className={`text-left p-4 rounded-2xl border transition-all active:scale-95 focus:ring-2 focus:ring-accent outline-none ${
-                selectedRole === r.id ? 'border-accent bg-accent/10' : 'border-border/10 bg-surface/5 hover:bg-surface/10'
+              className={`text-left p-4 rounded-2xl border transition-all active:scale-95 focus:ring-2 focus:ring-accent outline-none relative ${
+                selectedRole === r.id
+                  ? 'border-accent bg-accent/10'
+                  : 'border-border/10 bg-surface/5 hover:bg-surface/10'
               }`}
             >
               <span className="text-2xl mr-2" aria-hidden="true">{r.emoji}</span>

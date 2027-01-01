@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback, ReactNode } from 'react';
 import InstallPWAButton from './InstallPWAButton';
 import { useAppStore } from '@/store/useAppStore';
 import { HydrationProvider } from '@/contexts/HydrationContext';
-import { initNotifications } from '@/pushNotifications';
 import { initSentry } from '@/monitoring/sentry';
 import { initSync } from '@/services/syncService';
 import { initBadgeService } from '@/services/badgeService';
@@ -10,7 +9,7 @@ import { initBadgeService } from '@/services/badgeService';
 const HYDRATION_TIMEOUT_MS = 2500;
 
 const AppInitializer = ({ children }: { children: ReactNode }) => {
-    const [hasHydrated, setHasHydrated] = useState(false);
+    const [hasHydrated, setHasHydrated] = useState(() => useAppStore.persist.hasHydrated());
     const { frasesLoaded, conversationsLoaded, initializeCategories, loadFrases, loadConversations } = useAppStore();
 
     const finish = useCallback(() => {
@@ -32,10 +31,6 @@ const AppInitializer = ({ children }: { children: ReactNode }) => {
             finish();
         });
 
-        if (useAppStore.persist.hasHydrated()) {
-            finish();
-        }
-
         const timeout = setTimeout(() => {
             if (!hasHydrated) {
                 console.warn('[AppInitializer] Hydration tardó demasiado, continuando sin bloqueo.');
@@ -44,7 +39,7 @@ const AppInitializer = ({ children }: { children: ReactNode }) => {
         }, HYDRATION_TIMEOUT_MS);
 
         // Los servicios auxiliares nunca deben impedir el arranque.
-        for (const init of [initNotifications, initSentry, initSync]) {
+        for (const init of [initSentry, initSync]) {
             try {
                 init();
             } catch (err) {

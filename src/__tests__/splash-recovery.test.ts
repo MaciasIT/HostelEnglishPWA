@@ -8,7 +8,6 @@ const body = /<body>([\s\S]*)<\/body>/.exec(html)![1];
 const splashScript = /<script id="splash-recovery-script">([\s\S]*?)<\/script>/.exec(html)![1];
 
 const runInline = () => {
-  // eslint-disable-next-line no-new-func
   new Function(splashScript)();
 };
 
@@ -43,7 +42,7 @@ describe('index.html – recuperación del splash (BUG-01)', () => {
 
   it('BUG-03: unhandledrejection se registra en el diagnóstico', () => {
     runInline();
-    const ev = new Event('unhandledrejection') as any;
+    const ev = new Event('unhandledrejection') as Event & { reason?: unknown };
     ev.reason = new Error('promesa rota');
     window.dispatchEvent(ev);
     expect(document.getElementById('he-diag-log')!.textContent).toContain('promesa rota');
@@ -74,7 +73,7 @@ describe('index.html – recuperación del splash (BUG-01)', () => {
       configurable: true,
       value: { getRegistrations: () => Promise.resolve([{ unregister, waiting: { postMessage } }]) },
     });
-    (window as any).caches = { keys: () => Promise.resolve([]), delete: vi.fn() };
+    (window as unknown as { caches: unknown }).caches = { keys: () => Promise.resolve([]), delete: vi.fn() };
     runInline();
     document.getElementById('splash-recovery-btn')!.click();
     await vi.advanceTimersByTimeAsync(10);
@@ -103,7 +102,7 @@ describe('index.html – recuperación del splash (BUG-01)', () => {
       configurable: true,
       value: { getRegistrations: () => Promise.resolve([{ unregister }]) },
     });
-    (window as any).caches = { keys: () => Promise.resolve(['a', 'b']), delete: del };
+    (window as unknown as { caches: unknown }).caches = { keys: () => Promise.resolve(['a', 'b']), delete: del };
     runInline();
     document.getElementById('splash-recovery-btn')!.click();
     await vi.advanceTimersByTimeAsync(10);
