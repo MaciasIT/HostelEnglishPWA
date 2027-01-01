@@ -16,20 +16,10 @@
  *   - **Determinista y offline-first**: dado un `seed`, la salida es siempre la
  *     misma. La línea de apertura se templa sin red, así que el arranque nunca
  *     alucina (en la línea de FC-03/FC-10).
- *   - **Costura para el SLM local / streaming fallback**: `generateOpeningDialogue`
- *     enriquece la línea de apertura con el motor híbrido (WebLLM on-device o el
- *     cliente cloud de FC-08), degradando a la apertura determinista ante error.
  *   - **Independiente del catálogo fijo**: no depende de `RoleplayScenarioKey`;
  *     genera combinaciones nuevas (5 × 5 × 4 = 100) e ilimitadas por variación
  *     de seed/fraseo. Reutiliza las restricciones anti-alucinación de hostelería.
  */
-
-import type { GenerateCallbacks } from '@/services/llm/localEngine';
-import type {
-  LLMChatMessage,
-  LLMCompletionResult,
-  LLMGenerateOptions,
-} from '@/services/llm/llmTypes';
 
 /* ------------------------------------------------------------------------- */
 /* Ejes de generación                                                        */
@@ -385,74 +375,4 @@ export function countProceduralCombinations(): number {
   return (
     PROCEDURAL_DEPARTMENTS.length * CUSTOMER_PROFILES.length * PLOT_TWISTS.length
   );
-}
-
-/* ------------------------------------------------------------------------- */
-/* Diálogo de apertura (SLM local o streaming fallback)                       */
-/* ------------------------------------------------------------------------- */
-
-/** Contrato mínimo del motor LLM que genera la línea de apertura. */
-export interface DialogueEngine {
-  generate(
-    messages: LLMChatMessage[],
-    callbacks?: GenerateCallbacks,
-    options?: LLMGenerateOptions,
-  ): Promise<LLMCompletionResult>;
-}
-
-/** Resultado de la generación de la línea de apertura. */
-export interface GeneratedOpening {
-  scenario: ProceduralScenario;
-  openingLine: string;
-  /** `llm` si la línea la produjo el motor; `deterministic` si degradó. */
-  source: 'llm' | 'deterministic';
-}
-
-let defaultEnginePromise: Promise<DialogueEngine> | null = null;
-
-/** Resuelve perezosamente el motor híbrido (WebLLM local ⇄ cloud) de FC-08. */
-async function resolveDefaultEngine(): Promise<DialogueEngine> {
-  if (!defaultEnginePromise) {
-    defaultEnginePromise = import('@/services/llm/hybridEngine').then((mod) =>
-      mod.getHybridLLMEngine(),
-    );
-  }
-  return defaultEnginePromise;
-}
-
-/**
- * Genera la línea de apertura del cliente usando el SLM local o el fallback de
- * streaming. Si el motor falla (o devuelve una línea vacía/degradada), devuelve
- * la apertura determinista del escenario, de modo que el roleplay nunca arranca
- * sin diálogo.
- */
-export async function generateOpeningDialogue(
-  scenario: ProceduralScenario,
-  engine?: DialogueEngine,
-): Promise<GeneratedOpening> {
-  const resolved = engine ?? (await resolveDefaultEngine());
-
-  const messages: LLMChatMessage[] = [
-    { role: 'system', content: scenario.systemPrompt },
-    {
-      role: 'user',
-      content:
-        'Begin the conversation as the customer with one short, natural first line about the situation.',
-    },
-  ];
-
-  try {
-    const result = await resolved.generate(messages, {}, {
-      maxTokens: 64,
-      temperature: 0.8,
-    });
-    const line = result.fullText.trim();
-    if (line.length >= 5) {
-      return { scenario, openingLine: line, source: 'llm' };
-    }
-  } catch {
-    // Cualquier fallo del motor degrada a la apertura determinista.
-  }
-
-  return { scenario, openingLine: scenario.openingLine, source: 'deterministic' };
 }

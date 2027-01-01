@@ -5,31 +5,16 @@ import {
   generateAllProceduralScenarios,
   countProceduralCombinations,
   buildProceduralSystemPrompt,
-  generateOpeningDialogue,
   PROCEDURAL_DEPARTMENTS,
   CUSTOMER_PROFILES,
   PLOT_TWISTS,
 } from './proceduralRoleplayGenerator';
-import type { DialogueEngine } from './proceduralRoleplayGenerator';
 
 import {
   evaluateHospitality,
   politenessLevelFor,
   POLITENESS_LEVEL_LABELS,
 } from './politenessEvaluator';
-
-/** Motor fake que devuelve una línea fija (o lanza) sin tocar la red. */
-function makeEngine(
-  line: string,
-  fail = false,
-): DialogueEngine {
-  return {
-    async generate() {
-      if (fail) throw new Error('motor caído');
-      return { id: 'test-id', fullText: line, elapsedMs: 1 };
-    },
-  };
-}
 
 /* ------------------------------------------------------------------------- */
 /* Generador procedural                                                       */
@@ -116,56 +101,6 @@ describe('combinatoria', () => {
       expect(scenario.openingLine.length).toBeGreaterThan(10);
       expect(scenario.expectedVocabulary.length).toBeGreaterThanOrEqual(8);
     }
-  });
-});
-
-describe('generateOpeningDialogue', () => {
-  it('usa la línea del motor LLM cuando la generación tiene éxito', async () => {
-    const scenario = generateProceduralScenario({
-      department: 'recepcion',
-      customerProfile: 'language_tourist',
-      plotTwist: 'noisy_room',
-    });
-    const result = await generateOpeningDialogue(
-      scenario,
-      makeEngine('Sorry, could you help me with the noise in my room?'),
-    );
-
-    expect(result.source).toBe('llm');
-    expect(result.openingLine).toBe('Sorry, could you help me with the noise in my room?');
-  });
-
-  it('degrada a la apertura determinista si el motor falla', async () => {
-    const scenario = generateProceduralScenario({
-      department: 'recepcion',
-      plotTwist: 'noisy_room',
-      customerProfile: 'family_kids',
-    });
-    const result = await generateOpeningDialogue(scenario, makeEngine('', true));
-
-    expect(result.source).toBe('deterministic');
-    expect(result.openingLine).toBe(scenario.openingLine);
-  });
-
-  it('envía el system prompt del escenario como contexto al motor', async () => {
-    const scenario = generateProceduralScenario({
-      department: 'cocina',
-      customerProfile: 'undercover_critic',
-      plotTwist: 'sudden_allergy',
-    });
-
-    const seen: Array<{ role: string; content: string }> = [];
-    const engine: DialogueEngine = {
-      async generate(messages) {
-        seen.push(...messages.map((m) => ({ role: m.role, content: m.content })));
-        return { id: 't', fullText: 'Could you check this for me, please?', elapsedMs: 1 };
-      },
-    };
-
-    await generateOpeningDialogue(scenario, engine);
-
-    expect(seen[0].role).toBe('system');
-    expect(seen[0].content).toContain(scenario.situation);
   });
 });
 

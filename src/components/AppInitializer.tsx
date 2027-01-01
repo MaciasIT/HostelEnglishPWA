@@ -29,6 +29,11 @@ const AppInitializer = ({ children }: { children: ReactNode }) => {
     }, []);
 
     useEffect(() => {
+        // Hasta enero de 2027 la voz vasca (63 MB) se guardaba dos veces: esta es la copia que sobra.
+        if (typeof caches !== 'undefined') void caches.delete('hostel-ai-models').catch(() => undefined);
+    }, []);
+
+    useEffect(() => {
         const unsub = useAppStore.persist.onFinishHydration(() => {
             finish();
         });

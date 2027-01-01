@@ -135,7 +135,7 @@ npm run preview
 | **Gestión de Estado** | Zustand | `5.0.16` (Sliced Architecture) |
 | **Animaciones** | Framer Motion | `12.38.0` |
 | **Cliente con IA** | Llama 3.3 70B a través de un proxy propio | Opcional; por defecto responde un guion local |
-| **Runtimes WASM/GPU**| ONNX Runtime Web | `1.22.0-dev` con aceleración WebGPU |
+| **Runtime WASM** | ONNX Runtime Web | `1.22.0-dev`, para la voz vasca en el dispositivo |
 | **Audio** | Web Speech API + Google Translate o Piper (euskera) | Voz del dispositivo como alternativa sin conexión |
 | **PWA & Offline** | vite-plugin-pwa / Workbox | Service Worker con precaché de 12 MiB para modelos |
 | **Persistencia** | IndexedDB (`idb`) | Almacenamiento local de progreso y métricas |

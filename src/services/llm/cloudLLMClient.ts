@@ -1,14 +1,8 @@
 /**
- * Cliente de inferencia cloud con streaming (FC-08).
+ * Cliente de la IA del roleplay, con la respuesta en streaming.
  *
- * Fallback para dispositivos sin WebGPU o con memoria insuficiente para el motor
- * local (FC-07). Habla con un endpoint **proxy** OpenAI-compatible
- * (`POST /v1/chat/completions` con `stream: true`, respuesta SSE) servido por
- * Cloudflare Workers AI o un proxy Gemini. La API key reside SIEMPRE en el
- * servidor proxy; este cliente no incluye credenciales en el navegador.
- *
- * Contrato de paridad con `LocalLLMEngine.generate(messages, callbacks, options)`:
- * el router híbrido (hybridEngine) y FC-03 no distinguen la ruta.
+ * Habla con un **proxy** compatible con OpenAI (`POST /v1/chat/completions`,
+ * respuesta SSE). La clave del proveedor vive en el proxy, nunca en el navegador.
  *
  * Manejo de desconexión:
  *  - Fallo de conexión/HTTP ANTES de emitir el primer token → reintento con
@@ -18,10 +12,9 @@
  *  - Corte a mitad de stream → `NETWORK` con `retryable: true`.
  */
 
-import type { GenerateCallbacks } from './localEngine';
-import { estimateTokens } from './contextWindow';
 import { DEFAULT_MAX_TOKENS } from './llmTypes';
 import type {
+  GenerateCallbacks,
   LLMChatMessage,
   LLMCompletionResult,
   LLMError,
@@ -151,12 +144,12 @@ export function resolveCloudEndpoint(env: {
 }
 
 /**
- * Constructor del body del prompt: estima tokens de entrada sin tokenizador,
- * reutilizando la heurística conservadora de `contextWindow.ts`.
+ * Estima los tokens de entrada sin tokenizador: 1 por cada 3,5 caracteres,
+ * algo por encima de lo real.
  */
 function estimatePromptTokens(messages: LLMChatMessage[]): number {
   return messages.reduce(
-    (sum, m) => sum + estimateTokens(m.content) + MESSAGE_OVERHEAD_TOKENS,
+    (sum, m) => sum + Math.ceil(m.content.length / 3.5) + MESSAGE_OVERHEAD_TOKENS,
     0,
   );
 }
@@ -271,8 +264,7 @@ export class CloudLLMClient {
   }
 
   /**
-   * Genera una respuesta con streaming token a token, con la MISMA firma que
-   * `LocalLLMEngine.generate`. Reintenta ante fallo de conexión (solo si aún no
+   * Genera una respuesta con streaming. Reintenta ante fallo de conexión (solo si aún no
    * se emitió ningún token) y registra latencia/uso en IndexedDB.
    */
   async generate(
