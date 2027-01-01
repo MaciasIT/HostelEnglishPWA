@@ -17,7 +17,8 @@ const renderPage = () =>
 
 /** Responde a la situación actual con una frase cortés y avanza. */
 async function answerCurrent(user: ReturnType<typeof userEvent.setup>, text: string) {
-  await user.type(screen.getByTestId('rush-hour-answer-input'), text);
+  await user.click(screen.getByTestId('rush-hour-answer-input'));
+  await user.paste(text);
   await user.click(screen.getByTestId('rush-hour-submit'));
 }
 
