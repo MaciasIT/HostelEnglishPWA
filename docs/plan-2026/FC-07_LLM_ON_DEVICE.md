@@ -1,5 +1,7 @@
 # [FC-07] Motor LLM on-device en Web Worker para roleplay local
 
+> **Retirado en la 2.7.0.** Este motor de IA local nunca llegó a usarse en la app y su código se borró. Se conserva como registro.
+
 > Implementación del runtime de inferencia local (WebLLM) en un Web Worker dedicado.
 > Estado: implementado y verificado a nivel de build + unit tests. La medición real de
 > tok/s en WebGPU requiere una prueba en dispositivo (ver §5).

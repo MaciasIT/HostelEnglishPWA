@@ -1,5 +1,7 @@
 # [UX-04] Validación Destructiva en Hardware Real — Informe de Caos
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Fecha:** 2026-11-02
 **Perfil:** caos (QA destructivo)
 **Alcance:** Safe-areas físicas, teclado virtual y flujos de audio móvil de HostelEnglishPWA.

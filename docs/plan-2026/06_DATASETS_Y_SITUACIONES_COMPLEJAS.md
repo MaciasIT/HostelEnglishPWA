@@ -1,5 +1,7 @@
 # Dataset de situaciones hosteleras complejas y cortesía profesional
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Producto:** HostelEnglish PWA 2026  
 **Versión:** 1.0 — especificación de producto  
 **Estado:** Propuesta funcional para validación del Product Owner; no constituye aprobación de implementación  

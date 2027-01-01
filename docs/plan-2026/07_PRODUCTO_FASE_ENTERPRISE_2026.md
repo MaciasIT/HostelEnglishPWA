@@ -1,5 +1,7 @@
 # HostelEnglish PWA — Especificación de Producto: Fase Enterprise & Shift-Readiness 2026
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Autor:** Asesoría de Producto / Project Manager (Antigravity)  
 **Fecha:** 2026-11-02  
 **Versión de destino:** v2.7.0 Enterprise  

@@ -1,5 +1,7 @@
 # Informe de Cierre de Fase B — Auditoría QA, Smoke Tests y Validación Final
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Rol:** Ingeniería de Caos / QA destructivo (perfil `caos`)
 **Fecha:** 2026-11-01
 **Rama:** `feat/fase-b-ui-ux-fsrs` (HEAD `42cac99`)

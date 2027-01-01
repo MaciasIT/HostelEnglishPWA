@@ -1,5 +1,7 @@
 # HostelEnglish PWA 2026 — Plan Maestro
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Autor:** Equipo de Producto, Arquitectura, UX y IA
 **Fecha:** 2026-11-01
 **Producto:** HostelEnglish PWA (hostelería, enfoque en fluidez laboral)

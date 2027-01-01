@@ -5,11 +5,47 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2027-01-01
+### Añadido
+- **Mi turno:** ronda de unos cinco minutos con cinco frases de tu puesto, una escucha y una situación. Se puede dejar a medias y funciona sin conexión.
+- **Repaso espaciado (FSRS)** conectado a las flashcards, el quiz, el dictado, el examen y el estudio, con los repasos de hoy en el panel.
+- **Practicar en voz alta:** ver qué palabras entiende el navegador y grabarse para compararse, sin nota de pronunciación.
+- **Voz vasca descargable** (93 MB), que lee las frases en el dispositivo sin enviarlas.
+- **Cliente con IA opcional** en Roleplay, con aviso y límite de uso, y un guion propio para cada situación.
+- **Diploma de práctica** al aprobar el examen por puesto: descargar, imprimir o copiar el código para Equipo.
+- Página de Privacidad y página «No encontrada».
+- Pruebas de navegador en cada PR.
+
+### Cambiado
+- Todo está abierto: se retiran la versión Pro y los códigos de invitación.
+- La portada, el examen, el diploma y Equipo dicen solo lo que la app mide. Equipo muestra quién ha aprobado y con qué nota.
+- Las respuestas falsas del examen son del mismo tema y de longitud parecida.
+- Los permisos se piden al usar cada función, no al arrancar.
+- Icono nuevo, sin el nombre antiguo, a su tamaño real y con margen para Android.
+- Librerías actualizadas dentro de su misma versión mayor.
+
+### Corregido
+- El euskera por internet no sonaba: Google rechazaba la petición.
+- La voz vasca se guardaba dos veces (63 MB de más) y «Borrar la voz» no quitaba la copia.
+- Entre las 0:00 y las 2:00, la práctica se apuntaba al día anterior.
+- Errores de fonética, signos y traducciones en las frases.
+- El foco del teclado se perdía al elegir puesto.
+- Las páginas se abrían a media altura al venir de otra.
+- El examen por puesto aprobaba con el 70 %, pero la pantalla de resultados exigía el 80 %.
+
+### Eliminado
+- Código que no usaba nadie: reconocimiento de voz Whisper, motor de IA local (WebLLM), credenciales de «competencia oral» y pantallas antiguas.
+
+### Seguridad
+- Corregidas las vulnerabilidades conocidas de las dependencias.
+- Los tests legales comprueban ahora la app real.
+
 ## [2.6.4] - sin fecha de publicación (pendiente de decisión de Michel)
 ### Changed
 - Cifras de documentación verificadas con comandos: 892 frases, 103 diálogos, 2180 tests unitarios (vitest run, 320 ficheros). Los badges de README se han corregido.
 - Insignia "WCAG AAA (7:1)" retirada del README: no está verificada (ver informe de auditoría).
 ### Notes
+- **Corrección (2027-01-01):** la cifra de 2180 tests de esta entrada era errónea. Eran 745 al revisarla el 2026-12-31.
 - Versión en package.json y package-lock.json: 2.6.4. Esta entrada documenta la versión que ya figura en esos ficheros.
 
 ## [2.6.3] - 2026-11-02

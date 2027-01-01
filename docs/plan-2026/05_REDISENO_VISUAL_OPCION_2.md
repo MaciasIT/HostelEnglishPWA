@@ -1,5 +1,7 @@
 # [Fase-UI-2026] Rediseño Visual Completo: Opción 2 Cyber-Hospitality & Tech
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 ## Contexto y Decisión de Diseño
 El usuario (Michel) y su familia han seleccionado formalmente la **Opción 2: «Cyber-Hospitality & Tech»** como la nueva identidad visual y estética de **HostelEnglish PWA 2026**.
 La app debe dejar atrás la estética estática y azul oscura genérica anterior y transmitir un salto visual contemporáneo, ágil y de alto impacto (estilo Duolingo Pro / Linear / Raycast adaptado a hostelería moderna).

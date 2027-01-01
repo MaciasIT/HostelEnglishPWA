@@ -1,5 +1,7 @@
 # [Fase-UI-03] Auditoría de Calidad, Tests y Verificación E2E — Informe de Cierre
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Perfil:** caos (Ingeniería de Caos / QA destructivo)
 **Rama:** `main` · **HEAD:** `25694da` (pulido UI-02, Cyber-Hospitality)
 **Fecha:** 2026-11-02

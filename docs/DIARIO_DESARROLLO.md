@@ -1,8 +1,36 @@
-# 📖 Diario de Desarrollo – HostelInglésApp
+# 📖 Diario de Desarrollo – HostelEnglish
 
-*Última actualización: 02-11-2026*
+*Última actualización: 01-01-2027*
 
-Este documento sigue el desarrollo de la PWA HostelInglés. Está organizado por hitos temporales para reflejar la evolución técnica del proyecto.
+Este documento sigue el desarrollo de la PWA HostelEnglish. Está organizado por hitos temporales para reflejar la evolución técnica del proyecto.
+
+## 🔧 Que lo que hay funcione, y «Mi turno» (v2.7.0)
+*Fechas: 31-12-2026 y 01-01-2027*
+
+Una revisión del 31-12-2026 encontró funciones anunciadas que no estaban conectadas: el repaso espaciado, la pronunciación, la IA del Roleplay y el diploma. Se decidió no añadir nada hasta arreglarlas.
+
+| PR | Qué se hizo |
+|---|---|
+| 50 | Todo abierto, permisos al usarlos y textos que dicen solo lo que hay |
+| 51 | Repaso espaciado (FSRS) conectado y programado por días |
+| 52 | Fonética, signos y traducciones de las frases |
+| 53 | Practicar en voz alta y voz vasca en el dispositivo |
+| 54 | Cliente con IA opcional y un guion para cada situación |
+| 55 | Examen creíble y diploma de práctica |
+| 56 | Limpieza, pruebas de navegador en cada PR, iconos y accesibilidad |
+| 57 y 58 | «Mi turno» y su prueba de navegador |
+
+**Decisiones**
+- Sin versión Pro.
+- Sin nota de pronunciación: no hay forma fiable de darla.
+- Primero el guion; la IA es opcional y avisa de lo que envía. Los casos de alergias usan siempre el guion.
+- Se retiran Whisper y el motor de IA local, que nunca se conectaron.
+
+**Pendiente**
+- Probar en móviles reales, sobre todo en iPhone.
+- Que una persona nativa revise el euskera, y repasar el inglés de los guiones nuevos.
+
+> Las entradas siguientes son anteriores a esa revisión. Describen como terminadas funciones que después se corrigieron o se quitaron, y algunas de sus cifras eran erróneas.
 
 ## 🚀 Fase Enterprise & Shift-Readiness 2026: PWA Shortcuts, Audio Acústico Sala, 120 Frases de Alta Hostelería, OpenBadges 3.0, P2P Sync y Portal B2B Equipo (v2.7.0)
 *Fecha: 02-11-2026*

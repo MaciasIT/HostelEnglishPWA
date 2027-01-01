@@ -1,5 +1,7 @@
 # [F1-Discovery] Core IA: Audio, Roleplay Conversacional y Pronunciación On-Device / Híbrida 2026
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 > Documento de arquitectura, benchmarks y plan de integración para la evolución del módulo de voz de HostelInglés PWA.
 > Estado: discovery. No modifica `src/`. Sirve como base para la fase de implementación F2.
 

@@ -1,5 +1,7 @@
 # [FC-08] Fallback API (Workers AI / Gemini) para dispositivos sin WebGPU
 
+> **Sustituido en la 2.7.0.** Se conserva el cliente en la nube, pero ya no hay motor local ni cambio automático entre los dos. La IA es opcional; ver el [README](../../README.md).
+
 > Implementación del cliente de inferencia cloud con streaming y el router híbrido
 > que conmuta de forma transparente desde el motor local (FC-07) cuando el
 > dispositivo no soporta WebGPU o se queda sin memoria.

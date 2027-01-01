@@ -1,5 +1,7 @@
 # Informe de Resiliencia — QA Destructivo & Pruebas de Estrés (PM-07)
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Autor:** Perfil Caos (Ingeniería de Caos & QA Destructivo)  
 **Fecha:** 2026-11-02  
 **Tarea:** `t_1e59c4a3`  

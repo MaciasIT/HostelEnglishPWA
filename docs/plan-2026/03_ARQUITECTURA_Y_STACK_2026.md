@@ -1,5 +1,7 @@
 # [F1-Discovery] Arquitectura y Stack 2026 — HostelEnglish PWA
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 > **Estado:** Borrador de arquitectura para Discovery F1.  
 > **Alcance:** Evaluación de stack y diseño de migración. No incluye implementación en `src/`.  
 > **Referencia de diagnóstico:** `docs/DIARIO_DESARROLLO.md`, `openspec/changes/cve-react-router-v8`, `package.json`, `vite.config.ts`, `tsconfig.json`, `src/store/`, `src/db/`, `src/router/`, `src/monitoring/`.

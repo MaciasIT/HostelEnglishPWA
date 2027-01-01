@@ -1,4 +1,7 @@
 # Sistema de Diseño y Experiencia de Usuario — HostelEnglish PWA 2026
+
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Versión:** 1.0.0 — F1 Discovery  
 **Autor:** Michel Macias (UX)  
 **Fecha:** Noviembre 2026  
