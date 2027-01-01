@@ -8,6 +8,7 @@ import type { DeviceCapabilities } from './types';
 
 vi.mock('@/utils/audio', () => ({
   playAudio: vi.fn().mockResolvedValue(undefined),
+  stopAudio: vi.fn(),
 }));
 
 const baseCaps: DeviceCapabilities = {

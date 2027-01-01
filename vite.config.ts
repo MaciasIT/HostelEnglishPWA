@@ -17,7 +17,7 @@ export default defineConfig({
       },
       includeAssets: [
         "favicon.ico",
-        "icons/icono.png",
+        "icons/apple-touch-icon.png",
         "icons/pwa-192x192.png",
         "icons/pwa-512x512.png",
       ],
@@ -67,10 +67,11 @@ export default defineConfig({
             type: "image/png",
           },
           {
-            src: "icons/pwa-512x512.png",
+            // Con margen: Android recorta los bordes.
+            src: "icons/maskable-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable",
+            purpose: "maskable",
           },
         ],
       },
@@ -142,7 +143,7 @@ export default defineConfig({
       "Cross-Origin-Opener-Policy": "same-origin",
       "X-Frame-Options": "DENY",
       "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Referrer-Policy": "same-origin",
       "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()",
     },
   },

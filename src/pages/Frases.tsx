@@ -20,6 +20,7 @@ import ModuleIntro from '@/components/ModuleIntro';
 import RoleScopeTabs, { type RoleScope } from '@/components/RoleScopeTabs';
 import CategoryChips, { emojiForCategory } from '@/components/CategoryChips';
 import { roleMatchesCategory } from '@/utils/roleFilter';
+import { stopAudio } from '@/utils/audio';
 
 export default function Frases() {
   const {
@@ -55,7 +56,7 @@ export default function Frases() {
 
   useEffect(() => {
     if (frases.length === 0) loadFrases();
-    return () => window.speechSynthesis.cancel();
+    return () => stopAudio();
   }, [frases.length, loadFrases]);
 
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { Cog6ToothIcon, XMarkIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import { useAppStore } from '@/store/useAppStore';
-import { playAudio } from '@/utils/audio';
+import { playAudio, stopAudio } from '@/utils/audio';
 import BasqueVoiceDownload from '@/components/BasqueVoiceDownload';
 
 interface VoiceSettingsProps {
@@ -115,7 +115,7 @@ const VoiceSettings: React.FC<VoiceSettingsProps> = ({
       return;
     }
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    stopAudio();
     const u = new SpeechSynthesisUtterance(PREVIEW_TEXT);
     u.lang = selectedVoice?.lang || 'en-US';
     if (selectedVoice) u.voice = selectedVoice;

@@ -7,7 +7,7 @@
  * en vez de producir un fallo silencioso.
  */
 
-import { playAudio } from '@/utils/audio';
+import { playAudio, stopAudio } from '@/utils/audio';
 
 import { createPiperSynth, hasPiperVoice } from './piper';
 import { fragmentKey, type AudioCache, type AudioFragment } from './audioCache';
@@ -38,9 +38,7 @@ export class WebSpeechEngine implements AudioEngineAdapter {
   }
 
   cancel(): void {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
+    stopAudio();
   }
 
   async prewarm(): Promise<void> {

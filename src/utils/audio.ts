@@ -17,7 +17,7 @@
  *   evitando que Chrome recurra a la voz por defecto del sistema cuando difiere del idioma.
  */
 
-import { createPiperSynth, stopPcmAudio } from '@/services/audio/piper/piperSynth';
+import { createPiperSynth, playExclusive, stopPcmAudio } from '@/services/audio/piper/piperSynth';
 import { isBasqueVoiceInstalled } from '@/services/audio/piper/voiceStore';
 
 const speakBasqueOnDevice = createPiperSynth();
@@ -53,47 +53,23 @@ export const euToEsPhonetic = (texto: string): string => {
     .replace(/ki/gi, 'qui');
 };
 
-/**
- * Reproducción de audio vía Google Translate TTS (soporte nativo para `tl=eu`).
- */
-export const playGoogleTTS = (text: string, rate: number = 1): Promise<void> => {
-  return new Promise((resolve, reject) => {
-    if (typeof window === 'undefined' || typeof Audio === 'undefined') {
-      return reject(new Error('Audio not available'));
-    }
+const GOOGLE_START_TIMEOUT_MS = 4500;
 
-    const trimmed = text.trim();
-    if (!trimmed) {
-      return resolve();
-    }
+/** Audio en euskera desde Google Translate. Exige no enviar `Referer` (ver index.html). */
+export const playGoogleTTS = async (text: string, rate: number = 1): Promise<void> => {
+  const chunk = text.trim().slice(0, 200);
+  if (!chunk) return;
+  const audio = new Audio(
+    `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunk)}&tl=eu&client=gtx`,
+  );
+  audio.playbackRate = rate;
+  await playExclusive(audio, GOOGLE_START_TIMEOUT_MS);
+};
 
-    const chunk = trimmed.length > 200 ? trimmed.slice(0, 200) : trimmed;
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunk)}&tl=eu&client=gtx`;
-
-    const audio = new Audio();
-    audio.src = url;
-    audio.playbackRate = rate;
-
-    const timeout = setTimeout(() => {
-      audio.pause();
-      reject(new Error('Google TTS timeout'));
-    }, 4500);
-
-    audio.onended = () => {
-      clearTimeout(timeout);
-      resolve();
-    };
-
-    audio.onerror = (err) => {
-      clearTimeout(timeout);
-      reject(err);
-    };
-
-    audio.play().catch((err) => {
-      clearTimeout(timeout);
-      reject(err);
-    });
-  });
+/** Calla lo que esté sonando: la voz del sistema, la descargada o la de internet. */
+export const stopAudio = (): void => {
+  if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+  stopPcmAudio();
 };
 
 export const playAudio = async (
@@ -103,10 +79,7 @@ export const playAudio = async (
 ): Promise<void> => {
   if (typeof window === 'undefined') return;
 
-  if (window.speechSynthesis) {
-    window.speechSynthesis.cancel();
-  }
-  stopPcmAudio();
+  stopAudio();
 
   const onDevice = lang === 'eu' && (await isBasqueVoiceInstalled());
   if (onDevice) {

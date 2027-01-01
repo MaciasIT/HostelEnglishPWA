@@ -1,10 +1,9 @@
 import { useCallback } from 'react';
+import { stopAudio } from '@/utils/audio';
 
 const useAudioControl = () => {
   const cancelSpeech = useCallback(() => {
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-    }
+    stopAudio();
   }, []);
 
   return { cancelSpeech };
