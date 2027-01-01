@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { signDiploma, type DiplomaData } from '@/features/progress/lib/diploma';
-import { mapDepartment, oralLevel, importCodes, computeAudit, buildReportHtml, type StaffEntry } from './equipoAudit';
+import { mapDepartment, importCodes, computeAudit, buildReportHtml, PRACTICE_NOTICE, type StaffEntry } from './equipoAudit';
 
 async function keys() {
   const pair = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
@@ -18,9 +18,6 @@ describe('equipoAudit', () => {
     expect(mapDepartment('Mantenimiento')).toBe('mantenimiento');
     expect(mapDepartment('Otro')).toBeNull();
   });
-  it('niveles orales', () => {
-    expect([60, 70, 84, 85].map(oralLevel)).toEqual(['A2', 'B1', 'B1', 'B2']);
-  });
   it('importa códigos válidos, rechaza inválidos y duplicados', async () => {
     const k = await keys();
     const a = await signDiploma(mk('Ana', 'Barra y Cafetería', 90), k);
@@ -30,21 +27,23 @@ describe('equipoAudit', () => {
     expect(r.duplicates).toBe(1);
     expect(r.entries[0].dept).toBe('barra');
   });
-  it('calcula % por departamento y alerta si Sala < 70%', () => {
-    const s = computeAudit([entry('a', 'Restaurante', 90), entry('b', 'Restaurante', 50), entry('c', 'Restaurante', 40), entry('d', 'Recepción', 75)], { recepcion: 2 });
-    expect(s.depts.find((d) => d.id === 'sala')!.pct).toBe(33);
-    expect(s.depts.find((d) => d.id === 'recepcion')!.pct).toBe(50);
-    expect(s.alerts).toHaveLength(1);
-    expect(s.overallPct).toBe(40);
-    expect(s.areas[0].cells.find((c) => c.dept === 'sala')!.heat).toBe('critical');
+  it('cuenta aprobados y nota media por departamento', () => {
+    const s = computeAudit([entry('a', 'Restaurante', 90), entry('b', 'Restaurante', 50), entry('c', 'Restaurante', 40), entry('d', 'Recepción', 70)], { recepcion: 2 });
+    expect(s.depts.find((d) => d.id === 'sala')).toMatchObject({ passed: 1, headcount: 3, pct: 33, avgGrade: 60 });
+    expect(s.depts.find((d) => d.id === 'recepcion')).toMatchObject({ passed: 1, headcount: 2, pct: 50, avgGrade: 70 });
+    expect(s).toMatchObject({ totalPassed: 2, totalStaff: 5, overallPct: 40 });
   });
-  it('sin alerta si Sala ≥ 70% o sin datos', () => {
-    expect(computeAudit([entry('a', 'Restaurante', 90)]).alerts).toHaveLength(0);
-    expect(computeAudit([]).alerts).toHaveLength(0);
+  it('sin datos no inventa porcentajes', () => {
+    expect(computeAudit([])).toMatchObject({ totalStaff: 0, overallPct: null, avgGrade: null });
   });
-  it('el informe escapa HTML', () => {
-    const html = buildReportHtml(computeAudit([entry('a', 'Restaurante', 90)]), '<b>Hotel</b>', '2026-11-02');
-    expect(html).toContain('CERTIFICADO DE CALIDAD LINGÜÍSTICA');
+  it('el informe dice quién aprobó y con qué nota, avisa de su alcance y escapa HTML', () => {
+    const entries = [entry('<i>Ana</i>', 'Restaurante', 90), entry('Luis', 'Recepción', 40)];
+    const html = buildReportHtml(computeAudit(entries), entries, '<b>Hotel</b>', '2026-11-02');
+    expect(html).toContain('Resumen de práctica del equipo');
+    expect(html).toContain('<td>90/100</td><td>Sí</td>');
+    expect(html).toContain('<td>40/100</td><td>No</td>');
+    expect(html).toContain(PRACTICE_NOTICE);
     expect(html).not.toContain('<b>Hotel</b>');
+    expect(html).not.toContain('<i>Ana</i>');
   });
 });

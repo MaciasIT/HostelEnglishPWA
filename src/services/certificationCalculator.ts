@@ -6,23 +6,23 @@ import { CategoryScore, Certification } from '@/store/types';
 export const ROLE_META: Record<string, { label: string; title: string }> = {
   recepcion: {
     label: 'Recepción Hotelera',
-    title: 'Certificación Inglés Profesional: Recepción Hotelera A2/B1',
+    title: 'Examen de práctica: Recepción Hotelera',
   },
   restaurante: {
     label: 'Restaurante / Servicio de Mesa',
-    title: 'Certificación Inglés Profesional: Restaurante y Servicio A2/B1',
+    title: 'Examen de práctica: Restaurante y Servicio',
   },
   limpieza: {
     label: 'Limpieza y Pisos',
-    title: 'Certificación Inglés Profesional: Limpieza y Pisos A2/B1',
+    title: 'Examen de práctica: Limpieza y Pisos',
   },
   mantenimiento: {
     label: 'Mantenimiento',
-    title: 'Certificación Inglés Profesional: Mantenimiento A2/B1',
+    title: 'Examen de práctica: Mantenimiento',
   },
   bar: {
     label: 'Barra y Cafetería',
-    title: 'Certificación Inglés Profesional: Barra y Cafetería A2/B1',
+    title: 'Examen de práctica: Barra y Cafetería',
   },
 };
 

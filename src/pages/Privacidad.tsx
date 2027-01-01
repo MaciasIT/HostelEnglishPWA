@@ -2,7 +2,7 @@ import PageContainer from '@/components/layout/PageContainer';
 
 const STORED = [
   'Tu puesto, idioma, voz y demás ajustes.',
-  'Frases estudiadas, actividad diaria, logros, exámenes y certificados, con el nombre que escribas.',
+  'Frases estudiadas, actividad diaria, logros, exámenes y diplomas de práctica, con el nombre que escribas.',
   'Las muestras de voz que grabes en Progreso.',
   'En el modo encargado, los códigos y datos de equipo que importes.',
 ];
@@ -88,7 +88,7 @@ export default function Privacidad() {
         <section aria-labelledby="priv-delete" className={card}>
           <h2 id="priv-delete" className="text-xl font-black text-primary mb-3">Cómo borrar tus datos</h2>
           <p>
-            Borra los datos de este sitio en los ajustes de tu navegador. Se eliminan el progreso, los certificados y las
+            Borra los datos de este sitio en los ajustes de tu navegador. Se eliminan el progreso, los exámenes y las
             grabaciones, y no se pueden recuperar salvo que tengas un respaldo.
           </p>
         </section>

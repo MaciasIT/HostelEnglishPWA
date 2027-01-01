@@ -194,7 +194,7 @@ describe('certificationCalculator', () => {
       for (const [, meta] of Object.entries(ROLE_META)) {
         expect(meta.label).toBeTruthy();
         expect(meta.title).toBeTruthy();
-        expect(meta.title).toContain('Certificación');
+        expect(meta.title).toContain('Examen de práctica');
       }
     });
   });

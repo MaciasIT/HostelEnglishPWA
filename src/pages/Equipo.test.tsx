@@ -18,14 +18,15 @@ describe('Equipo', () => {
     }
   });
 
-  it('importa códigos y muestra alerta roja de alérgenos en Sala', async () => {
+  it('importa códigos, dice quién ha aprobado y avisa de lo que no demuestran', async () => {
     render(<Equipo />);
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByTestId('equipo-aviso').textContent).toMatch(/no demuestra quién lo hizo/);
     const c1 = await code('Ana', 'Restaurante', 90);
     const c2 = await code('Luis', 'Restaurante', 40);
     fireEvent.change(screen.getByLabelText(/Pega los códigos/), { target: { value: `${c1}\n${c2}` } });
     fireEvent.click(screen.getByRole('button', { name: 'Importar códigos' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/50%/));
+    await waitFor(() => expect(screen.getByText(/40\/100 · No aprobado/)).toBeDefined());
+    expect(screen.getByText(/90\/100 · Aprobado/)).toBeDefined();
     expect(screen.getByTestId('dept-sala').textContent).toContain('50%');
     expect(screen.getByTestId('import-status').textContent).toContain('2 código(s) importado(s)');
   });

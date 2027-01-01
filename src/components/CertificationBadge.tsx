@@ -2,15 +2,12 @@ import { motion } from 'framer-motion';
 import {
   ShieldCheckIcon,
   SparklesIcon,
-  TrophyIcon,
-  CheckBadgeIcon,
-  DocumentDuplicateIcon
+  TrophyIcon
 } from '@heroicons/react/24/outline';
 import { Certification } from '@/store/types';
 
 interface CertificationBadgeProps {
   certification: Certification;
-  onShare?: () => void;
   compact?: boolean;
 }
 
@@ -24,10 +21,9 @@ const ROLE_GRADIENTS: Record<string, string> = {
 
 export default function CertificationBadge({
   certification,
-  onShare,
   compact = false
 }: CertificationBadgeProps) {
-  const { studentName, role, roleLabel, examDate, score, total, accuracy, categoryScores, competencyIndex, passed, verificationCode } = certification;
+  const { studentName, role, roleLabel, examDate, score, total, accuracy, categoryScores, competencyIndex, passed } = certification;
 
   const pct = Math.round(accuracy * 100);
   const gradient = ROLE_GRADIENTS[role] || 'from-accent/30 to-blue-600/30';
@@ -57,7 +53,7 @@ export default function CertificationBadge({
       transition={{ type: 'spring', bounce: 0.3, duration: 0.8 }}
       className={`relative max-w-lg mx-auto bg-gradient-to-br ${gradient} rounded-[3rem] border-2 border-border/20 shadow-2xl backdrop-blur-xl overflow-hidden`}
       role="figure"
-      aria-label={`Certificado de ${roleLabel} para ${studentName}`}
+      aria-label={`Resultado de ${studentName} en ${roleLabel}`}
     >
       {/* Decorative corner ornaments */}
       <div className="absolute top-0 left-0 w-24 h-24 border-t-4 border-l-4 border-border/30 rounded-tl-[3rem]" aria-hidden="true" />
@@ -79,10 +75,10 @@ export default function CertificationBadge({
             )}
           </div>
           <p className="text-[10px] uppercase font-black tracking-[0.3em] text-primary/60 mb-2">
-            Certificación Laboral
+            Examen de práctica
           </p>
           <h2 className="text-2xl font-black text-primary leading-tight">{roleLabel}</h2>
-          <p className="text-primary/50 text-xs font-semibold mt-1">HostelEnglish Professional</p>
+          <p className="text-primary/50 text-xs font-semibold mt-1">HostelEnglish</p>
         </motion.div>
 
         {/* Divider */}
@@ -95,7 +91,7 @@ export default function CertificationBadge({
           transition={{ delay: 0.4 }}
           className="mb-8"
         >
-          <p className="text-[10px] uppercase font-black tracking-[0.2em] text-primary/50 mb-2">Certificado a</p>
+          <p className="text-[10px] uppercase font-black tracking-[0.2em] text-primary/50 mb-2">Nombre</p>
           <p className="text-3xl font-black text-primary tracking-tight">{studentName}</p>
         </motion.div>
 
@@ -109,7 +105,7 @@ export default function CertificationBadge({
         {/* Category breakdown */}
         <div className="mb-8">
           <p className="text-[10px] uppercase font-black tracking-[0.2em] text-primary/50 mb-3">
-            Competencia por área
+            Aciertos por área
           </p>
           <div className="space-y-2">
             {categoryScores.slice(0, 4).map(cat => (
@@ -132,25 +128,9 @@ export default function CertificationBadge({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex items-center gap-2 bg-surface/5 border border-border/10 px-4 py-2 rounded-xl">
-            <CheckBadgeIcon className="w-4 h-4 text-success-text" aria-hidden="true" />
-            <span className="text-[10px] font-mono text-primary/60 tracking-widest">
-              {verificationCode}
-            </span>
-            <button
-              onClick={onShare}
-              className="ml-2 min-w-11 min-h-11 text-primary/40 hover:text-primary transition-colors inline-flex items-center justify-center rounded-xl"
-              aria-label="Copiar código de verificación"
-              title="Copiar código"
-            >
-              <DocumentDuplicateIcon className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <p className="text-[10px] text-primary/40 font-medium">
-            Expedido el {examDate} · Válido para portfolio profesional
-          </p>
-        </div>
+        <p className="text-xs text-primary/70 font-medium">
+          Hecho el {examDate} · Test de práctica sin validez oficial
+        </p>
 
         {/* Passed / Failed watermark */}
         <div className="absolute top-4 right-6 opacity-[0.07] pointer-events-none" aria-hidden="true">

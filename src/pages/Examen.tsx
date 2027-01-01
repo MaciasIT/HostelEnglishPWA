@@ -13,7 +13,6 @@ import { useExamLogic } from '../features/exam/hooks/useExamLogic';
 
 export default function Examen() {
   const [showWelcome, setShowWelcome] = useState(true);
-  const [copyStatus, setCopyStatus] = useState('');
   const {
     examState,
     currentQuestion,
@@ -34,13 +33,13 @@ export default function Examen() {
       <PageContainer>
         <ModuleIntro
           title="Módulo de Examen"
-          description="Certifica tus conocimientos. Completa el examen para validar lo que has aprendido y mejorar tu rango profesional."
+          description="Diez preguntas tipo test para ver cómo llevas las frases de tu puesto. Es un examen de práctica: no acredita un nivel de idioma."
           icon={ClipboardDocumentCheckIcon}
           onStart={() => setShowWelcome(false)}
           stats={[
             { label: 'Formato', value: 'Test' },
-            { label: 'Exigencia', value: 'Alta' },
-            { label: 'Premio', value: 'Insignia' }
+            { label: 'Preguntas', value: '10' },
+            { label: 'Premio', value: 'Diploma' }
           ]}
         />
       </PageContainer>
@@ -53,7 +52,7 @@ export default function Examen() {
   })() : '';
 
   const pageTitle = examConfig?.role && roleLabel
-    ? `Certificación: ${roleLabel}`
+    ? `Examen de práctica: ${roleLabel}`
     : examState === 'active'
       ? `Examen en progreso: ${currentIndex + 1}/${totalQuestions}`
       : 'Evaluación';
@@ -117,18 +116,10 @@ export default function Examen() {
               onRestart={actions.resetExam}
               onExit={() => setShowWelcome(true)}
               certification={certification}
-              onShare={() => {
-                if (certification) {
-                  Promise.resolve(navigator.clipboard?.writeText(`Certificación: ${certification.roleLabel} - ${certification.verificationCode}`))
-                    .then(() => setCopyStatus('Certificado copiado al portapapeles'))
-                    .catch(() => setCopyStatus('No se pudo copiar el certificado'));
-                }
-              }}
             />
           </motion.div>
         )}
       </AnimatePresence>
-      <div role="status" aria-live="polite" className="sr-only" data-testid="examen-live">{copyStatus}</div>
     </PageContainer>
   );
 }

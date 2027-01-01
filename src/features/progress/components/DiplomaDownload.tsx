@@ -10,6 +10,8 @@ import {
   type DiplomaData,
 } from '../lib/diploma';
 
+const BUTTON = 'min-h-11 px-4 py-3 rounded-2xl font-black text-sm inline-flex items-center justify-center disabled:opacity-60';
+
 type Kind = 'png' | 'pdf';
 
 export default function DiplomaDownload({ data }: { data: DiplomaData }) {
@@ -40,12 +42,23 @@ export default function DiplomaDownload({ data }: { data: DiplomaData }) {
       } else {
         printDiplomaAsPdf(svg, win);
       }
-    } catch (e) {
+    } catch {
       win?.close();
-      setError(e instanceof Error ? e.message : 'Error generando el diploma');
+      setError('Este navegador no ha podido crear el diploma. Actualízalo e inténtalo de nuevo.');
     } finally {
       lock.current = false;
       setBusy(null);
+    }
+  };
+
+  const copyCode = async () => {
+    setError(null);
+    setInfo(null);
+    try {
+      await navigator.clipboard.writeText((await signDiploma(data)).code);
+      setInfo('Código copiado. Tu encargado lo puede pegar en Equipo.');
+    } catch {
+      setError('No se pudo copiar el código.');
     }
   };
 
@@ -53,15 +66,18 @@ export default function DiplomaDownload({ data }: { data: DiplomaData }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-2" aria-busy={busy !== null}>
-        <button type="button" disabled={busy !== null} onClick={() => run('png')} className="min-h-11 px-4 py-3 rounded-xl bg-indigo-600 text-white inline-flex items-center justify-center disabled:opacity-60">
-          {label('png', 'Descargar PNG')}
+      <div className="grid gap-2 sm:grid-cols-3" aria-busy={busy !== null}>
+        <button type="button" disabled={busy !== null} onClick={() => run('png')} className={`${BUTTON} bg-accent text-on-accent`}>
+          {label('png', 'Descargar diploma')}
         </button>
-        <button type="button" disabled={busy !== null} onClick={() => run('pdf')} className="min-h-11 px-4 py-3 rounded-xl border border-indigo-500 inline-flex items-center justify-center disabled:opacity-60">
+        <button type="button" disabled={busy !== null} onClick={() => run('pdf')} className={`${BUTTON} border-2 border-accent text-primary`}>
           {label('pdf', 'Imprimir / PDF')}
         </button>
+        <button type="button" disabled={busy !== null} onClick={copyCode} className={`${BUTTON} border-2 border-accent text-primary`}>
+          Copiar código
+        </button>
       </div>
-      <p role="status" aria-live="polite" className="text-sm">{info}</p>
+      <p role="status" aria-live="polite" className="text-sm text-secondary">{info}</p>
       {error && <p role="alert" className="text-sm text-error-text">{error}</p>}
     </div>
   );

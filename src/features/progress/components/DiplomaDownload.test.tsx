@@ -31,19 +31,19 @@ describe('DiplomaDownload móvil', () => {
     const share = vi.fn(() => new Promise<void>((r) => (release = r)));
     Object.assign(nav, { share, canShare: () => true });
     render(<DiplomaDownload data={data} />);
-    await userEvent.click(screen.getByRole('button', { name: /descargar png/i }));
+    await userEvent.click(screen.getByRole('button', { name: /descargar diploma/i }));
     expect(screen.getByRole('button', { name: /generando diploma/i })).toBeDisabled();
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     const arg = (share.mock.calls[0] as unknown[])[0] as { files: File[] };
     expect(arg.files[0].name).toBe('diploma-X1.png');
     release();
-    await waitFor(() => expect(screen.getByRole('button', { name: /descargar png/i })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: /descargar diploma/i })).toBeEnabled());
   });
 
   it('sin Web Share API usa <a download>', async () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     render(<DiplomaDownload data={data} />);
-    await userEvent.click(screen.getByRole('button', { name: /descargar png/i }));
+    await userEvent.click(screen.getByRole('button', { name: /descargar diploma/i }));
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByText('Diploma descargado.')).toBeInTheDocument());
   });
@@ -53,7 +53,7 @@ describe('DiplomaDownload móvil', () => {
     Object.assign(nav, { share, canShare: () => true });
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     render(<DiplomaDownload data={data} />);
-    await userEvent.click(screen.getByRole('button', { name: /descargar png/i }));
+    await userEvent.click(screen.getByRole('button', { name: /descargar diploma/i }));
     await waitFor(() => expect(share).toHaveBeenCalled());
     expect(click).not.toHaveBeenCalled();
   });
@@ -65,6 +65,15 @@ describe('DiplomaDownload móvil', () => {
     await userEvent.click(screen.getByRole('button', { name: /imprimir/i }));
     await waitFor(() => expect(click).toHaveBeenCalled());
     expect(await screen.findByText(/bloqueó la ventana/i)).toBeInTheDocument();
+  });
+
+  it('copia el código para el encargado', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    render(<DiplomaDownload data={data} />);
+    await user.click(screen.getByRole('button', { name: /copiar código/i }));
+    expect(writeText).toHaveBeenCalledWith('c');
+    expect(await screen.findByText(/código copiado/i)).toBeInTheDocument();
   });
 
   it('shareOrDownloadBlob: share fallido (NotAllowed) cae a descarga', async () => {

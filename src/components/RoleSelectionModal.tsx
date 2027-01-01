@@ -76,7 +76,7 @@ const RoleSelectionModal: React.FC<RoleSelectionModalProps> = ({ open, onClose }
           className="mt-4 block p-4 rounded-2xl border border-dashed border-accent text-primary font-black focus:ring-2 focus:ring-accent outline-none"
         >
           <span aria-hidden="true">📋 </span>Soy encargado: auditar a mi equipo
-          <span className="block text-xs font-normal text-tertiary mt-1">Importa los códigos QR de certificación de tu plantilla</span>
+          <span className="block text-xs font-normal text-tertiary mt-1">Reúne los códigos de sus diplomas de práctica</span>
         </Link>
         {dismissible && (
           <button
