@@ -162,3 +162,42 @@ describe('Mi turno · escucha', () => {
     expect(state().shift!.step).toBe('situation');
   });
 });
+
+describe('Mi turno · situación', () => {
+  const keys: string[] = roleplays.map((r: { key: string }) => r.key);
+
+  it.each(keys)('%s se puede terminar con el guion, sin enviar nada', async (key) => {
+    at('situation', key);
+    const user = userEvent.setup();
+    open();
+    await user.click(await screen.findByRole('button', { name: 'Empezar' }));
+    for (let i = 0; i < 5 && !screen.queryByText('Situación terminada'); i++) {
+      await user.click(screen.getByLabelText('Respuesta del alumno'));
+      await user.paste('One moment, please. I will check it with my colleague.');
+      await user.click(screen.getByRole('button', { name: 'Enviar respuesta' }));
+    }
+    expect(screen.getByText('Situación terminada')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Terminar' }));
+    expect(state()).toMatchObject({ shift: { step: 'done' }, recentSituations: [key] });
+    const sent = vi.mocked(fetch).mock.calls.map((c) => String(c[0]));
+    expect(sent.filter((url) => !url.includes('roleplays.json'))).toEqual([]);
+  });
+
+  it('en euskera se escucha al cliente y se destapa la respuesta', async () => {
+    const dialogue = conversations.find((c: { categoria: string }) => c.categoria === 'Bar');
+    at('situation', String(dialogue.id), 'eu');
+    const user = userEvent.setup();
+    open();
+    await user.click(await screen.findByRole('button', { name: 'Empezar' }));
+    for (const turn of dialogue.dialogue) {
+      if (!/Cliente|Huésped/.test(turn.speaker)) {
+        expect(screen.queryByText(turn.eu)).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'Ver cómo se dice' }));
+      }
+      expect(screen.getByText(turn.eu)).toHaveAttribute('lang', 'eu');
+      expect(vi.mocked(playAudio).mock.lastCall?.slice(0, 2)).toEqual([turn.eu, 'eu']);
+      await user.click(screen.getByRole('button', { name: /^(Seguir|Terminar)$/ }));
+    }
+    expect(state().shift!.step).toBe('done');
+  });
+});

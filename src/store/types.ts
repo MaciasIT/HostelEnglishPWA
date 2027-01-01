@@ -24,6 +24,8 @@ export type Conversation = {
   id: number;
   title: string;
   description: string;
+  /** Qué pasa en el diálogo, en español. */
+  scenario?: string;
   dialogue: ConversationTurn[];
   categoria?: string;
   participants: string[];
