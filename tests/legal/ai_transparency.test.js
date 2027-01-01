@@ -1,49 +1,63 @@
 /**
  * @file ai_transparency.test.js
- * @description Suite determinista de transparencia según el Artículo 50 del EU AI Act (Reglamento UE 2024/1689).
- * 
- * Reglas auditadas:
- * 1. Los componentes de interfaz que presenten asistentes conversacionales o respuestas de IA deben
- *    mostrar una advertencia o distintivo visible al usuario informando de su naturaleza artificial.
- * 2. Los contenidos generados por IA expuestos al usuario deben incluir metadatos o etiquetas declarativas.
- * 
+ * @description Transparencia de IA (EU AI Act, Art. 50) mirando la app de verdad.
+ *
+ * Lo que vigila, sobre componentes reales de src/features/roleplay:
+ * 1. Al elegir «IA» en el selector de Roleplay, aparece el aviso de que el texto
+ *    se envía a un servicio de IA externo, con enlace a Privacidad.
+ * 2. Al elegir «Guion», no aparece el aviso (no se envía nada).
+ * 3. Cada respuesta del cliente en el chat lleva la etiqueta «IA» o «Guion»,
+ *    para que el alumno sepa quién le habla.
  */
 
-import { describe, it, expect } from 'vitest';
+import { createElement as h } from 'react';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import RoleplayModeSelector from '@/features/roleplay/components/RoleplayModeSelector';
+import RoleplayChat from '@/features/roleplay/components/RoleplayChat';
 
-describe('Auditoría de Transparencia de Inteligencia Artificial (EU AI Act Art. 50)', () => {
-  it('REGLA 1: Si existe interfaz de chat o asistente de IA, debe existir un aviso de transparencia visible', () => {
-    if (typeof document === 'undefined') return;
-    const aiChatContainers = document.querySelectorAll('[data-testid="ai-assistant"], .ai-chat, #ai-bot');
-    if (aiChatContainers.length === 0) {
-      // Si la aplicación no tiene chat/asistente de IA directo, la prueba se supera
-      return;
-    }
+function renderSelector(value) {
+  render(h(MemoryRouter, null, h(RoleplayModeSelector, { value, onChange: () => {} })));
+}
 
-    aiChatContainers.forEach(container => {
-      const disclaimer = container.querySelector('[data-testid="ai-disclaimer"], .ai-label, .ai-notice');
-      expect(disclaimer, 'Todo contenedor de chat de IA debe incluir un aviso de sistema automatizado (Art. 50 AI Act)').not.toBeNull();
-      
-      const text = (disclaimer.textContent || '').toLowerCase();
-      const hasNotice = text.includes('inteligencia artificial') || 
-                        text.includes('ia') || 
-                        text.includes('ai') || 
-                        text.includes('automatizado');
-      expect(hasNotice, 'El aviso debe declarar expresamente que se trata de un sistema de IA').toBe(true);
-    });
+describe('Transparencia de IA en Roleplay (EU AI Act Art. 50)', () => {
+  it('elegir IA enseña el aviso: se envía el texto a un servicio externo y hay enlace a Privacidad', () => {
+    renderSelector('ai');
+    const aviso = screen.getByRole('note');
+    expect(aviso.getAttribute('aria-label')).toBe('Aviso sobre la IA');
+    const texto = aviso.textContent ?? '';
+    expect(texto).toMatch(/inteligencia artificial|IA\b|servicio de IA externo/i);
+    expect(texto).toMatch(/se env[ií]a por internet/i);
+    expect(texto).toMatch(/no digas ni escribas datos personales/i);
+    // Enlace permanente a la información ampliada.
+    const enlace = screen.getByRole('link', { name: /privacidad/i });
+    expect(enlace.getAttribute('href')).toBe('/privacidad');
   });
 
-  it('REGLA 2: Las respuestas sintéticas generadas deben contener metadatos legibles por máquina', () => {
-    const mockAiOutput = {
-      content: 'Respuesta generada...',
-      provenance: {
-        generatedByAI: true,
-        model: 'hermes-fleet-v1',
-        disclaimer: 'Contenido generado mediante Inteligencia Artificial bajo supervisión humana.'
-      }
-    };
+  it('elegir Guion no muestra el aviso: el guion no saca nada del dispositivo', () => {
+    renderSelector('script');
+    expect(screen.queryByRole('note')).toBeNull();
+  });
 
-    expect(mockAiOutput.provenance.generatedByAI).toBe(true);
-    expect(mockAiOutput.provenance.disclaimer).toBeDefined();
+  it('el selector ofrece las dos opciones con su etiqueta: «Guion» y «IA»', () => {
+    renderSelector('script');
+    expect(screen.getByRole('radio', { name: 'Guion', exact: true })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'IA', exact: true })).toBeInTheDocument();
+  });
+
+  it('cada respuesta del cliente está etiquetada como IA o Guion', () => {
+    render(
+      h(RoleplayChat, {
+        turns: [
+          { role: 'client', text: 'Good morning!', source: 'ai' },
+          { role: 'client', text: 'Table for two?', source: 'script' },
+        ],
+        clientLabel: 'Recepcionista',
+        userLabel: 'Tú',
+      }),
+    );
+    expect(screen.getByText(/Recepcionista · IA/u)).toBeInTheDocument();
+    expect(screen.getByText(/Recepcionista · Guion/u)).toBeInTheDocument();
   });
 });

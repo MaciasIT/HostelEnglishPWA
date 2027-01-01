@@ -1,47 +1,35 @@
 /**
  * @file lssi_notice.test.js
- * @description Suite determinista de conformidad con el Artículo 10 de la LSSI-CE (Ley 34/2002).
- * 
- * Reglas auditadas:
- * 1. Presencia de enlace permanente y accesible al "Aviso Legal" / "Términos Legales".
- * 2. Disponibilidad de información de identificación obligatoria: NIF/CIF, domicilio y correo directo.
- * 
+ * @description Identificación del titular del servicio (LSSI-CE Art. 10),
+ * mirando la app de verdad.
+ *
+ * Lo que vigila:
+ * 1. La página de inicio ofrece un enlace permanente a la información legal
+ *    (Privacidad), visible sin registrarse.
+ * 2. Esa página identifica al titular con nombre y un correo directo.
+ *    (La app es un proyecto personal sin NIF propio: el titular se identifica
+ *    por nombre y correo, que es lo que la app declara.)
  */
 
-import { describe, it, expect } from 'vitest';
+import { createElement as h } from 'react';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import Home from '@/pages/Home';
+import Privacidad from '@/pages/Privacidad';
 
-describe('Auditoría Legal de Aviso Legal e Identificación (LSSI-CE Art. 10)', () => {
-  it('REGLA 1: Debe existir un enlace permanente y accesible al Aviso Legal en el footer o navegación', () => {
-    if (typeof document === 'undefined') return;
-    const allLinks = Array.from(document.querySelectorAll('a'));
-    if (allLinks.length === 0) {
-      // En entorno de test unitario desacoplado sin DOM completo montado, se valida que no haya violaciones
-      return;
-    }
-    const legalLinks = allLinks.filter(a => {
-      const text = (a.textContent || '').toLowerCase();
-      const href = (a.getAttribute('href') || '').toLowerCase();
-      return text.includes('aviso legal') || 
-             text.includes('términos') || 
-             text.includes('información legal') ||
-             href.includes('legal') ||
-             href.includes('aviso-legal');
-    });
-
-    expect(legalLinks.length, 'Debe existir al menos un enlace directo y visible al Aviso Legal').toBeGreaterThan(0);
+describe('Aviso legal e identificación del titular (LSSI-CE Art. 10)', () => {
+  it('la portada enlaza de forma permanente a la información legal', () => {
+    render(h(MemoryRouter, null, h(Home)));
+    const enlaces = screen.getAllByRole('link', { name: /privacidad/i });
+    expect(enlaces.length).toBeGreaterThan(0);
+    expect(enlaces.every((e) => e.getAttribute('href') === '/privacidad')).toBe(true);
   });
 
-  it('REGLA 2: El contenido del Aviso Legal o sección legal debe incluir datos de contacto y NIF/CIF', () => {
-    if (typeof document === 'undefined') return;
-    const legalContent = (document.body && document.body.innerText) || '';
-    
-    // Si la prueba se ejecuta en una vista estática del Aviso Legal, verificar NIF y contacto
-    if ((typeof window !== 'undefined' && window.location.pathname.includes('legal')) || legalContent.toLowerCase().includes('aviso legal')) {
-      const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-      const nifRegex = /([XYZxyz]?[0-9]{7,8}[A-Za-z]|[A-HJ-NP-SU-WVa-hj-np-su-wv][0-9]{7}[0-9A-Ja-j])/;
-
-      expect(emailRegex.test(legalContent), 'El Aviso Legal debe contener un correo electrónico directo de contacto').toBe(true);
-      expect(nifRegex.test(legalContent), 'El Aviso Legal debe contener el NIF/CIF del titular del servicio').toBe(true);
-    }
+  it('la información legal identifica al titular y da un correo directo', () => {
+    render(h(MemoryRouter, null, h(Privacidad)));
+    expect(screen.getByText(/michel mac[íi]as, autor del proyecto/i)).toBeInTheDocument();
+    const correo = screen.getByRole('link', { name: /michelmacias\.it@gmail\.com/ });
+    expect(correo.getAttribute('href')).toMatch(/^mailto:michelmacias\.it@gmail\.com/);
   });
 });
