@@ -1,14 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.PW_BASE_URL || 'http://localhost:5173/HostelEnglishPWA/';
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+const isCI = Boolean(env.CI);
+const baseURL = env.PW_BASE_URL || 'http://localhost:5173/HostelEnglishPWA/';
 
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  forbidOnly: false,
+  forbidOnly: isCI,
   retries: 0,
   workers: 1,
-  reporter: 'html',
+  reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'html',
   timeout: 60_000,
   expect: { timeout: 15_000 },
   use: {
@@ -25,7 +27,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
+    // En GitHub se prueba lo compilado, que es lo que se publica.
+    command: isCI ? 'npm run preview -- --port 5173 --strictPort' : 'npm run dev',
     url: baseURL,
     reuseExistingServer: true,
     timeout: 30_000,
