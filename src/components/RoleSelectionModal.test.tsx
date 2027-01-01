@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 const render = (ui: React.ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
@@ -47,6 +48,47 @@ describe('RoleSelectionModal', () => {
     expect(useAppStore.getState().prefs.selectedRole).toBe(id);
     expect(onClose).toHaveBeenCalled();
     expect(screen.queryByText(/\bpro\b|🔒/i)).toBeNull();
+  });
+
+  it('el teclado entra en la ventana, no se sale y al elegir pasa al contenido', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <main id="main-content" tabIndex={-1}>
+          <button>Detrás</button>
+        </main>
+        <RoleSelectionModal />
+      </>,
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole('link', { name: /Soy encargado/ })).toHaveFocus();
+    await user.tab();
+    expect(screen.getAllByRole('radio')[0]).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('main')).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Detrás' })).toHaveFocus();
+  });
+
+  it('al cancelar, el foco vuelve al botón que la abrió', async () => {
+    setRole('bar');
+    const user = userEvent.setup();
+    const Screen = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Cambiar</button>
+          {open && <RoleSelectionModal open onClose={() => setOpen(false)} />}
+        </>
+      );
+    };
+    render(<Screen />);
+    await user.click(screen.getByRole('button', { name: 'Cambiar' }));
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByRole('button', { name: 'Cambiar' })).toHaveFocus();
   });
 
   it('general no altera preferredRole de retos', () => {

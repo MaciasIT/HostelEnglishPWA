@@ -25,6 +25,7 @@ const BANNED = [
   /\b[AB][12]\b/,
   /se certifica|certificado (a|de|en)\b/i,
   /portfolio profesional/i,
+  /certificación/i,
 ];
 
 describe('textos honestos en examen, diploma y /equipo', () => {

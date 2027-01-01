@@ -270,8 +270,9 @@ body {
   border-radius: 0.5rem;
 }
 
-/* El <main> es destino del skip-link: recibe foco programático, sin anillo. */
-main#main-content:focus {
+/* El <main> y las ventanas reciben foco programático, no de teclado: sin anillo. */
+main#main-content:focus,
+[role='dialog'][tabindex='-1']:focus {
   outline: none;
 }
 

@@ -33,25 +33,26 @@ export function buildExamOptions(target: Phrase, phrases: readonly Phrase[], lan
   const used = new Set([normalizeText(correct)]);
   const wrong: string[] = [];
 
-  const addFrom = (group: readonly Phrase[]) => {
-    const candidates = group
-      .filter(
-        (phrase) =>
-          overlap(targetEs, words(phrase.es)) < SAME_MEANING &&
-          overlap(targetAnswer, words(getTargetText(phrase, language))) < SAME_MEANING,
-      )
-      .map((phrase) => getTargetText(phrase, language))
-      .sort(byResemblance);
+  const saysTheSame = (phrase: Phrase, text: string) =>
+    overlap(targetEs, words(phrase.es)) >= SAME_MEANING || overlap(targetAnswer, words(text)) >= SAME_MEANING;
 
-    const unique = candidates.filter((text) => {
+  const addFrom = (group: readonly Phrase[]) => {
+    const sorted = group
+      .map((phrase) => ({ phrase, text: getTargetText(phrase, language) }))
+      .sort((a, b) => byResemblance(a.text, b.text));
+
+    // Van de más a menos parecidas: basta con mirar hasta llenar el sorteo.
+    const best: string[] = [];
+    for (const { phrase, text } of sorted) {
+      if (best.length === POOL_SIZE) break;
       const key = normalizeText(text);
-      if (!key || used.has(key)) return false;
+      if (!key || used.has(key) || saysTheSame(phrase, text)) continue;
       used.add(key);
-      return true;
-    });
+      best.push(text);
+    }
     const missing = WRONG_OPTIONS - wrong.length;
-    const best = unique.filter(sameKind).slice(0, POOL_SIZE);
-    const pool = best.length >= missing ? best : unique.slice(0, missing);
+    const sameKindOnly = best.filter(sameKind);
+    const pool = sameKindOnly.length >= missing ? sameKindOnly : best.slice(0, missing);
     wrong.push(...shuffle(pool).slice(0, missing));
   };
 

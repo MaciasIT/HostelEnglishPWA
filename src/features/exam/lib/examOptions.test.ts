@@ -17,13 +17,16 @@ const p = (id: number, es: string, en: string, categoria = 'Bar'): Phrase => ({ 
 describe('buildExamOptions', () => {
   it.each(['en', 'eu'])('con las frases reales (%s): 4 distintas, una correcta y falsas de su categoría', (lang) => {
     const problems: string[] = [];
+    const byCategory = new Map<string | undefined, Set<string>>();
+    for (const f of raw) {
+      const texts = byCategory.get(f.categoria) ?? new Set<string>();
+      byCategory.set(f.categoria, texts.add(getTargetText(f, lang)));
+    }
     for (const target of raw) {
       const options = buildExamOptions(target, raw, lang);
       const correct = getTargetText(target, lang);
       const falses = options.filter((o) => o !== correct);
-      const sameCategory = new Set(
-        raw.filter((f) => f.categoria === target.categoria).map((f) => getTargetText(f, lang)),
-      );
+      const sameCategory = byCategory.get(target.categoria)!;
       if (new Set(options.map(normalizeText)).size !== 4) problems.push(`${target.id}: repetidas`);
       if (falses.length !== 3) problems.push(`${target.id}: ${falses.length} falsas`);
       if (!falses.every((o) => sameCategory.has(o))) problems.push(`${target.id}: otra categoría`);
