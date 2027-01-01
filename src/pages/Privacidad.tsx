@@ -10,13 +10,18 @@ const STORED = [
 const SENT = [
   {
     title: 'Reconocimiento de voz',
-    when: 'Cuando pulsas el micrófono en Dictado o Roleplay.',
+    when: 'Cuando pulsas el micrófono en Dictado o Roleplay, o «Decir la frase» al practicar.',
     what: 'Lo gestiona tu navegador, que puede enviar el audio a su fabricante (por ejemplo, Google en Chrome o Apple en Safari). La app solo recibe el texto. Si no quieres usarlo, escribe la respuesta.',
   },
   {
     title: 'Audio en euskera',
-    when: 'Cuando escuchas una frase en euskera con conexión.',
+    when: 'Cuando escuchas una frase en euskera con conexión y no has descargado la voz vasca.',
     what: 'El texto de la frase se envía a Google Translate, que devuelve el audio. Google recibe también tu dirección IP.',
+  },
+  {
+    title: 'Descarga de la voz vasca',
+    when: 'Solo si pulsas «Descargar voz vasca» en los ajustes de voz.',
+    what: 'El fichero llega de Hugging Face, que recibe tu dirección IP. Después, las frases en euskera se convierten en audio dentro de tu dispositivo y no se envían a nadie.',
   },
   {
     title: 'Voces del sistema',
@@ -51,6 +56,9 @@ export default function Privacidad() {
           <ul className="list-disc pl-5 space-y-2">
             {STORED.map((item) => <li key={item}>{item}</li>)}
           </ul>
+          <p className="mt-4">
+            Si te grabas para compararte con una frase, esa grabación no se guarda: se borra al cambiar de frase.
+          </p>
           <p className="mt-4">
             La app no envía estos datos a ningún servidor propio. Solo salen si tú los compartes, por ejemplo con un
             código QR o un respaldo.

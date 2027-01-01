@@ -1,232 +1,145 @@
 /**
- * Runtime real de síntesis Piper on-device (FC-09).
- *
- * Orquesta dos piezas descargadas/ejecutadas bajo demanda:
- *   1. `onnxruntime-web` (inferencia del modelo ONNX de la voz).
- *   2. el fonemizador espeak-ng compilado a WASM (`@diffusionstudio/piper-wasm`),
- *      que convierte texto → ids de fonemas para la voz (`espeak.voice`, aquí `eu`).
- *
- * Todo se carga de forma perezosa (dynamic import / inyección de `<script>`) para
- * que el bundle principal nunca arrastre el runtime ONNX. Los pesos (.onnx) se
- * descargan del CDN canónico y el service worker los cachea CacheFirst (offline
- * tras la primera síntesis), igual que los modelos Whisper/WebLLM.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * CONTRATO ONNX VERIFICADO con onnxruntime-node (piper 1.3.0, voces eu_ES-*-medium):
- *   inputs:  `input`          int64  [1, N]   ids de fonemas
- *            `input_lengths`  int64  [1]      longitud real
- *            `scales`         float32 [3]     [noise_scale, length_scale, noise_w]
- *   output:  `output`         float32 [1,1,1,T] audio mono (sample_rate 22050);
- *            las T muestras están en `output.data` como Float32Array plano.
- * ─────────────────────────────────────────────────────────────────────────
+ * Ejecución de Piper en el dispositivo: texto → fonemas (espeak-ng en WASM) →
+ * audio (ONNX en un worker). Solo funciona si la persona ha descargado la voz
+ * (ver `voiceStore.ts`); si no, lanza y quien llama usa otra voz.
  */
+import phonemizerScriptUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.js?url';
 
+import type { BasqueVoiceRequest, BasqueVoiceResponse, VoiceParams } from '@/workers/basqueVoiceTypes';
 import type { PiperVoiceDescriptor } from './piperVoices';
-import { piperModelUrl } from './piperVoices';
+import { readVoiceFile } from './voiceStore';
 
-/** Parámetros de inferencia (espejo del `inference` del `.onnx.json`). */
-export interface PiperInferenceParams {
-  noiseScale: number;
-  lengthScale: number;
-  noiseW: number;
+export type PiperInferenceParams = VoiceParams;
+
+type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never;
+
+/** Sesión cargada en el worker. */
+export interface PiperSession {
+  request(message: WithoutId<BasqueVoiceRequest>, transfer?: Transferable[]): Promise<Float32Array | undefined>;
 }
 
-/** Interfaz mínima de la sesión ONNX (para desacoplarnos de los tipos internos). */
-export interface OrtSessionLike {
-  run(feeds: Record<string, unknown>): Promise<Record<string, { data?: Float32Array | number[] }>>;
-}
-
-/** Interfaz mínima del módulo onnxruntime-web (dynamic import). */
-interface OrtModule {
-  env?: { allowLocalModels?: boolean; wasm?: { numThreads?: number } };
-  InferenceSession: {
-    create(buffer: Uint8Array, options?: Record<string, unknown>): Promise<OrtSessionLike>;
+function startWorker(): PiperSession {
+  const worker = new Worker(new URL('@/workers/basqueVoice.worker.ts', import.meta.url), { type: 'module' });
+  const pending = new Map<number, { resolve: (s?: Float32Array) => void; reject: (e: Error) => void }>();
+  let nextId = 0;
+  worker.onmessage = ({ data }: MessageEvent<BasqueVoiceResponse>) => {
+    const call = pending.get(data.id);
+    pending.delete(data.id);
+    if (data.ok) call?.resolve(data.samples);
+    else call?.reject(new Error(data.error));
   };
-  Tensor: new (
-    type: 'int64' | 'float32' | 'float64',
-    data: BigInt64Array | Float32Array | Float64Array,
-    dims: number[],
-  ) => unknown;
+  worker.onerror = () => {
+    pending.forEach((call) => call.reject(new Error('Falló el proceso de la voz vasca')));
+    pending.clear();
+    sessionPromise = null;
+    worker.terminate();
+  };
+  return {
+    request: (message, transfer = []) =>
+      new Promise((resolve, reject) => {
+        const id = nextId++;
+        pending.set(id, { resolve, reject });
+        worker.postMessage({ ...message, id }, transfer);
+      }),
+  };
 }
 
-/** Interfaz mínima del módulo Emscripten `createPiperPhonemize`. */
-interface PiperPhonemizeFactory {
-  (opts: {
-    print: (line: string) => void;
-    printErr: (line: string) => void;
-    locateFile: (file: string) => string;
-  }): Promise<{ callMain: (args: string[]) => void }>;
-}
+let sessionPromise: Promise<PiperSession> | null = null;
 
-/** Base CDN del fonemizador euskaldun (espeak-ng + datos completos, incluye `eu`). */
-const PHONEMIZER_BASE =
-  'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
-
-/* ------------------------- onnxruntime-web (carga perezosa) ---------------- */
-
-let ortPromise: Promise<OrtModule> | null = null;
-
-function ort(): Promise<OrtModule> {
-  if (!ortPromise) {
-    // Import diferido: mantiene el runtime ONNX fuera del bundle principal y
-    // solo lo carga la primera vez que Piper sintetiza.
-    ortPromise = import('onnxruntime-web') as Promise<OrtModule>;
-  }
-  return ortPromise;
-}
-
-async function fetchModelBytes(url: string): Promise<Uint8Array> {
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Piper: descarga fallida (${res.status}) en ${url}`);
-  }
-  return new Uint8Array(await res.arrayBuffer());
-}
-
-/** Caché en memoria de sesiones por voz (idempotente tras la primera carga). */
-const sessions = new Map<string, OrtSessionLike>();
-
-export async function ensureSession(voice: PiperVoiceDescriptor): Promise<OrtSessionLike> {
-  const cached = sessions.get(voice.id);
-  if (cached) return cached;
-
-  const o = await ort();
-  if (o.env) {
-    // El modelo host se sirve por fetch explícito (no hay ruta local a permitir);
-    // un solo hilo evita requerir cross-origin isolation / SharedArrayBuffer.
-    o.env.allowLocalModels = false;
-    if (o.env.wasm) o.env.wasm.numThreads = 1;
-  }
-
-  const modelBytes = await fetchModelBytes(piperModelUrl(voice));
-  const session = await o.InferenceSession.create(modelBytes, {
-    executionProviders: ['wasm'],
+export function ensureSession(voice: PiperVoiceDescriptor): Promise<PiperSession> {
+  if (voice.id !== 'eu_ES-antton-medium') return Promise.reject(new Error(`Voz no disponible: ${voice.id}`));
+  sessionPromise ??= (async () => {
+    const [model, runtime] = await Promise.all([readVoiceFile('model'), readVoiceFile('ortWasm')]);
+    const session = startWorker();
+    await session.request({ type: 'load', model, runtime }, [model, runtime]);
+    return session;
+  })().catch((e: unknown) => {
+    sessionPromise = null;
+    throw e;
   });
-  sessions.set(voice.id, session);
-  return session;
+  return sessionPromise;
 }
 
-/* -------------------------- Fonemizador (espeak-ng WASM) ------------------- */
+/* ---------------------------- Fonemizador --------------------------------- */
 
-let phonemizeFactory: PiperPhonemizeFactory | null = null;
-let phonemizeFactoryPromise: Promise<PiperPhonemizeFactory> | null = null;
+type PhonemizerFactory = (options: {
+  print: (line: string) => void;
+  printErr: (line: string) => void;
+  locateFile: (file: string) => string;
+  wasmBinary: ArrayBuffer;
+  getPreloadedPackage: () => ArrayBuffer;
+}) => Promise<{ callMain: (args: string[]) => void }>;
 
-function loadPhonemizer(): Promise<PiperPhonemizeFactory> {
-  const w = globalThis as unknown as { createPiperPhonemize?: PiperPhonemizeFactory };
-  if (phonemizeFactory) return Promise.resolve(phonemizeFactory);
-  if (typeof w.createPiperPhonemize === 'function') {
-    phonemizeFactory = w.createPiperPhonemize;
-    return Promise.resolve(phonemizeFactory);
-  }
-  if (phonemizeFactoryPromise) return phonemizeFactoryPromise;
+interface Phonemizer {
+  factory: PhonemizerFactory;
+  wasm: ArrayBuffer;
+  data: ArrayBuffer;
+}
 
-  phonemizeFactoryPromise = new Promise<PiperPhonemizeFactory>((resolve, reject) => {
-    if (typeof document === 'undefined') {
-      reject(new Error('Piper: el fonemizador WASM requiere DOM (carga por <script>)'));
-      return;
-    }
+const globals = globalThis as unknown as { createPiperPhonemize?: PhonemizerFactory };
+
+function loadScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = `${PHONEMIZER_BASE}.js`;
-    script.async = true;
-    script.onload = () => {
-      if (typeof w.createPiperPhonemize === 'function') {
-        phonemizeFactory = w.createPiperPhonemize;
-        resolve(phonemizeFactory);
-      } else {
-        reject(new Error('Piper: createPiperPhonemize no se expuso tras cargar el fonemizador'));
-      }
+    script.src = src;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      script.remove();
+      reject(new Error('No se pudo cargar el fonemizador'));
     };
-    script.onerror = () => reject(new Error('Piper: fallo al cargar el fonemizador WASM'));
     document.head.appendChild(script);
   });
-  return phonemizeFactoryPromise;
 }
 
-/** Convierte texto → ids de fonemas espeak-ng para una voz concreta. */
-export async function phonemize(text: string, espeakVoice: string): Promise<number[]> {
-  const factory = await loadPhonemizer();
+let phonemizerPromise: Promise<Phonemizer> | null = null;
 
-  return new Promise<number[]>((resolve, reject) => {
-    factory({
-      print: (line: string) => {
-        try {
-          const parsed = JSON.parse(line) as { phoneme_ids?: unknown };
-          if (parsed && Array.isArray(parsed.phoneme_ids)) {
-            resolve(parsed.phoneme_ids as number[]);
-          }
-        } catch {
-          // Línea no-JSON (banner / log): ignorar.
-        }
-      },
-      printErr: (line: string) => {
-        if (line) reject(new Error(`Piper fonemizador: ${line}`));
-      },
-      locateFile: (file: string) =>
-        file.endsWith('.wasm')
-          ? `${PHONEMIZER_BASE}.wasm`
-          : file.endsWith('.data')
-            ? `${PHONEMIZER_BASE}.data`
-            : file,
-    })
-      .then((mod) => {
-        mod.callMain([
-          '-l',
-          espeakVoice,
-          '--input',
-          JSON.stringify([{ text: text.trim() }]),
-          '--espeak_data',
-          '/espeak-ng-data',
-        ]);
-      })
-      .catch(reject);
+function loadPhonemizer(): Promise<Phonemizer> {
+  phonemizerPromise ??= (async () => {
+    const [wasm, data] = await Promise.all([readVoiceFile('phonemizerWasm'), readVoiceFile('phonemizerData')]);
+    if (!globals.createPiperPhonemize) await loadScript(phonemizerScriptUrl);
+    if (!globals.createPiperPhonemize) throw new Error('El fonemizador no está disponible');
+    return { factory: globals.createPiperPhonemize, wasm, data };
+  })().catch((e: unknown) => {
+    phonemizerPromise = null;
+    throw e;
   });
+  return phonemizerPromise;
+}
+
+/** Convierte texto en ids de fonemas de espeak-ng. */
+export async function phonemize(text: string, espeakVoice: string): Promise<number[]> {
+  const { factory, wasm, data } = await loadPhonemizer();
+  const ids: number[] = [];
+  let problem = '';
+  const mod = await factory({
+    print: (line) => {
+      try {
+        const parsed = JSON.parse(line) as { phoneme_ids?: number[] };
+        if (Array.isArray(parsed.phoneme_ids)) ids.push(...parsed.phoneme_ids);
+      } catch {
+        // Línea informativa, no es un resultado.
+      }
+    },
+    printErr: (line) => {
+      problem ||= line;
+    },
+    locateFile: (file) => file,
+    wasmBinary: wasm,
+    getPreloadedPackage: () => data,
+  });
+  mod.callMain(['-l', espeakVoice, '--input', JSON.stringify([{ text: text.trim() }]), '--espeak_data', '/espeak-ng-data']);
+  if (ids.length === 0) throw new Error(`Fonemización vacía. ${problem}`.trim());
+  return ids;
 }
 
 /* ------------------------------ Inferencia -------------------------------- */
 
-/** Ejecuta la inferencia VITS (texto ya fonemizado → audio PCM). */
 export async function synthesize(
-  session: OrtSessionLike,
+  session: PiperSession,
   phonemeIds: number[],
   params: PiperInferenceParams,
 ): Promise<Float32Array> {
-  if (phonemeIds.length === 0) {
-    throw new Error('Piper: fonemización vacía (sin ids de fonemas)');
-  }
-
-  const o = await ort();
-  const Tensor = o.Tensor;
-
-  const input = new Tensor(
-    'int64',
-    new BigInt64Array(phonemeIds.map((id) => BigInt(id))),
-    [1, phonemeIds.length],
-  );
-  const inputLengths = new Tensor('int64', new BigInt64Array([BigInt(phonemeIds.length)]), [1]);
-  const scales = new Tensor(
-    'float32',
-    new Float32Array([params.noiseScale, params.lengthScale, params.noiseW]),
-    [3],
-  );
-
-  const feeds: Record<string, unknown> = {
-    input,
-    input_lengths: inputLengths,
-    scales,
-  };
-
-  const outputs = await session.run(feeds);
-  const audioTensor = outputs['output'] ?? outputs[Object.keys(outputs)[0] ?? ''];
-  const data = audioTensor?.data;
-  if (!data) {
-    throw new Error('Piper: la inferencia no produjo un tensor de salida `output`');
-  }
-
-  const samples = data instanceof Float32Array ? data : new Float32Array(data as number[]);
-  if (samples.length === 0) {
-    throw new Error('Piper: audio de salida vacío');
-  }
-  // La salida tiene forma [1,1,1,T]; `data` es un Float32Array plano con las
-  // T muestras de audio (verificado con onnxruntime-node).
+  const samples = await session.request({ type: 'synthesize', phonemeIds, params });
+  if (!samples?.length) throw new Error('La voz vasca no produjo audio');
   return samples;
 }

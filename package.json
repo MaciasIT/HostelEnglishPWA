@@ -18,6 +18,7 @@
     "audit:contrast": "node scripts/contrast-audit.mjs"
   },
   "dependencies": {
+    "@diffusionstudio/piper-wasm": "1.0.0",
     "@heroicons/react": "^2.2.0",
     "@huggingface/transformers": "^4.3.2",
     "@mlc-ai/web-llm": "^0.2.87",

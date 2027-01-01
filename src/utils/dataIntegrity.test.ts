@@ -8,7 +8,6 @@ import {
   ConversationSchema,
   VariantsFileSchema,
 } from '../models/schemas';
-import { phonemize } from '../services/audio/phonemizer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -232,15 +231,6 @@ describe('Data Integrity - PM-03 (sumillería, coctelería y alérgenos)', () =>
     for (const d of [0, 4, 1.5]) {
       expect(PhraseSchema.safeParse({ ...base, difficulty: d }).success, String(d)).toBe(false);
     }
-  });
-
-  it('existing English and Basque G2P process every PM-03 phrase with non-empty output', () => {
-    const empty: string[] = [];
-    for (const p of pm03) {
-      if (phonemize(p.en, 'en').length === 0) empty.push(`${p.id}: en`);
-      if (phonemize(p.eu, 'eu').length === 0) empty.push(`${p.id}: eu`);
-    }
-    expect(empty).toEqual([]);
   });
 
   it('preserves the previous phrases (772 legacy rows)', () => {

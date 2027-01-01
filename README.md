@@ -31,7 +31,8 @@ La aplicación ha sido rediseñada desde sus cimientos bajo una dirección de ar
 
 - **Roleplay:** 34 situaciones en 5 departamentos, más un generador que combina situaciones y tipos de cliente. Por defecto el cliente sigue un guion. En dispositivos compatibles con WebGPU se intenta cargar un modelo de lenguaje que se ejecuta en el propio dispositivo.
 - **Cortesía:** la app busca en tu respuesta fórmulas de cortesía y vocabulario clave, y propone alternativas.
-- **Audio:** usa las voces de tu navegador. El euskera con conexión usa Google Translate; sin conexión, una voz del dispositivo.
+- **Audio:** usa las voces de tu navegador. El euskera con conexión usa Google Translate; sin conexión, una voz del dispositivo. En los ajustes de voz puedes descargar una voz vasca (93 MB) que funciona en el dispositivo sin enviar las frases.
+- **Practicar en voz alta:** en cada frase puedes ver qué palabras entiende el navegador y grabarte para compararte. No hay nota de pronunciación.
 - **Dictado por voz:** usa el reconocimiento del navegador y compara el texto con la frase. No puntúa la pronunciación.
 
 ### Limitaciones conocidas
@@ -133,7 +134,7 @@ npm run preview
 | **Animaciones** | Framer Motion | `12.38.0` |
 | **Modelos de IA** | Transformers.js & WebLLM | `@huggingface/transformers` + `@mlc-ai/web-llm` |
 | **Runtimes WASM/GPU**| ONNX Runtime Web | `1.22.0-dev` con aceleración WebGPU |
-| **Audio** | Web Speech API + Google Translate (euskera) | Voz del dispositivo como alternativa sin conexión |
+| **Audio** | Web Speech API + Google Translate o Piper (euskera) | Voz del dispositivo como alternativa sin conexión |
 | **PWA & Offline** | vite-plugin-pwa / Workbox | Service Worker con precaché de 12 MiB para modelos |
 | **Persistencia** | IndexedDB (`idb`) | Almacenamiento local de progreso y métricas |
 | **Testing** | Vitest + RTL + Playwright | Unitarios, integración y E2E |
