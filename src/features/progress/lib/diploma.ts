@@ -241,7 +241,7 @@ export function printDiplomaAsPdf(svg: string, target?: Window | null): boolean 
   const w = target ?? openPrintWindow();
   if (!w) return false;
   w.document.write(
-    `<!doctype html><title>Diploma</title><style>@page{size:A4 landscape;margin:0}body{margin:0}svg{width:100vw;height:auto}</style>${svg}`
+    `<!doctype html><title>Diploma</title><style>@page{size:A4 landscape;margin:0}body{margin:0}svg{display:block;width:100vw;height:100vh}</style>${svg}`
   );
   w.document.close();
   w.focus();

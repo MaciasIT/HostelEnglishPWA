@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { diplomaToPngBlob, signDiploma, verifyDiplomaCode, buildDiplomaSvg, nameFontSize, qrMatrix, type DiplomaData } from './diploma';
+import { diplomaToPngBlob, signDiploma, verifyDiplomaCode, buildDiplomaSvg, nameFontSize, printDiplomaAsPdf, qrMatrix, type DiplomaData } from './diploma';
 
 const data: DiplomaData = { studentName: 'Ana <García>', department: 'Recepción Hotelera', grade: 87.4, date: '2026-11-01', certId: 'c1' };
 
@@ -69,5 +69,11 @@ describe('diploma', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob(['x'])));
     await diplomaToPngBlob('<svg>ñ</svg>');
     expect(sources).toEqual(['data:image/svg+xml;charset=utf-8,%3Csvg%3E%C3%B1%3C%2Fsvg%3E']);
+  });
+  it('al imprimir ocupa una sola hoja', () => {
+    const write = vi.fn();
+    printDiplomaAsPdf('<svg/>', { document: { write, close: vi.fn() }, focus: vi.fn(), print: vi.fn() } as never);
+    // Sin display:block, el hueco bajo el SVG añade una segunda hoja en blanco.
+    expect(write.mock.calls[0][0]).toContain('svg{display:block;width:100vw;height:100vh}');
   });
 });
