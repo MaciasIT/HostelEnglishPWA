@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { SpeakerWaveIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { playAudio } from '@/utils/audio';
 import { haptics } from '@/utils/haptics';
@@ -6,6 +6,10 @@ import { Phrase } from '@/store/useAppStore';
 
 interface FlashcardItemProps {
   phrase: Phrase;
+  isFlipped: boolean;
+  onFlip: () => void;
+  /** Lleva el foco a la tarjeta al aparecer (tras valorar la anterior). */
+  focusOnMount?: boolean;
   targetLanguage: string;
   phraseSettings: {
     voiceURI: string;
@@ -14,19 +18,16 @@ interface FlashcardItemProps {
   };
 }
 
-const FlashcardItem: React.FC<FlashcardItemProps> = ({ phrase, targetLanguage, phraseSettings }) => {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [flippedPhraseId, setFlippedPhraseId] = useState(phrase.id);
+const FlashcardItem: React.FC<FlashcardItemProps> = ({ phrase, isFlipped, onFlip, focusOnMount = false, targetLanguage, phraseSettings }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
 
-  // Reset flip state when phrase changes (ajuste de estado durante el render)
-  if (flippedPhraseId !== phrase.id) {
-    setFlippedPhraseId(phrase.id);
-    setIsFlipped(false);
-  }
+  useEffect(() => {
+    if (focusOnMount) cardRef.current?.focus();
+  }, [focusOnMount]);
 
   const handleFlip = () => {
     haptics.trigger('SELECTION');
-    setIsFlipped(!isFlipped);
+    onFlip();
   };
 
   const handlePlayAudio = async (lang: 'es' | 'target', e: React.MouseEvent) => {
@@ -49,6 +50,7 @@ const FlashcardItem: React.FC<FlashcardItemProps> = ({ phrase, targetLanguage, p
 
   return (
     <div
+      ref={cardRef}
       className="group perspective-1000 w-full min-h-[400px] cursor-pointer outline-none focus-within:ring-4 focus-within:ring-accent/50 rounded-[3rem] transition-all"
       onClick={handleFlip}
       onKeyDown={(e) => {

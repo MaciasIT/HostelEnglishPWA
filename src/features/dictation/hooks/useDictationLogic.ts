@@ -6,10 +6,11 @@ import { useAppStore, useShallow, Phrase } from '@/store/useAppStore';
 import { playAudio } from '@/utils/audio';
 
 export function useDictationLogic() {
-  const { frases, progress, advancePhraseProgress, setPhraseSetting } = useAppStore(useShallow((state) => ({
+  const { frases, progress, advancePhraseProgress, reviewPhrase, setPhraseSetting } = useAppStore(useShallow((state) => ({
     frases: state.frases,
     progress: state.progress,
     advancePhraseProgress: state.advancePhraseProgress,
+    reviewPhrase: state.reviewPhrase,
     setPhraseSetting: state.setPhraseSetting,
   })));
   
@@ -77,7 +78,10 @@ export function useDictationLogic() {
     const distance = levenshteinDistance(normalizedUserAnswer, normalizedCorrectAnswer);
     const toleranceThreshold = Math.floor(normalizedCorrectAnswer.length * 0.15);
 
-    if (distance <= toleranceThreshold) {
+    const isCorrect = distance <= toleranceThreshold;
+    reviewPhrase(String(currentPhrase.id), isCorrect ? 'good' : 'again');
+
+    if (isCorrect) {
       setFeedback({ isCorrect: true, message: '¡Absolutamente correcto!' });
       setCorrectAnswer(null);
       setShowTranslation(true);
@@ -90,7 +94,7 @@ export function useDictationLogic() {
       setCorrectAnswer(correctText);
       setShowTranslation(true);
     }
-  }, [currentPhrase, cancelSpeech, targetLanguage, progress, advancePhraseProgress]);
+  }, [currentPhrase, cancelSpeech, targetLanguage, progress, advancePhraseProgress, reviewPhrase]);
 
   const handleCheckAnswer = useCallback(() => {
     performCheck(userAnswer);

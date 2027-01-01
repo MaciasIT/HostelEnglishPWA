@@ -27,6 +27,7 @@ export default function Frases() {
     loadFrases,
     progress,
     advancePhraseProgress,
+    reviewPhrase,
     categories,
     setActivePhraseSet,
   } = useAppStore();
@@ -245,7 +246,10 @@ export default function Frases() {
             <div className="animate-in zoom-in-95 duration-500">
               <PhraseCard
                 phrase={activePhrases[currentIndex]}
-                onAdvanceProgress={advancePhraseProgress}
+                onAdvanceProgress={(id) => {
+                  advancePhraseProgress(id);
+                  reviewPhrase(id, 'good');
+                }}
                 progressLevel={progress[activePhrases[currentIndex].id] || 0}
               />
             </div>

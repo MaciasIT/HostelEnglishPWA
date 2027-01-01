@@ -2,10 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { countDueReviews, updateAppBadge, isBadgeSupported } from './badgeService';
 
 const now = new Date('2026-11-02T12:00:00Z');
-const item = (d: Date | string) => ({ dueDate: d as Date });
+const item = (d: Date | string) => ({ dueDate: typeof d === 'string' ? d : d.toISOString() });
 
 describe('countDueReviews', () => {
-  it('cuenta solo dueDate <= now', () => {
+  it('cuenta lo vencido y lo que vence hoy', () => {
     const items = {
       a: item(new Date('2026-11-01T00:00:00Z')),
       b: item(new Date('2026-11-02T12:00:00Z')),
@@ -13,7 +13,7 @@ describe('countDueReviews', () => {
     };
     expect(countDueReviews(items, now)).toBe(2);
   });
-  it('acepta fechas string (rehidratadas) y entradas inválidas', () => {
+  it('ignora fechas inválidas y entradas vacías', () => {
     expect(countDueReviews({ a: item('2026-10-01T00:00:00Z'), b: item('nope') }, now)).toBe(1);
     expect(countDueReviews({}, now)).toBe(0);
     expect(countDueReviews(undefined, now)).toBe(0);

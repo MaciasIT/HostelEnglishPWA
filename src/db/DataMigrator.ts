@@ -1,5 +1,5 @@
 import { get, set } from './index';
-import { migrateFromProgress, type ReviewItem } from '@/services/fsrsScheduler';
+import { backfillFromProgress, type ReviewItem } from '@/services/fsrsScheduler';
 
 /** Estado persistido sin validar (legacy). */
 export type LegacyState = Record<string, unknown>;
@@ -28,10 +28,7 @@ export class DataMigrator {
     }
 
     // Migración a FSRS reviewItems
-    const reviewItems: Record<string, ReviewItem> = {};
-    for (const [phraseId, level] of Object.entries(normalizedProgress)) {
-      reviewItems[phraseId] = migrateFromProgress(phraseId, level as number);
-    }
+    const reviewItems = backfillFromProgress(normalizedProgress, {});
 
     return {
       ...data,

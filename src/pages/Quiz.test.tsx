@@ -22,6 +22,7 @@ const mockState = {
     categories: ['Saludos', 'General'],
     progress: {},
     advancePhraseProgress: vi.fn(),
+  reviewPhrase: vi.fn(),
     prefs: {
         targetLanguage: 'en',
         phraseSettings: {

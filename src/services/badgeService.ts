@@ -1,5 +1,5 @@
 import { useAppStore } from '@/store/useAppStore';
-import type { ReviewItem } from '@/services/fsrsScheduler';
+import { isDue, type ReviewItem } from '@/services/fsrsScheduler';
 
 type BadgeNavigator = Navigator & {
   setAppBadge?: (count?: number) => Promise<void>;
@@ -8,20 +8,13 @@ type BadgeNavigator = Navigator & {
 
 const defaultNav = (): Navigator | undefined => (typeof navigator !== 'undefined' ? navigator : undefined);
 
-/** Cuenta los repasos FSRS con dueDate <= now (acepta Date o string ISO tras rehidratar). */
+/** Cuenta los repasos que tocan hoy. */
 export function countDueReviews(
   reviewItems: Record<string, Pick<ReviewItem, 'dueDate'>> | undefined | null,
   now: Date = new Date(),
 ): number {
   if (!reviewItems) return 0;
-  const t = now.getTime();
-  let n = 0;
-  for (const item of Object.values(reviewItems)) {
-    if (!item?.dueDate) continue;
-    const due = new Date(item.dueDate as unknown as string | Date).getTime();
-    if (!Number.isNaN(due) && due <= t) n++;
-  }
-  return n;
+  return Object.values(reviewItems).filter((item) => isDue(item, now)).length;
 }
 
 export function isBadgeSupported(nav: Navigator | undefined = defaultNav()): boolean {
