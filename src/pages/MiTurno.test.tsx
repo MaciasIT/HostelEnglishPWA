@@ -8,6 +8,7 @@ import { createSession, type ShiftStep } from '@/features/shift/lib/session';
 import { useAppStore } from '@/store/useAppStore';
 import { localDay } from '@/utils/localDay';
 import { canSpeak, playAudio, stopAudio } from '@/utils/audio';
+import ShiftLink from '@/features/shift/components/ShiftLink';
 import MiTurno from './MiTurno';
 
 vi.mock('@/utils/audio', () => ({ playAudio: vi.fn(async () => {}), stopAudio: vi.fn(), canSpeak: vi.fn(async () => true) }));
@@ -21,6 +22,8 @@ const open = () => render(<MemoryRouter><MiTurno /></MemoryRouter>);
 const state = () => useAppStore.getState();
 
 beforeEach(() => {
+  // Chrome reciente devuelve una promesa; React rompe la página si un efecto la deja escapar.
+  vi.spyOn(window, 'scrollTo').mockImplementation((() => Promise.resolve()) as never);
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => roleplays })));
   useAppStore.setState((s) => ({
     frases: phrases,
@@ -199,5 +202,47 @@ describe('Mi turno · situación', () => {
       await user.click(screen.getByRole('button', { name: /^(Seguir|Terminar)$/ }));
     }
     expect(state().shift!.step).toBe('done');
+  });
+});
+
+describe('Mi turno · final y entrada', () => {
+  const link = () => screen.getByTestId('shift-link');
+  const showLink = () => render(<MemoryRouter><ShiftLink /></MemoryRouter>);
+
+  it('dice cuándo vuelve cada frase, sin notas', async () => {
+    const bar = at('done');
+    state().reviewPhrase(String(bar.id), 'again');
+    open();
+    expect(await screen.findByRole('heading', { name: 'Hecho por hoy' })).toHaveFocus();
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.getByText(/Vuelve mañana/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/%|\/100|\bnivel\b/i);
+  });
+
+  it('«Otra ronda» no repite las frases ya hechas', async () => {
+    at('done');
+    const before = state().shift!.phraseIds;
+    for (const id of before) state().reviewPhrase(id, 'good');
+    const user = userEvent.setup();
+    open();
+    await screen.findByText('Hecho por hoy');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Otra ronda' })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: 'Otra ronda' }));
+    expect(await screen.findByText('Frase 1 de 5')).toBeInTheDocument();
+    expect(state().shift!.phraseIds.filter((id) => before.includes(id))).toEqual([]);
+  });
+
+  it('el botón distingue sin empezar, a medias y terminada', () => {
+    const first = showLink();
+    expect(link()).toHaveTextContent('Mi turno · 5 minutos');
+    first.unmount();
+    at('listening');
+    const second = showLink();
+    expect(link()).toHaveTextContent('Seguir mi turno');
+    second.unmount();
+    at('done');
+    showLink();
+    expect(link()).toHaveTextContent('Hecho por hoy');
+    expect(link()).toHaveAttribute('href', '/mi-turno');
   });
 });

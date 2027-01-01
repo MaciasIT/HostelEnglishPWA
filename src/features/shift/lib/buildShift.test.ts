@@ -121,6 +121,14 @@ describe('buildShift', () => {
     for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
   });
 
+  it('en euskera, Recepción atiende a huéspedes y no quejas de la comida', () => {
+    for (let i = 0; i < 40; i++) {
+      const { situationId } = buildShift(input({ language: 'eu', random: () => i / 40 }))!;
+      const { dialogue } = conversations.find((c) => String(c.id) === situationId)!;
+      expect(dialogue.map((t) => t.speaker)).toContain('Huésped');
+    }
+  });
+
   it('sin frases o sin situaciones cargadas, no hay ronda', () => {
     expect(buildShift(input({ phrases: [] }))).toBeNull();
     expect(buildShift(input({ scenarios: [] }))).toBeNull();

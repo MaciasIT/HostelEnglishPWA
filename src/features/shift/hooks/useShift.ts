@@ -87,5 +87,5 @@ export function useShift() {
     if (session) saveShift(nextStep(session));
   };
 
-  return { session, byId, scenarios, conversations, language, rate, rateListening, next, startAnother: start };
+  return { session, byId, scenarios, conversations, language, rate, rateListening, next, startAnother: start, ready };
 }

@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 /** Lo que un test de diez preguntas no puede prometer. */
 const FILES = [
+  'src/pages/MiTurno.tsx',
+  'src/features/shift/components/ShiftSummary.tsx',
+  'src/features/shift/components/ShiftLink.tsx',
   'src/pages/Examen.tsx',
   'src/pages/Equipo.tsx',
   'src/pages/Progreso.tsx',

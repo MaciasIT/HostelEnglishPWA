@@ -4,6 +4,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import LanguageSelector from './LanguageSelector';
 import {
+  ClockIcon,
   HomeIcon,
   ChatBubbleLeftRightIcon,
   ChatBubbleBottomCenterTextIcon,
@@ -115,6 +116,7 @@ const SideNav: React.FC = () => {
         <nav aria-label="Secciones de la aplicación" className="flex-grow overflow-y-auto overflow-x-hidden px-4 custom-scrollbar">
           <Section title="Menu Principal" expanded={expanded} first />
           <NavItem to="/" icon={HomeIcon} label="Inicio" expanded={expanded} />
+          <NavItem to="/mi-turno" icon={ClockIcon} label="Mi turno" expanded={expanded} />
           <NavItem to="/dashboard" icon={Squares2X2Icon} label="Dashboard" expanded={expanded} />
 
           <Section title="Aprendizaje" expanded={expanded} />

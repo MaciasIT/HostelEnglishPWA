@@ -53,13 +53,14 @@ export default function SituationScript({ scenario, onDone }: SituationScriptPro
 
   return (
     <section className={card} aria-label="Situación">
-      {intro}
+      <p className="text-sm text-secondary">{scenario.objective}</p>
       <div className="text-left">
         <RoleplayChat
           turns={ctrl.turns}
           clientLabel="Cliente"
           userLabel="Tú"
           typing={ctrl.phase === 'thinking'}
+          compact
         />
         {ctrl.hintVisible && ctrl.hint && (
           <div className="mb-3">

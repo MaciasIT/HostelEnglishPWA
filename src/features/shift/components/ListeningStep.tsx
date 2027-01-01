@@ -20,7 +20,7 @@ type Result = 'pending' | 'correct' | 'retry' | 'shown';
 
 const MESSAGES: Record<Exclude<Result, 'pending'>, string> = {
   correct: '¡Bien! La has entendido.',
-  retry: 'Casi. Era esta: escúchala otra vez y vuelve a escribirla.',
+  retry: 'Casi. Era esta. Vuelve a escribirla:',
   shown: 'La verás otro día para que se te quede.',
 };
 
@@ -71,18 +71,20 @@ export default function ListeningStep({ phrase, language, onFirstAnswer, onDone 
       <h2 ref={title} tabIndex={-1} className="text-xl font-black text-primary outline-none">
         ¿Qué te han dicho?
       </h2>
-      <p className="mt-1 mb-4 text-sm text-secondary">Es una de las frases que acabas de ver.</p>
+      {result === 'pending' && (
+        <p className="mt-1 text-sm text-secondary">Es una de las frases que acabas de ver.</p>
+      )}
 
-      <div className="grid grid-cols-2 gap-2 mb-4">
-        <button type="button" onClick={() => void speak(text)} className={primaryButton}>
+      <div className="grid grid-cols-2 gap-2 my-3">
+        <button type="button" onClick={() => void speak(text)} className={`${primaryButton} px-2`}>
           <SpeakerWaveIcon className="w-5 h-5" aria-hidden="true" />
           Escuchar
         </button>
-        <button type="button" onClick={() => void speak(text, SLOW)} className={secondaryButton}>
+        <button type="button" onClick={() => void speak(text, SLOW)} className={`${secondaryButton} px-2 text-sm`}>
           Más despacio
         </button>
       </div>
-      {silent && (
+      {silent && result === 'pending' && (
         <p role="status" className="mb-4 text-sm text-secondary">
           Este dispositivo no tiene voz para leerla. Puedes saltar este paso.
         </p>
@@ -90,8 +92,8 @@ export default function ListeningStep({ phrase, language, onFirstAnswer, onDone 
 
       <div role="status" aria-live="polite">
         {result !== 'pending' && (
-          <div className="mb-4">
-            <p className="font-bold text-primary">{MESSAGES[result]}</p>
+          <div className="mb-3">
+            <p className="text-sm font-bold text-primary">{MESSAGES[result]}</p>
             <p lang={language} className="mt-1 text-lg font-black text-accent-text">{text}</p>
             <p className="text-sm text-secondary">{phrase.es}</p>
           </div>

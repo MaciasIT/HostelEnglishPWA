@@ -72,11 +72,16 @@ function pickListening(chosen: Phrase[], { language, random }: ShiftInput): Phra
   return [...chosen].sort((a, b) => length(a) - length(b))[0];
 }
 
+/** «Quejas» mezcla huéspedes y mesas: en Recepción solo sirven las de huéspedes. */
+const fitsRole = ({ categoria, dialogue }: Conversation, role: JobRole) =>
+  roleMatchesCategory(role, categoria) &&
+  (role !== 'recepcion' || dialogue.some((turn) => turn.speaker === 'Huésped'));
+
 /** Una que no haya salido; si han salido todas, la que hace más que no sale. */
 function pickSituation({ scenarios, conversations, role, language, recentSituations, random }: ShiftInput) {
   const ids =
     language === 'eu'
-      ? conversations.filter((c) => roleMatchesCategory(role, c.categoria)).map((c) => String(c.id))
+      ? conversations.filter((c) => fitsRole(c, role)).map((c) => String(c.id))
       : scenarios.filter((s) => role === 'general' || s.department === role).map((s) => s.key as string);
   const unseen = ids.filter((id) => !recentSituations.includes(id));
   if (unseen.length > 0) return unseen[Math.floor(random() * unseen.length)];
