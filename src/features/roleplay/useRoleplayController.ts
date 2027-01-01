@@ -2,7 +2,7 @@
  * Orquestador React del roleplay (FC-03 + FC-04).
  *
  * Conecta las tres piezas del contrato de integración:
- *  - `useLocalLLM` (FC-07): motor SLM on-device para la respuesta del cliente.
+ *  - el cliente: un guion en el dispositivo o, si el alumno la elige, la IA.
  *  - `useAudioManager` (FC-01): TTS escalonado para la voz del cliente.
  *  - `useSpeechRecognition`: ASR para la entrada por voz del alumno.
  *
@@ -17,12 +17,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useLocalLLM } from '@/hooks/useLocalLLM';
-import type { LLMStatus } from '@/hooks/useLocalLLM';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 import { buildRoleplayMessages } from '@/services/llm/roleplayPromptBuilder';
-import type { LLMChatMessage, LLMLoadProgress } from '@/services/llm/llmTypes';
+import type { LLMChatMessage, LLMError } from '@/services/llm/llmTypes';
 import type { WaveformState } from '@/components/AudioWaveform';
 
 import { checkObjective, checkObjectiveAcrossTurns } from './goalChecker';
@@ -41,12 +39,50 @@ import { getClientAccent } from './accents';
 import type { ClientAccent } from './accents';
 import { generateCustomerReply } from './fallbackResponder';
 import { getCloudLLMClient } from '@/services/llm/cloudLLMClient';
+import { canUseAi } from './roleplayMode';
+import type { RoleplayMode } from './roleplayMode';
+
+/** Lo que se envía a la IA de cada turno, como mucho. */
+const MAX_TURN_CHARS = 500;
+
+/** Lo que la IA olvida con más facilidad: quién es y cómo suena una persona. */
+const AI_RULES = [
+  'You are ONLY the customer. Never speak as the hotel worker and never offer solutions, rooms or prices yourself.',
+  'React to what the worker has just said. If it is unclear, ask them to explain it.',
+  'Reply with one or two short sentences of plain spoken text: no speaker name, no quotation marks, no stage directions.',
+  'If the worker talks about something unrelated, politely bring the conversation back to your request.',
+].join('\n');
+
+/** Por qué ha dejado de responder la IA, en palabras del alumno. */
+function aiFailureNotice(error: unknown): string {
+  const rest = 'El cliente sigue con el guion.';
+  if (navigator.onLine === false) return `No hay conexión. ${rest}`;
+  if ((error as LLMError | undefined)?.status === 429) {
+    return `La IA ha llegado a su límite de uso por ahora. ${rest}`;
+  }
+  return `La IA no ha respondido. ${rest}`;
+}
+
+/** Quita lo que no se diría en voz alta: «Customer:», comillas y *acotaciones*. */
+export function cleanAiReply(text: string): string {
+  return text
+    .replace(/\*[^*]*\*/g, ' ')
+    .trim()
+    .replace(/^(customer|guest|client)\s*:\s*/i, '')
+    .replace(/^["“]([^"“”]*)["”]$/, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 /** Opciones de sesión (FD-04): escenario procedural y acento del cliente. */
 export interface RoleplayControllerOptions {
   /** System prompt completo (escenarios procedurales). */
   systemPrompt?: string;
   accent?: ClientAccent;
+  /** Quién hace de cliente. Por defecto, el guion. */
+  mode?: RoleplayMode;
+  /** Guion a usar; por defecto, el del escenario. */
+  scriptKey?: string;
 }
 
 export interface RoleplayController {
@@ -54,8 +90,8 @@ export interface RoleplayController {
   turns: RoleplayTurn[];
   result: RoleplayResult | null;
   error: string | null;
-  llmStatus: LLMStatus;
-  loadProgress: LLMLoadProgress | null;
+  /** Aviso cuando la IA falla y el cliente pasa al guion. */
+  aiNotice: string | null;
   playbackWaveform: WaveformState;
   transcript: string;
   isListening: boolean;
@@ -88,21 +124,17 @@ function buildInitialMessages(
 ): LLMChatMessage[] {
   if (options.systemPrompt) {
     return [
-      { role: 'system', content: options.systemPrompt },
+      { role: 'system', content: `${options.systemPrompt}\n${AI_RULES}` },
       { role: 'assistant', content: scenario.openingLine },
     ];
   }
   const base = buildRoleplayMessages(
     scenario.key,
-    { level: scenario.level, language: 'en', allowHints: true },
+    { level: scenario.level, language: 'en', allowHints: false },
     scenario.openingLine,
   );
-  if (options.accent) {
-    base[0] = {
-      ...base[0],
-      content: `${base[0].content}\n${getClientAccent(options.accent).promptInstruction}`,
-    };
-  }
+  const accent = options.accent ? `\n${getClientAccent(options.accent).promptInstruction}` : '';
+  base[0] = { ...base[0], content: `${base[0].content}${accent}\n${AI_RULES}` };
   return base;
 }
 
@@ -110,14 +142,6 @@ export function useRoleplayController(
   scenario: RoleplayScenario,
   options: RoleplayControllerOptions = {},
 ): RoleplayController {
-  const {
-    status: llmStatus,
-    progress: loadProgress,
-    load,
-    generate,
-    reset: resetLLM,
-  } = useLocalLLM({ contextWindowSize: 1024 });
-
   const { speak, cancel, waveformState: playbackWaveform } = useAudioManager();
   const asr = useSpeechRecognition();
 
@@ -125,6 +149,7 @@ export function useRoleplayController(
   const [turns, setTurns] = useState<RoleplayTurn[]>([]);
   const [result, setResult] = useState<RoleplayResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   // Estado del motor de asistencia (FC-04).
   const [hint, setHint] = useState<RoleplayHint | null>(null);
@@ -135,6 +160,10 @@ export function useRoleplayController(
 
   // Fuente única del historial que se envía al LLM.
   const messagesRef = useRef<LLMChatMessage[]>([]);
+  const clientRepliesRef = useRef<string[]>([]);
+  // Cambia al reiniciar o salir: una respuesta que llega tarde se descarta.
+  const runRef = useRef(0);
+  const aiActiveRef = useRef(false);
   const userTurnCountRef = useRef(0);
   const scenarioRef = useRef(scenario);
   const optionsRef = useRef(options);
@@ -150,6 +179,8 @@ export function useRoleplayController(
   useEffect(() => {
     return () => {
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      runRef.current += 1;
+      if (aiActiveRef.current) getCloudLLMClient().abort();
     };
   }, []);
 
@@ -162,7 +193,9 @@ export function useRoleplayController(
   }, []);
 
   const start = useCallback(async () => {
+    runRef.current += 1;
     setError(null);
+    setAiNotice(null);
     setResult(null);
     setTurns([]);
     setHint(null);
@@ -174,23 +207,15 @@ export function useRoleplayController(
     userTurnsRef.current = [];
     messagesRef.current = buildInitialMessages(scenarioRef.current, optionsRef.current);
 
-    const isCloud = getCloudLLMClient().isConfigured;
-    if (!isCloud) {
-      setPhase('loading');
-      try {
-        await load();
-      } catch (err) {
-        console.warn(
-          'Carga del modelo local no disponible, activando respondedor procedural offline:',
-          err,
-        );
-      }
-    }
+    clientRepliesRef.current = [];
+    const { mode, scriptKey = scenarioRef.current.key } = optionsRef.current;
+    aiActiveRef.current =
+      mode === 'ai' && canUseAi(scriptKey) && getCloudLLMClient().isConfigured;
 
-    setTurns([{ role: 'client', text: scenarioRef.current.openingLine }]);
+    setTurns([{ role: 'client', text: scenarioRef.current.openingLine, source: 'script' }]);
     setPhase('prompting');
     void speak(scenarioRef.current.openingLine, speakOptions());
-  }, [load, speak, speakOptions]);
+  }, [speak, speakOptions]);
 
   const handleUserTurn = useCallback(
     async (text: string) => {
@@ -201,7 +226,7 @@ export function useRoleplayController(
       setHintVisible(false);
       setPhase('thinking');
       setTurns((prev) => [...prev, { role: 'user', text: trimmed }]);
-      messagesRef.current.push({ role: 'user', content: trimmed });
+      messagesRef.current.push({ role: 'user', content: trimmed.slice(0, MAX_TURN_CHARS) });
       userTurnCountRef.current += 1;
       userTurnsRef.current.push(trimmed);
 
@@ -241,42 +266,42 @@ export function useRoleplayController(
         return;
       }
 
+      const run = runRef.current;
       let reply = '';
-      try {
-        const cloudClient = getCloudLLMClient();
-        if (cloudClient.isConfigured) {
-          const replyResult = await cloudClient.generate(
+      if (aiActiveRef.current) {
+        try {
+          const aiReply = await getCloudLLMClient().generate(
             messagesRef.current,
             {},
-            { maxTokens: 160, temperature: 0.7 },
+            { maxTokens: 120, temperature: 0.7 },
             scenarioData.key,
           );
-          reply = replyResult.fullText.trim();
-        } else {
-          const replyResult = await generate(
-            messagesRef.current,
-            {},
-            { maxTokens: 256, temperature: 0.7 },
-          );
-          reply = replyResult.fullText.trim();
+          reply = cleanAiReply(aiReply.fullText);
+          if (!reply) throw new Error('Respuesta vacía de la IA');
+        } catch (err) {
+          if (run !== runRef.current) return;
+          console.warn('La IA no ha respondido; el cliente sigue con el guion:', err);
+          aiActiveRef.current = false;
+          setAiNotice(aiFailureNotice(err));
         }
-      } catch (err) {
-        console.warn(
-          'Inferencia LLM fallida, recurriendo al respondedor procedural del cliente:',
-          err,
-        );
+        if (run !== runRef.current) return;
       }
 
+      const source = reply ? 'ai' : 'script';
       if (!reply) {
-        reply = generateCustomerReply(scenarioData, trimmed, userTurnCountRef.current);
+        reply = generateCustomerReply(scenarioData, trimmed, userTurnCountRef.current, {
+          scriptKey: optionsRef.current.scriptKey,
+          previousReplies: clientRepliesRef.current,
+        });
       }
+      clientRepliesRef.current.push(reply);
 
-      setTurns((prev) => [...prev, { role: 'client', text: reply }]);
+      setTurns((prev) => [...prev, { role: 'client', text: reply, source }]);
       messagesRef.current.push({ role: 'assistant', content: reply });
       setPhase('prompting');
       void speak(reply, speakOptions());
     },
-    [phase, generate, speak, speakOptions],
+    [phase, speak, speakOptions],
   );
 
   // Consume la transcripción final del ASR como un turno del alumno.
@@ -330,10 +355,9 @@ export function useRoleplayController(
 
   const reset = useCallback(async () => {
     cancel();
-    if (getCloudLLMClient().isConfigured) {
-      getCloudLLMClient().abort();
-    }
-    await resetLLM();
+    runRef.current += 1;
+    if (aiActiveRef.current) getCloudLLMClient().abort();
+    clientRepliesRef.current = [];
     messagesRef.current = [];
     userTurnCountRef.current = 0;
     userTurnsRef.current = [];
@@ -342,26 +366,21 @@ export function useRoleplayController(
     setTurns([]);
     setResult(null);
     setError(null);
+    setAiNotice(null);
     setHint(null);
     setHintVisible(false);
     setTurnFeedback(null);
     setFeedbackSummary(null);
     setPoliteness(null);
     setPhase('idle');
-  }, [cancel, resetLLM]);
-
-  const isCloud = getCloudLLMClient().isConfigured;
-  const effectiveLLMStatus: LLMStatus = isCloud
-    ? (phase === 'thinking' ? 'generating' : 'ready')
-    : llmStatus;
+  }, [cancel]);
 
   return {
     phase,
     turns,
     result,
     error,
-    llmStatus: effectiveLLMStatus,
-    loadProgress: isCloud ? null : loadProgress,
+    aiNotice,
     playbackWaveform,
     transcript: asr.transcript,
     isListening: asr.isListening,

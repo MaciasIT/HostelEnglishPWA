@@ -38,7 +38,11 @@ export default function RoleplayChat({
             key={`${turn.role}-${idx}`}
             role={turn.role}
             text={turn.text}
-            speakerLabel={turn.role === 'client' ? clientLabel : userLabel}
+            speakerLabel={
+              turn.role === 'client'
+                ? `${clientLabel} · ${turn.source === 'ai' ? 'IA' : 'Guion'}`
+                : userLabel
+            }
           />
         ))}
         {typing && <RoleplayBubble role="client" text="…" speakerLabel={clientLabel} />}

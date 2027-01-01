@@ -5,7 +5,7 @@ interface RoleplayBubbleProps {
 }
 
 /**
- * Burbuja de conversación del chat de roleplay. El cliente (IA) se alinea a la
+ * Burbuja de conversación del chat de roleplay. El cliente se alinea a la
  * izquierda; el alumno a la derecha.
  */
 export default function RoleplayBubble({ role, text, speakerLabel }: RoleplayBubbleProps) {

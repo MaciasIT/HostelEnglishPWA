@@ -4,6 +4,7 @@ import {
   CloudLLMClient,
   DEFAULT_CLOUD_MODEL,
   parseChatStream,
+  resolveCloudEndpoint,
   type CloudFetcher,
 } from './cloudLLMClient';
 import type { CloudMetricsStore, LLMMetricRecord } from './cloudMetrics';
@@ -270,5 +271,29 @@ describe('parseChatStream', () => {
     const out = await parseChatStream(stream);
     expect(out.usage?.prompt_tokens).toBe(5);
     expect(out.usage?.completion_tokens).toBe(1);
+  });
+});
+describe('resolveCloudEndpoint', () => {
+  it('usa la variable si existe', () => {
+    expect(resolveCloudEndpoint({ VITE_LLM_PROXY_URL: ' https://x.test/v1 ', PROD: true })).toBe('https://x.test/v1');
+  });
+  it('en la web publicada usa el proxy por defecto', () => {
+    expect(resolveCloudEndpoint({ PROD: true })).toMatch(/^https:\/\/.*\/v1\/chat\/completions$/);
+  });
+  it('en desarrollo y en los tests no hay proxy', () => {
+    expect(resolveCloudEndpoint({ PROD: false })).toBe('');
+    expect(resolveCloudEndpoint({ PROD: true, MODE: 'test' })).toBe('');
+  });
+});
+
+describe('límite de uso', () => {
+  it('ante un 429 no insiste y dice el motivo', async () => {
+    const fetchFn = vi.fn(async () => new Response('{}', { status: 429 }));
+    const client = new CloudLLMClient({ endpoint: 'https://p.test', fetchFn, maxRetries: 2, retryBaseDelayMs: 0 });
+    await expect(client.generate([{ role: 'user', content: 'Hi' }])).rejects.toMatchObject({
+      code: 'HTTP_ERROR',
+      status: 429,
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 });

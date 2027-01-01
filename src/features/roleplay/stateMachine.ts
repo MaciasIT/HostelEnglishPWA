@@ -21,6 +21,8 @@ export type RoleplayPhase =
 export interface RoleplayTurn {
   role: 'user' | 'client';
   text: string;
+  /** Quién ha escrito la frase del cliente. */
+  source?: 'ai' | 'script';
 }
 
 export interface RoleplayResult {

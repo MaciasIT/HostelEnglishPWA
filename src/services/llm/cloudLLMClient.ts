@@ -136,21 +136,18 @@ function makeError(
   return error;
 }
 
-/** Lee el endpoint desde `VITE_LLM_PROXY_URL` (compilado por Vite, nunca en el bundle). */
-function endpointFromEnv(): string {
-  const meta = import.meta as unknown as { env?: Record<string, string | undefined> };
-  if (meta.env?.MODE === 'test') {
-    return '';
-  }
-  const value = meta.env?.VITE_LLM_PROXY_URL;
-  if (typeof value === 'string' && value.trim()) {
-    return value.trim();
-  }
-  // En producción (GitHub Pages) si no se inyectó la variable, usa por defecto el proxy de Cloudflare Workers
-  if (meta.env?.PROD) {
-    return 'https://puestoya-plano-ia.mamcom2010.workers.dev/v1/chat/completions';
-  }
-  return '';
+/** Proxy de la web publicada. La clave del proveedor vive en él, nunca aquí. */
+const PRODUCTION_ENDPOINT =
+  'https://puestoya-plano-ia.mamcom2010.workers.dev/v1/chat/completions';
+
+/** Dirección del proxy: la variable `VITE_LLM_PROXY_URL` o, en producción, la de la web. */
+export function resolveCloudEndpoint(env: {
+  MODE?: string;
+  PROD?: boolean;
+  VITE_LLM_PROXY_URL?: string;
+}): string {
+  if (env.MODE === 'test') return '';
+  return env.VITE_LLM_PROXY_URL?.trim() || (env.PROD ? PRODUCTION_ENDPOINT : '');
 }
 
 /**
@@ -243,7 +240,8 @@ export class CloudLLMClient {
   private activeAbort: AbortController | null = null;
 
   constructor(config: CloudLLMClientConfig = {}) {
-    this.endpoint = config.endpoint ?? endpointFromEnv();
+    // Vite solo sustituye `import.meta.env` escrito tal cual: con un alias queda vacío.
+    this.endpoint = config.endpoint ?? resolveCloudEndpoint(import.meta.env);
     this.model = config.model ?? DEFAULT_CLOUD_MODEL;
     this.fetchFn =
       config.fetchFn ??
@@ -439,8 +437,12 @@ export class CloudLLMClient {
     if (!response.ok) {
       clearTimeout(timeoutId);
       this.activeAbort = null;
-      const retryable = response.status === 429 || response.status >= 500;
-      throw makeError(id, 'HTTP_ERROR', `El servicio de IA respondió HTTP ${response.status}.`, retryable);
+      // 429 = límite de uso: insistir solo lo gasta antes.
+      const retryable = response.status >= 500;
+      throw {
+        ...makeError(id, 'HTTP_ERROR', `El servicio de IA respondió HTTP ${response.status}.`, retryable),
+        status: response.status,
+      } satisfies LLMError;
     }
 
     if (!response.body) {
@@ -503,7 +505,8 @@ let defaultClient: CloudLLMClient | null = null;
 
 export function getCloudLLMClient(config?: CloudLLMClientConfig): CloudLLMClient {
   if (!defaultClient) {
-    defaultClient = new CloudLLMClient(config);
+    // En una conversación, esperar más es peor que seguir con el guion.
+    defaultClient = new CloudLLMClient(config ?? { maxRetries: 1, timeoutMs: 15_000 });
   }
   return defaultClient;
 }

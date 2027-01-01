@@ -4,17 +4,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MemoryRouter } from 'react-router';
 
 import Roleplay from './Roleplay';
-import { useLocalLLM } from '@/hooks/useLocalLLM';
+import { getCloudLLMClient } from '@/services/llm/cloudLLMClient';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 import { CANONICAL_ROLEPLAY_SCENARIOS, resolveScenarioMeta } from '@/features/roleplay/scenarios';
 
-vi.mock('@/hooks/useLocalLLM');
 vi.mock('@/hooks/useAudioManager');
 vi.mock('@/hooks/useSpeechRecognition');
 
-const mockLoad = vi.fn();
-const mockGenerate = vi.fn();
 const mockSpeak = vi.fn();
 
 const checkin = CANONICAL_ROLEPLAY_SCENARIOS[0];
@@ -22,23 +19,6 @@ const checkinTitle = resolveScenarioMeta(checkin.key).title;
 
 beforeEach(() => {
   vi.clearAllMocks();
-
-  vi.mocked(useLocalLLM).mockReturnValue({
-    status: 'ready',
-    progress: null,
-    partialText: '',
-    capability: null,
-    error: null,
-    detect: vi.fn(async () => null),
-    load: mockLoad.mockResolvedValue(undefined),
-    generate: mockGenerate.mockResolvedValue({
-      id: 'gen-1',
-      fullText: 'Let me check right away, sir.',
-      elapsedMs: 1,
-    }),
-    abort: vi.fn(),
-    reset: vi.fn(async () => {}),
-  } as unknown as ReturnType<typeof useLocalLLM>);
 
   vi.mocked(useAudioManager).mockReturnValue({
     speak: mockSpeak.mockResolvedValue({ engine: 'web-speech', ok: true, attempted: ['web-speech'] }),
@@ -107,7 +87,7 @@ describe('<Roleplay />', () => {
     await user.click(screen.getByRole('button', { name: /COMENZAR CONVERSACIÓN/i }));
 
     expect(await screen.findByText(checkin.openingLine)).toBeInTheDocument();
-    expect(mockLoad).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Cliente · Guion')).toBeInTheDocument();
     expect(mockSpeak).toHaveBeenCalledWith(
       checkin.openingLine,
       expect.objectContaining({ language: 'en' }),
@@ -154,5 +134,34 @@ describe('<Roleplay />', () => {
     await user.keyboard('{Enter}');
 
     expect(await screen.findByTestId('politeness-panel')).toBeInTheDocument();
+  });
+
+  describe('elegir quién hace de cliente', () => {
+    const open = async (scenarioTitle: string) => {
+      const user = userEvent.setup();
+      renderPage();
+      await user.click(screen.getByRole('button', { name: /Empezar Ahora/i }));
+      await user.click(screen.getByRole('button', { name: scenarioTitle }));
+      return user;
+    };
+    beforeEach(() => {
+      vi.spyOn(getCloudLLMClient(), 'isConfigured', 'get').mockReturnValue(true);
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('empieza en guion y avisa de qué se envía al elegir IA', async () => {
+      const user = await open(checkinTitle);
+      expect(screen.getByRole('radio', { name: 'Guion' })).toBeChecked();
+      expect(screen.queryByRole('note')).toBeNull();
+
+      await user.click(screen.getByRole('radio', { name: 'IA' }));
+      expect(screen.getByRole('note')).toHaveTextContent(/Nous Research.*datos personales/i);
+    });
+
+    it('en los casos de alergia no deja elegir IA', async () => {
+      await open(resolveScenarioMeta('restaurant').title);
+      expect(screen.getByRole('radio', { name: 'IA' })).toBeDisabled();
+      expect(screen.getByText(/siempre con guion/i)).toBeInTheDocument();
+    });
   });
 });
