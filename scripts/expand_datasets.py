@@ -9,7 +9,7 @@ Añade al corpus existente:
 
 Es idempotente: si las frases nuevas ya están presentes (source == "FD-02"), no
 las duplica. El backfill de IPA de las frases heredadas se hace aparte con
-`jiti scripts/generate_ipa.ts` (usa el G2P real de la app, sin duplicar lógica).
+`node scripts/ipa/generate.ts`.
 
 Uso:
     python3 scripts/expand_datasets.py

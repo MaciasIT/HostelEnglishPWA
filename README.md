@@ -35,7 +35,8 @@ La aplicación ha sido rediseñada desde sus cimientos bajo una dirección de ar
 - **Dictado por voz:** usa el reconocimiento del navegador y compara el texto con la frase. No puntúa la pronunciación.
 
 ### Limitaciones conocidas
-- La transcripción fonética (IPA) se generó automáticamente y contiene errores pendientes de corregir.
+- La app aún no muestra la transcripción fonética (IPA) de las frases.
+- Las traducciones al euskera están pendientes de revisión por una persona nativa.
 - El examen es de tipo test: sirve para practicar y no acredita un nivel oficial.
 
 ### Privacidad
@@ -47,7 +48,7 @@ El progreso se guarda en tu dispositivo. Algunas funciones usan servicios extern
 
 - 📊 **Corpus Enriquecido (892 frases):** Vocabulario integral clasificado por áreas operativas: Recepción, Bar/Cafetería, Sala, Cocina/Alérgenos, Pisos y Asistencia Técnica.
 - 💬 **103 Diálogos Interactivos:** Escenarios de nivel A2 a B2 que abarcan gestión de quejas graves, protocolos de intoxicación o alergia cruzada, check-in VIP y peticiones complejas.
-- 🌐 **Matriz de Variantes Regionales:** Diccionario integrado con 41 equivalencias críticas entre inglés británico, americano y australiano (*bill/check*, *aubergine/eggplant*, *chips/fries/crisps*).
+- 🌐 **Variantes regionales:** 41 equivalencias recopiladas, todavía sin pantalla en la app, entre inglés británico, americano y australiano (*bill/check*, *aubergine/eggplant*, *chips/fries/crisps*).
 - 🔁 **Repaso espaciado (FSRS):** cada frase que practicas en flashcards, quiz, dictado, examen o estudio se programa para otro día según cómo te haya salido. El panel muestra los repasos de hoy.
 - 🎮 **Gamificación y Modos de Aprendizaje:**
   - **Módulo de Frases:** Práctica por bloques o maratón con reproducción secuencial.
