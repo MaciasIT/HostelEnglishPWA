@@ -148,11 +148,9 @@ export default defineConfig({
       },
     }),
   ],
-  // WebLLM (@mlc-ai/web-llm) y Transformers.js (@huggingface/transformers) no
-  // deben pre-bundearse en dev: cargan WASM y pesos dinámicamente. Excluirlos
-  // evita errores de resolución en dev y build.
+  // WebLLM (@mlc-ai/web-llm) no debe pre-bundearse en dev.
   optimizeDeps: {
-    exclude: ["@mlc-ai/web-llm", "@huggingface/transformers"],
+    exclude: ["@mlc-ai/web-llm"],
   },
   build: {
     chunkSizeWarningLimit: 6000,
