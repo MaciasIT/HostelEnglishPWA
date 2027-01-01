@@ -37,7 +37,16 @@ async function assertNoHorizontalOverflow(page: Page, route: string) {
 }
 
 async function assertTouchTarget(page: Page, role: 'button' | 'link', name: string | RegExp) {
-  const box = await page.getByRole(role, { name }).boundingBox();
+  const target = page.getByRole(role, { name });
+  // Un elemento a medio girar o moverse mide menos de lo que mide en reposo.
+  await expect
+    .poll(async () => {
+      const before = await target.boundingBox();
+      await page.waitForTimeout(100);
+      return JSON.stringify(before) === JSON.stringify(await target.boundingBox());
+    }, { message: `${name} sigue moviéndose` })
+    .toBe(true);
+  const box = await target.boundingBox();
   expect(box, `${name} should be visible`).not.toBeNull();
   expect(box!.width, `${name} width`).toBeGreaterThanOrEqual(44);
   expect(box!.height, `${name} height`).toBeGreaterThanOrEqual(44);
