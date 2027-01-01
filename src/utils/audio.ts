@@ -2,6 +2,8 @@
  * Utilitario TTS híbrido — motor de síntesis de audio para la PWA.
  *
  * Estrategia para Euskera:
+ * 0. Si la persona ha descargado la voz vasca, se sintetiza en el dispositivo y
+ *    el texto no se envía a nadie (tampoco si falla: pasa a la voz del sistema).
  * 1. Online: Si hay conexión a internet, utiliza el servicio de audio neuronal
  *    Google Translate TTS con `tl=eu` (pronunciación nativa de alta fidelidad).
  * 2. Fallback Nativo Web Speech:
@@ -14,6 +16,11 @@
  * - Selección estricta de voz según el código BCP-47 del idioma destino (`en-*` / `es-*`),
  *   evitando que Chrome recurra a la voz por defecto del sistema cuando difiere del idioma.
  */
+
+import { createPiperSynth, stopPcmAudio } from '@/services/audio/piper/piperSynth';
+import { isBasqueVoiceInstalled } from '@/services/audio/piper/voiceStore';
+
+const speakBasqueOnDevice = createPiperSynth();
 
 export interface TTSSettings {
   rate: number;
@@ -99,10 +106,21 @@ export const playAudio = async (
   if (window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }
+  stopPcmAudio();
+
+  const onDevice = lang === 'eu' && (await isBasqueVoiceInstalled());
+  if (onDevice) {
+    try {
+      await speakBasqueOnDevice(text, { language: 'eu', rate: settings.rate });
+      return;
+    } catch {
+      // Continúa con la voz del sistema.
+    }
+  }
 
   // 1. En Euskera, si estamos online y no estamos en entorno de tests, intentamos Google Translate TTS
   const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-  if (lang === 'eu' && !isTest && typeof navigator !== 'undefined' && navigator.onLine) {
+  if (lang === 'eu' && !onDevice && !isTest && typeof navigator !== 'undefined' && navigator.onLine) {
     try {
       await playGoogleTTS(text, settings.rate);
       return;

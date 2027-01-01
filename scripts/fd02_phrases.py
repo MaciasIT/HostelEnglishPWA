@@ -3,7 +3,7 @@
 Nuevas frases de hostelería avanzada (FD-02).
 
 120+ frases nuevas con variantes léxicas y transcripción IPA (RP británico,
-coherente con `src/services/audio/englishG2P.ts`). Cada frase es un dict:
+coherente con `scripts/ipa/lexicon.json`). Cada frase es un dict:
     es, en, eu (euskera), ipa (transcripción fonética), categoria.
 
 Se reparten en 6 bloques de 22 para cubrir los 5 departamentos

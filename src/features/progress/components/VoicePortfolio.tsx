@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { pickRecorderMime } from '@/utils/recorderMime';
 import {
   MAX_DURATION_SECONDS,
   MAX_SAMPLES,
@@ -11,12 +12,6 @@ import {
 } from '@/services/portfolio/voicePortfolio';
 
 const nowMs = (): number => Date.now();
-
-const pickMime = (): string => {
-  const MR = (globalThis as { MediaRecorder?: typeof MediaRecorder }).MediaRecorder;
-  if (!MR?.isTypeSupported) return 'audio/webm';
-  return ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MR.isTypeSupported(m)) ?? 'audio/webm';
-};
 
 const VoicePortfolio: React.FC = () => {
   const [samples, setSamples] = useState<VoiceSample[]>([]);
@@ -58,7 +53,7 @@ const VoicePortfolio: React.FC = () => {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = pickMime();
+      const mimeType = pickRecorderMime() ?? 'audio/webm';
       const rec = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 24000 });
       const chunks: Blob[] = [];
       const t0 = nowMs();

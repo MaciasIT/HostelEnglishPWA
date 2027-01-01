@@ -14,7 +14,7 @@ const STORE = 'samples';
 export const MAX_SAMPLES = 3;
 export const MAX_DURATION_SECONDS = 30;
 export const MAX_SAMPLE_BYTES = 200 * 1024;
-export const ALLOWED_MIME_PREFIXES = ['audio/webm', 'audio/ogg'] as const;
+export const ALLOWED_MIME_PREFIXES = ['audio/webm', 'audio/ogg', 'audio/mp4'] as const;
 
 export interface VoiceSample {
   /** Hueco 0..MAX_SAMPLES-1 */
@@ -87,7 +87,7 @@ export async function saveSample(
   validateSlot(slot);
   const mimeType = blob.type || '';
   if (!ALLOWED_MIME_PREFIXES.some((p) => mimeType.startsWith(p))) {
-    throw new VoicePortfolioError('INVALID_MIME', 'Formato no permitido: usa audio/webm o audio/ogg.');
+    throw new VoicePortfolioError('INVALID_MIME', 'Formato no permitido: usa webm, ogg o mp4.');
   }
   if (blob.size === 0) throw new VoicePortfolioError('EMPTY', 'La grabación está vacía.');
   if (!(durationSeconds <= MAX_DURATION_SECONDS)) {
@@ -149,7 +149,7 @@ export function playSample(sample: VoiceSample): { audio: HTMLAudioElement; disp
 
 /** Nombre de fichero para exportación individual. */
 export function sampleFileName(sample: VoiceSample): string {
-  const ext = sample.mimeType.startsWith('audio/ogg') ? 'ogg' : 'webm';
+  const ext = sample.mimeType.startsWith('audio/ogg') ? 'ogg' : sample.mimeType.startsWith('audio/mp4') ? 'm4a' : 'webm';
   return `hostelenglish-voz-${sample.slot + 1}.${ext}`;
 }
 

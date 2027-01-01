@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { Cog6ToothIcon, XMarkIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import { useAppStore } from '@/store/useAppStore';
+import { playAudio } from '@/utils/audio';
+import BasqueVoiceDownload from '@/components/BasqueVoiceDownload';
 
 interface VoiceSettingsProps {
   settings: {
@@ -108,12 +110,14 @@ const VoiceSettings: React.FC<VoiceSettingsProps> = ({
   }, [open]);
 
   const preview = () => {
+    if (!isEnglish) {
+      void playAudio('Ongi etorri gure hotelera, nola lagun zaitzaket?', 'eu', settings);
+      return;
+    }
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(
-      isEnglish ? PREVIEW_TEXT : 'Ongi etorri gure hotelera, nola lagun zaitzaket?'
-    );
-    u.lang = isEnglish ? selectedVoice?.lang || 'en-US' : 'eu-ES';
+    const u = new SpeechSynthesisUtterance(PREVIEW_TEXT);
+    u.lang = selectedVoice?.lang || 'en-US';
     if (selectedVoice) u.voice = selectedVoice;
     u.rate = settings.rate;
     u.pitch = settings.pitch;
@@ -182,9 +186,7 @@ const VoiceSettings: React.FC<VoiceSettingsProps> = ({
                   <p className="text-xs text-secondary">Tu dispositivo usará su voz inglesa por defecto.</p>
                 )
               ) : (
-                <p className="text-[11px] text-accent-text font-medium leading-relaxed">
-                  Con conexión, el euskera suena con la voz de Google Translate: la frase se envía a Google. Sin conexión se usa la voz de tu dispositivo.
-                </p>
+                <BasqueVoiceDownload />
               )}
 
               {isEnglish && accentVoices.length > 1 && (

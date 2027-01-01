@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { useAppStore, useShallow } from '@/store/useAppStore';
 import {
   SpeakerWaveIcon,
   CheckIcon,
   ArrowPathIcon,
-  BookmarkIcon
+  BookmarkIcon,
+  MicrophoneIcon
 } from '@heroicons/react/24/outline';
 import { playAudio } from '@/utils/audio';
+import SpeakingPractice from '@/features/speaking/SpeakingPractice';
 
 type Phrase = {
   id: number | string;
@@ -33,6 +36,9 @@ const PhraseCard = ({
       targetLanguage: state.prefs.targetLanguage,
     })),
   );
+
+  const [practicing, setPracticing] = useState(false);
+  const practiceText = targetLanguage === 'eu' ? phrase.eu : phrase.en;
 
   const handlePlayAudio = async (lang: 'es' | 'target') => {
     const targetText = targetLanguage === 'eu' ? phrase.eu : phrase.en;
@@ -124,6 +130,26 @@ const PhraseCard = ({
             {statusConfig.btnText}
           </button>
         </div>
+
+        {practiceText?.trim() && (
+          <button
+            type="button"
+            aria-expanded={practicing}
+            onClick={() => setPracticing((open) => !open)}
+            className="mt-6 min-h-11 px-4 text-sm font-bold text-accent-text inline-flex items-center gap-2"
+          >
+            <MicrophoneIcon className="w-5 h-5" aria-hidden="true" />
+            {practicing ? 'Cerrar la práctica' : 'Practicar en voz alta'}
+          </button>
+        )}
+        {practicing && practiceText?.trim() && (
+          <SpeakingPractice
+            key={`${phrase.id}-${targetLanguage}`}
+            text={practiceText}
+            lang={targetLanguage === 'eu' ? 'eu' : 'en'}
+            playModel={() => handlePlayAudio('target')}
+          />
+        )}
       </div>
     </div>
   );

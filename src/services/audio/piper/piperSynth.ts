@@ -16,7 +16,7 @@ import {
   ensureSession,
   phonemize,
   synthesize,
-  type OrtSessionLike,
+  type PiperSession,
   type PiperInferenceParams,
 } from './piperRuntime';
 import { float32ToWav } from './wav';
@@ -39,7 +39,7 @@ export interface PiperRuntimeLike {
 export const defaultPiperRuntime: PiperRuntimeLike = {
   ensureSession,
   phonemize,
-  synthesize: (session, ids, params) => synthesize(session as OrtSessionLike, ids, params),
+  synthesize: (session, ids, params) => synthesize(session as PiperSession, ids, params),
 };
 
 /**
@@ -67,24 +67,30 @@ export function createPiperSynth(
   };
 }
 
+let currentAudio: HTMLAudioElement | null = null;
+
+/** Detiene el audio que esté sonando. */
+export function stopPcmAudio(): void {
+  currentAudio?.pause();
+  currentAudio = null;
+}
+
 /** Reproduce audio PCM mono (Float32) vía un `<audio>` con WAV en memoria. */
-export async function playPcmAudio(
-  samples: Float32Array,
-  sampleRate: number,
-  rate: number,
-): Promise<void> {
-  const wav = float32ToWav(samples, sampleRate);
-  const blob = new Blob([wav], { type: 'audio/wav' });
-  const url = URL.createObjectURL(blob);
+export async function playPcmAudio(samples: Float32Array, sampleRate: number, rate: number): Promise<void> {
+  stopPcmAudio();
+  const url = URL.createObjectURL(new Blob([float32ToWav(samples, sampleRate)], { type: 'audio/wav' }));
   const audio = new Audio(url);
   audio.playbackRate = rate;
+  currentAudio = audio;
   try {
     await new Promise<void>((resolve, reject) => {
       audio.onended = () => resolve();
+      audio.onpause = () => resolve();
       audio.onerror = () => reject(new Error('Piper: error reproduciendo el audio sintetizado'));
-      void audio.play().catch(reject);
+      audio.play().catch(reject);
     });
   } finally {
+    if (currentAudio === audio) currentAudio = null;
     URL.revokeObjectURL(url);
   }
 }

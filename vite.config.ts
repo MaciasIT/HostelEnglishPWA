@@ -78,7 +78,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,json,webmanifest}"],
+        globPatterns: ["**/*.{js,mjs,css,html,ico,png,svg,json,webmanifest}"],
         // Los workers on-device (Whisper/Transformers.js y WebLLM) embeben sus
         // runtimes y superan el límite por defecto de 2 MiB. Se amplía para
         // poderlos pre-cachear y que el ASR/LLM funcionen offline.
@@ -170,7 +170,7 @@ export default defineConfig({
       "X-Frame-Options": "DENY",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()",
     },
   },
 });

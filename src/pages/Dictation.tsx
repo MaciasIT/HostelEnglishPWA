@@ -28,8 +28,9 @@ const Dictation: React.FC = () => {
     }
   };
 
+  // «listening» no abre el micrófono: ya lo usa el reconocimiento, y dos usos a la vez fallan en Android.
   const waveformState: WaveformState = state.isListening
-    ? 'recording'
+    ? 'listening'
     : isPlayingAudio
       ? 'playing'
       : state.feedback
@@ -64,7 +65,7 @@ const Dictation: React.FC = () => {
   return (
     <PageContainer title="Dictado Interactivo">
       <AudioStatusRegion
-        status={waveformState}
+        status={state.isListening ? 'recording' : isPlayingAudio ? 'playing' : state.feedback ? 'result' : 'idle'}
         isCorrect={state.feedback?.isCorrect}
       />
       <div className="max-w-2xl mx-auto space-y-8 animate-fade-in">

@@ -44,6 +44,14 @@ declare global {
   }
 }
 
+const RECOGNITION_ERRORS: Record<string, string> = {
+  'no-speech': 'No te he oído. Acércate al micrófono y prueba otra vez.',
+  network: 'El reconocimiento de voz necesita conexión. Revísala y prueba otra vez.',
+  'audio-capture': 'No encuentro ningún micrófono.',
+  'language-not-supported': 'Tu navegador no reconoce la voz en este idioma.',
+  'service-not-allowed': 'Tu navegador no permite el reconocimiento de voz.',
+};
+
 const useSpeechRecognition = (): SpeechRecognitionHook => {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -97,7 +105,7 @@ const useSpeechRecognition = (): SpeechRecognitionHook => {
       if (event.error === 'not-allowed') {
         setError('Permiso denegado: Por favor, habilita el acceso al micrófono en tu navegador.');
       } else {
-        setError(`Error de reconocimiento de voz: ${event.error}`);
+        setError(RECOGNITION_ERRORS[event.error] ?? 'No se ha podido reconocer la voz. Inténtalo otra vez.');
       }
       setIsListening(false);
     };
