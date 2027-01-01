@@ -1,58 +1,38 @@
 /**
  * @file data_rights.test.js
- * @description Suite determinista de verificación de derechos ARCO-POL (RGPD Art. 17 y 20).
- * 
- * Reglas auditadas:
- * 1. Disponibilidad de función/endpoint de portabilidad en formato JSON legible por máquina (Art. 20).
- * 2. Disponibilidad de función/endpoint de supresión de cuenta o derecho al olvido (Art. 17).
- * 
+ * @description Derechos ARSOI/RGPD mirando la página real de Privacidad.
+ *
+ * Lo que vigila (la app es local, así que el derecho clave es el borrado):
+ * 1. Privacidad explica cómo borrar los datos y qué se pierde al hacerlo.
+ * 2. Privacidad identifica al responsable del tratamiento y ofrece un correo
+ *    directo para ejercer los derechos.
  */
 
-import { describe, it, expect } from 'vitest';
+import { createElement as h } from 'react';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import Privacidad from '@/pages/Privacidad';
 
-describe('Auditoría de Derechos de los Usuarios ARCO-POL (RGPD Art. 17 y 20)', () => {
-  it('REGLA 1: Debe existir un esquema o método de exportación de datos en formato JSON', () => {
-    // Definición o exportador canónico de datos de usuario
-    const mockExportFunction = (userData) => {
-      return {
-        exportedAt: new Date().toISOString(),
-        version: '1.0',
-        schema: 'https://schema.org/Person',
-        profile: {
-          id: userData.id,
-          preferences: userData.preferences || {}
-        }
-      };
-    };
+function renderPrivacidad() {
+  render(h(MemoryRouter, null, h(Privacidad)));
+  return document.body.textContent ?? '';
+}
 
-    const exported = mockExportFunction({ id: 'user_123', preferences: { theme: 'dark' } });
-    expect(exported).toHaveProperty('exportedAt');
-    expect(exported).toHaveProperty('profile');
-    expect(typeof JSON.stringify(exported)).toBe('string');
+describe('Derechos sobre los datos: cómo borrarlos y quién responde', () => {
+  it('Privacidad explica cómo borrar los datos desde el navegador', () => {
+    renderPrivacidad();
+    expect(screen.getByRole('heading', { name: /cómo borrar tus datos/i })).toBeInTheDocument();
+    expect(screen.getByText(/borra los datos de este sitio en los ajustes de tu navegador/i)).toBeInTheDocument();
+    // Qué se pierde: el aviso debe ser concreto, no un «puedes borrarlos».
+    expect(screen.getByText(/se eliminan el progreso, los ex[áa]menes/i)).toBeInTheDocument();
   });
 
-  it('REGLA 2: El proceso de supresión debe eliminar datos personales y preservar únicamente registros legales disociados', () => {
-    const scrubUserData = (userRecord) => {
-      return {
-        id: userRecord.id,
-        isDeleted: true,
-        deletedAt: new Date().toISOString(),
-        email: null,
-        name: null,
-        ipAddress: null
-      };
-    };
-
-    const deletedRecord = scrubUserData({
-      id: 'usr_abc',
-      email: 'test@example.com',
-      name: 'Usuario Prueba',
-      ipAddress: '192.168.1.50'
-    });
-
-    expect(deletedRecord.email).toBeNull();
-    expect(deletedRecord.name).toBeNull();
-    expect(deletedRecord.ipAddress).toBeNull();
-    expect(deletedRecord.isDeleted).toBe(true);
+  it('Privacidad nombra al responsable y da un correo directo de contacto', () => {
+    renderPrivacidad();
+    expect(screen.getByRole('heading', { name: /responsable y contacto/i })).toBeInTheDocument();
+    expect(screen.getByText(/michel mac[íi]as/i)).toBeInTheDocument();
+    const correo = screen.getByRole('link', { name: /michelmacias\.it@gmail\.com/ });
+    expect(correo.getAttribute('href')).toMatch(/^mailto:/);
   });
 });

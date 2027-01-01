@@ -1,8 +1,9 @@
+# GitHub Pages no lee este fichero: solo sirve en Cloudflare Pages o Netlify.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
+  Referrer-Policy: same-origin
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=()
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Opener-Policy: same-origin

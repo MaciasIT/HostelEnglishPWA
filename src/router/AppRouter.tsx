@@ -1,5 +1,5 @@
-import React, { Suspense } from 'react';
-import { Routes, Route } from 'react-router';
+import React, { Suspense, useEffect } from 'react';
+import { Routes, Route, useLocation, useNavigationType } from 'react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 
 import Home from '@/pages/Home';
@@ -16,6 +16,7 @@ import RushHour from '@/pages/RushHour';
 import Settings from '@/pages/Settings';
 import Equipo from '@/pages/Equipo';
 import Privacidad from '@/pages/Privacidad';
+import NoEncontrado from '@/pages/NoEncontrado';
 import { PageSkeleton } from '@/components/Skeleton';
 
 // Lazy load heavy page (recharts ~200KB)
@@ -38,7 +39,17 @@ const AnimatedPage: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   </motion.div>
 );
 
+/** Una página nueva se abre por arriba; con «atrás» se respeta donde estabas. */
+function useScrollToTop() {
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
+  useEffect(() => {
+    if (navigation !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navigation]);
+}
+
 const AppRouter: React.FC = () => {
+  useScrollToTop();
   return (
     <AnimatePresence mode="wait">
       <Routes>
@@ -63,6 +74,7 @@ const AppRouter: React.FC = () => {
         <Route path="/equipo" element={<AnimatedPage><Equipo /></AnimatedPage>} />
         <Route path="/privacidad" element={<AnimatedPage><Privacidad /></AnimatedPage>} />
         <Route path="/configuracion" element={<AnimatedPage><Settings /></AnimatedPage>} />
+        <Route path="*" element={<AnimatedPage><NoEncontrado /></AnimatedPage>} />
       </Routes>
     </AnimatePresence>
   );

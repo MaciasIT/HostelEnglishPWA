@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { useAppStore } from '@/store/useAppStore';
 import { JOB_ROLES } from '@/utils/roleFilter';
 import type { JobRole } from '@/store/types';
@@ -17,6 +18,8 @@ const RoleSelectionModal: React.FC<RoleSelectionModalProps> = ({ open, onClose }
   const isFirstRun = !selectedRole;
   const visible = open ?? isFirstRun;
   const dismissible = !isFirstRun && !!onClose;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, visible);
 
   useEffect(() => {
     if (!visible || !dismissible) return;
@@ -35,6 +38,8 @@ const RoleSelectionModal: React.FC<RoleSelectionModalProps> = ({ open, onClose }
   return (
     <div className="safe-area-modal-backdrop fixed inset-0 z-[100] flex items-start sm:items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="role-modal-title"

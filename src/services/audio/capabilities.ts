@@ -3,12 +3,6 @@
  *
  * La fuente se puede inyectar para que los tests sean deterministas sin
  * depender de qué expone el navegador/JSDOM.
- *
- * ⚠️ NOTA DE COORDINACIÓN (ver comentario de tarjeta t_cc2651bd):
- * el track LLM implementó `src/services/llm/webgpuDetection.ts` con una
- * detección de WebGPU/memoria equivalente. Este módulo es autocontenido a
- * propósito — no depende de código no commiteado de un sibling — pero ambas
- * utilidades deberían consolidarse en un único módulo compartido más adelante.
  */
 
 import type { AudioEngineType, DeviceCapabilities } from './types';

@@ -10,7 +10,6 @@ export {
   generateAllProceduralScenarios,
   countProceduralCombinations,
   buildProceduralSystemPrompt,
-  generateOpeningDialogue,
   PROCEDURAL_DEPARTMENTS,
   CUSTOMER_PROFILES,
   PLOT_TWISTS,
@@ -25,8 +24,6 @@ export type {
   ProceduralScenario,
   ProceduralScenarioDraft,
   ProceduralGenerateOptions,
-  DialogueEngine,
-  GeneratedOpening,
 } from './proceduralRoleplayGenerator';
 
 export {

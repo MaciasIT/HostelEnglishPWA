@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { playAudio, euToEsPhonetic } from './audio';
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
+import { playAudio, playGoogleTTS, stopAudio, euToEsPhonetic } from './audio';
 
 describe('audio utils', () => {
   describe('euToEsPhonetic', () => {
@@ -13,6 +13,57 @@ describe('audio utils', () => {
       expect(euToEsPhonetic('jakin')).toBe('yaquin');
       expect(euToEsPhonetic('Kaixo')).toBe('Kaicho');
       expect(euToEsPhonetic('Kaixo, zer moduz?')).toBe('Kaicho, ser modus?');
+    });
+  });
+
+  describe('audio en euskera por internet', () => {
+    class FakeAudio {
+      static last: FakeAudio;
+      playbackRate = 1;
+      onplaying = () => {};
+      onended = () => {};
+      onpause = () => {};
+      onerror = () => {};
+      pause = vi.fn(() => this.onpause());
+      play = vi.fn(() => Promise.resolve());
+      constructor(readonly src: string) {
+        FakeAudio.last = this;
+      }
+    }
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.stubGlobal('Audio', FakeAudio);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    it('no corta una frase larga que ya está sonando', async () => {
+      const done = vi.fn();
+      void playGoogleTTS('Ongi etorri gure hotelera').then(done);
+      FakeAudio.last.onplaying();
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(FakeAudio.last.pause).not.toHaveBeenCalled();
+      FakeAudio.last.onended();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(done).toHaveBeenCalled();
+    });
+
+    it('si no empieza en 4,5 segundos, falla para usar otra voz', async () => {
+      const failed = vi.fn();
+      playGoogleTTS('Kaixo').catch(failed);
+      await vi.advanceTimersByTimeAsync(4_600);
+      expect(failed).toHaveBeenCalled();
+    });
+
+    it('se calla al pararlo o al pedir otra frase', async () => {
+      void playGoogleTTS('Kaixo');
+      const first = FakeAudio.last;
+      void playGoogleTTS('Agur');
+      expect(first.pause).toHaveBeenCalled();
+      stopAudio();
+      expect(FakeAudio.last.pause).toHaveBeenCalled();
     });
   });
 

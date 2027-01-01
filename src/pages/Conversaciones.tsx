@@ -6,6 +6,7 @@ import PageContainer from '@/components/layout/PageContainer';
 import ModuleIntro from '@/components/ModuleIntro';
 import { ChatBubbleLeftRightIcon, FunnelIcon, TrophyIcon } from '@heroicons/react/24/outline';
 import CategoryChips, { emojiForCategory } from '@/components/CategoryChips';
+import { stopAudio } from '@/utils/audio';
 
 const Conversaciones: React.FC = () => {
   const { conversations, categories, conversationsLoaded, loadConversations } = useAppStore(
@@ -39,7 +40,7 @@ const Conversaciones: React.FC = () => {
   };
 
   const handleBackToList = () => {
-    window.speechSynthesis.cancel();
+    stopAudio();
     setSelectedConversation(null);
     setShowPostConversationOptions(false);
   };

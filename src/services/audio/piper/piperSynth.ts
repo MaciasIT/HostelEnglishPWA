@@ -75,22 +75,42 @@ export function stopPcmAudio(): void {
   currentAudio = null;
 }
 
-/** Reproduce audio PCM mono (Float32) vía un `<audio>` con WAV en memoria. */
-export async function playPcmAudio(samples: Float32Array, sampleRate: number, rate: number): Promise<void> {
+/**
+ * Reproduce un audio hasta que acaba o lo para `stopPcmAudio`. Solo suena uno a
+ * la vez. Con `startTimeoutMs`, falla si en ese tiempo no ha empezado a sonar.
+ */
+export async function playExclusive(audio: HTMLAudioElement, startTimeoutMs?: number): Promise<void> {
   stopPcmAudio();
-  const url = URL.createObjectURL(new Blob([float32ToWav(samples, sampleRate)], { type: 'audio/wav' }));
-  const audio = new Audio(url);
-  audio.playbackRate = rate;
   currentAudio = audio;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await new Promise<void>((resolve, reject) => {
+      audio.onplaying = () => clearTimeout(timer);
       audio.onended = () => resolve();
       audio.onpause = () => resolve();
-      audio.onerror = () => reject(new Error('Piper: error reproduciendo el audio sintetizado'));
+      audio.onerror = () => reject(new Error('No se pudo reproducir el audio'));
+      if (startTimeoutMs !== undefined) {
+        timer = setTimeout(() => {
+          reject(new Error('El audio tarda demasiado en empezar'));
+          audio.pause();
+        }, startTimeoutMs);
+      }
       audio.play().catch(reject);
     });
   } finally {
+    clearTimeout(timer);
     if (currentAudio === audio) currentAudio = null;
+  }
+}
+
+/** Reproduce audio PCM mono (Float32) vía un `<audio>` con WAV en memoria. */
+export async function playPcmAudio(samples: Float32Array, sampleRate: number, rate: number): Promise<void> {
+  const url = URL.createObjectURL(new Blob([float32ToWav(samples, sampleRate)], { type: 'audio/wav' }));
+  const audio = new Audio(url);
+  audio.playbackRate = rate;
+  try {
+    await playExclusive(audio);
+  } finally {
     URL.revokeObjectURL(url);
   }
 }

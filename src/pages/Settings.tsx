@@ -10,7 +10,7 @@ import {
     ExclamationTriangleIcon,
     CommandLineIcon
 } from '@heroicons/react/24/outline';
-import { playAudio } from '@/utils/audio';
+import { playAudio, stopAudio } from '@/utils/audio';
 import DeviceTransferModal, { type TransferMode } from '@/components/sync/DeviceTransferModal';
 
 const Settings = () => {
@@ -49,7 +49,7 @@ const Settings = () => {
     }, []);
 
     const handleTestVoice = (voiceURI: string) => {
-        window.speechSynthesis.cancel();
+        stopAudio();
         const voice = allVoices.find(v => v.voiceURI === voiceURI);
         if (!voice) return;
 
@@ -230,9 +230,10 @@ const Settings = () => {
                     <div>
                         <h4 className="text-xl font-black text-primary mb-2">¿No escuchas nada?</h4>
                         <p className="text-tertiary text-sm leading-relaxed">
-                            El Euskera no suele venir instalado por defecto en muchos navegadores.
-                            En **Linux**, asegúrate de tener instalados los paquetes `speech-dispatcher` y voces de `espeak-ng` o similares.
-                            En **Android/Chrome**, comprueba que los datos de voz de Google estén descargados.
+                            El euskera no suele venir instalado en el navegador. Lo más fácil es descargar la voz vasca
+                            en los ajustes de voz de Frases. En <strong>Android</strong>, comprueba también que los datos
+                            de voz de Google estén descargados. En <strong>Linux</strong>, instala{' '}
+                            <code>speech-dispatcher</code> y las voces de <code>espeak-ng</code>.
                         </p>
                     </div>
                 </div>

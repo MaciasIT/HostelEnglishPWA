@@ -78,7 +78,7 @@ describe('Examen Module', () => {
         );
         fireEvent.click(screen.getByText(/Empezar Ahora/i));
         
-        const startBtn = await screen.findByText(/(Comenzar Examen|Iniciar Certificación)/i);
+        const startBtn = await screen.findByText('Empezar examen');
         fireEvent.click(startBtn);
 
         // Should show a question index footer text
@@ -92,7 +92,7 @@ describe('Examen Module', () => {
             </HashRouter>
         );
         fireEvent.click(screen.getByText(/Empezar Ahora/i));
-        fireEvent.click(await screen.findByText(/Iniciar Certificación/i));
+        fireEvent.click(await screen.findByText('Empezar examen'));
         await screen.findByText(/Pregunta #1/i);
         const texts = () =>
             screen.getAllByRole('button', { name: /^Opción \d/ }).map((b) => b.textContent);

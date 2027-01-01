@@ -21,9 +21,16 @@ const AppInitializer = ({ children }: { children: ReactNode }) => {
         const splash = document.getElementById('splash');
         if (splash) {
           splash.classList.add('hidden');
+          // Mientras se desvanece, el tabulador no debe entrar en sus botones.
+          splash.inert = true;
           // Eliminar del DOM tras la transición para liberar recursos
           setTimeout(() => splash.remove(), 400);
         }
+    }, []);
+
+    useEffect(() => {
+        // Hasta enero de 2027 la voz vasca (63 MB) se guardaba dos veces: esta es la copia que sobra.
+        if (typeof caches !== 'undefined') void caches.delete('hostel-ai-models').catch(() => undefined);
     }, []);
 
     useEffect(() => {

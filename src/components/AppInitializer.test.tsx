@@ -71,6 +71,22 @@ describe('<AppInitializer />', () => {
     persist.onFinishHydration.mockReturnValue(() => vi.fn());
   });
 
+  it('al retirar la pantalla de carga, el tabulador ya no entra en ella', () => {
+    const splash = document.createElement('div');
+    splash.id = 'splash';
+    document.body.append(splash);
+    render(<AppInitializer>Contenido</AppInitializer>);
+    expect(splash.inert).toBe(true);
+  });
+
+  it('borra la copia repetida de la voz vasca y no toca la buena', () => {
+    const remove = vi.fn(() => Promise.resolve(true));
+    vi.stubGlobal('caches', { delete: remove });
+    render(<AppInitializer>Contenido</AppInitializer>);
+    expect(remove.mock.calls).toEqual([['hostel-ai-models']]);
+    vi.unstubAllGlobals();
+  });
+
   it('debería renderizar los hijos aunque no haya hidratado', () => {
     render(
       <AppInitializer>

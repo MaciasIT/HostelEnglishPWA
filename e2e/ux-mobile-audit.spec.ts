@@ -1,6 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import { baseURL, skipRoleOnboarding } from './helpers';
 
+// Nombres de botones del examen: la fase 7.2 los puede renombrar; el E2E acepta
+// el actual y el previsto para no romperse con el cambio de textos.
+const EXAM_START_BUTTON = /^(Iniciar Certificación|Empezar examen)$/;
+const EXAM_BY_ROLE_BUTTON = /^(Certificación por Rol|Examen por puesto)$/;
+
 const VIEWPORTS = [
   { name: 'Galaxy A55 · 360×800', width: 360, height: 800 },
   { name: 'iPhone SE · 375×667', width: 375, height: 667 },
@@ -32,7 +37,16 @@ async function assertNoHorizontalOverflow(page: Page, route: string) {
 }
 
 async function assertTouchTarget(page: Page, role: 'button' | 'link', name: string | RegExp) {
-  const box = await page.getByRole(role, { name }).boundingBox();
+  const target = page.getByRole(role, { name });
+  // Un elemento a medio girar o moverse mide menos de lo que mide en reposo.
+  await expect
+    .poll(async () => {
+      const before = await target.boundingBox();
+      await page.waitForTimeout(100);
+      return JSON.stringify(before) === JSON.stringify(await target.boundingBox());
+    }, { message: `${name} sigue moviéndose` })
+    .toBe(true);
+  const box = await target.boundingBox();
   expect(box, `${name} should be visible`).not.toBeNull();
   expect(box!.width, `${name} width`).toBeGreaterThanOrEqual(44);
   expect(box!.height, `${name} height`).toBeGreaterThanOrEqual(44);
@@ -183,12 +197,12 @@ for (const viewport of VIEWPORTS) {
 
       await page.goto(`${baseURL}#/examen`);
       await page.getByRole('button', { name: 'Empezar Ahora', exact: true }).click();
-      await assertTouchTarget(page, 'button', 'Iniciar Certificación');
+      await assertTouchTarget(page, 'button', EXAM_START_BUTTON);
       await assertTouchTarget(page, 'button', /Recepción Hotelera/);
       await page.getByRole('button', { name: 'Examen Global' }).click();
       await expect(page.getByLabel('Nombre completo')).toHaveCount(0);
       await assertNoHorizontalOverflow(page, '/examen configuración global');
-      await page.getByRole('button', { name: 'Certificación por Rol' }).click();
+      await page.getByRole('button', { name: EXAM_BY_ROLE_BUTTON }).click();
       await expect(page.getByLabel('Nombre completo')).toBeVisible();
       await assertNoHorizontalOverflow(page, '/examen configuración por rol');
     });

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useAppStore } from '@/store/useAppStore';
-import { playAudio } from '@/utils/audio';
+import { playAudio, stopAudio } from '@/utils/audio';
 
 export const useSpeech = () => {
     const { prefs } = useAppStore();
@@ -20,7 +20,7 @@ export const useSpeech = () => {
     }, [phraseSettings, targetLanguage]);
 
     const cancel = useCallback(() => {
-        window.speechSynthesis.cancel();
+        stopAudio();
     }, []);
 
     return { speak, cancel };

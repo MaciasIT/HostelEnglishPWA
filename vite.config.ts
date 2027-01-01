@@ -17,7 +17,7 @@ export default defineConfig({
       },
       includeAssets: [
         "favicon.ico",
-        "icons/icono.png",
+        "icons/apple-touch-icon.png",
         "icons/pwa-192x192.png",
         "icons/pwa-512x512.png",
       ],
@@ -67,10 +67,11 @@ export default defineConfig({
             type: "image/png",
           },
           {
-            src: "icons/pwa-512x512.png",
+            // Con margen: Android recorta los bordes.
+            src: "icons/maskable-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable",
+            purpose: "maskable",
           },
         ],
       },
@@ -79,10 +80,6 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,mjs,css,html,ico,png,svg,json,webmanifest}"],
-        // Los workers on-device (Whisper/Transformers.js y WebLLM) embeben sus
-        // runtimes y superan el límite por defecto de 2 MiB. Se amplía para
-        // poderlos pre-cachear y que el ASR/LLM funcionen offline.
-        maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         runtimeCaching: [
           {
             urlPattern: /\/data\/.*\.json$/,
@@ -127,35 +124,12 @@ export default defineConfig({
               },
             },
           },
-          {
-            // Pesos y runtimes de los modelos on-device (Whisper/Transformers.js,
-            // WebLLM). Descargados de los CDNs oficiales; se cachean CacheFirst
-            // para que el ASR/LLM funcionen offline tras la primera descarga.
-            urlPattern: /https:\/\/(huggingface\.co|cdn\.jsdelivr\.net|cjs\.dev|unpkg\.com)\/.*\.(?:onnx|wasm|json|bin|model|tiktoken)$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "hostel-ai-models",
-              expiration: {
-                maxEntries: 80,
-                maxAgeSeconds: 60 * 24 * 60 * 60,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
         ],
       },
     }),
   ],
-  // WebLLM (@mlc-ai/web-llm) y Transformers.js (@huggingface/transformers) no
-  // deben pre-bundearse en dev: cargan WASM y pesos dinámicamente. Excluirlos
-  // evita errores de resolución en dev y build.
-  optimizeDeps: {
-    exclude: ["@mlc-ai/web-llm", "@huggingface/transformers"],
-  },
   build: {
-    chunkSizeWarningLimit: 6000,
+    chunkSizeWarningLimit: 1000,
   },
   resolve: {
     alias: {
@@ -169,7 +143,7 @@ export default defineConfig({
       "Cross-Origin-Opener-Policy": "same-origin",
       "X-Frame-Options": "DENY",
       "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Referrer-Policy": "same-origin",
       "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()",
     },
   },

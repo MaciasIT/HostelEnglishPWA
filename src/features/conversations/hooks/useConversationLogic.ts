@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppStore, useShallow, Conversation, ConversationTurn } from '@/store/useAppStore';
-import { playAudio } from '@/utils/audio';
+import { playAudio, stopAudio } from '@/utils/audio';
 
 export function useConversationLogic(conversation: Conversation, onConversationEnd: () => void) {
   const isPlayingAllRef = useRef(false);
@@ -45,14 +45,14 @@ export function useConversationLogic(conversation: Conversation, onConversationE
   useEffect(() => {
     return () => {
       isPlayingAllRef.current = false;
-      window.speechSynthesis.cancel();
+      stopAudio();
     };
   }, []);
 
   const handleStop = useCallback(() => {
     isPlayingAllRef.current = false;
     setIsPlaying(false);
-    window.speechSynthesis.cancel();
+    stopAudio();
   }, []);
 
   const handlePlayTurn = useCallback(async (turn: ConversationTurn, index?: number) => {

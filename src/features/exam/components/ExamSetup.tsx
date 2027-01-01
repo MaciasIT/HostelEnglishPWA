@@ -80,7 +80,7 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
               isRoleCert ? 'bg-accent text-on-accent shadow-lg' : 'text-tertiary hover:text-on-accent'
             }`}
           >
-            Certificación por Rol
+            Examen por puesto
           </button>
         </div>
 
@@ -151,7 +151,7 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
             onClick={handleStart}
             className="w-full min-h-14 bg-accent hover:brightness-110 text-on-accent font-black py-4 rounded-2xl text-xl shadow-lg transition-all active:scale-95"
           >
-            {isRoleCert ? 'Iniciar Certificación' : 'Comenzar Examen'}
+            Empezar examen
           </button>
           <button
             onClick={onBack}
