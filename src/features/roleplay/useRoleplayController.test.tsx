@@ -1,47 +1,26 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 
-import { useLocalLLM } from '@/hooks/useLocalLLM';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 
-import { useRoleplayController } from './useRoleplayController';
+import { cleanAiReply, useRoleplayController } from './useRoleplayController';
 import { getScenario } from './scenarios';
 import { getCloudLLMClient } from '@/services/llm/cloudLLMClient';
 
-vi.mock('@/hooks/useLocalLLM');
 vi.mock('@/hooks/useAudioManager');
 vi.mock('@/hooks/useSpeechRecognition');
 
-const mockLoad = vi.fn();
-const mockGenerate = vi.fn();
-const mockReset = vi.fn();
 const mockSpeak = vi.fn();
 const mockCancel = vi.fn();
 const mockStartListening = vi.fn();
 const mockStopListening = vi.fn();
 
 const ownScenario = getScenario('checkin')!;
+const lastTurn = <T,>(turns: readonly T[]): T | undefined => turns[turns.length - 1];
 
 beforeEach(() => {
   vi.clearAllMocks();
-
-  vi.mocked(useLocalLLM).mockReturnValue({
-    status: 'ready',
-    progress: null,
-    partialText: '',
-    capability: null,
-    error: null,
-    detect: vi.fn(async () => null),
-    load: mockLoad.mockResolvedValue(undefined),
-    generate: mockGenerate.mockResolvedValue({
-      id: 'gen-1',
-      fullText: 'Of course, let me check right away.',
-      elapsedMs: 1,
-    }),
-    abort: vi.fn(),
-    reset: mockReset.mockResolvedValue(undefined),
-  } as unknown as ReturnType<typeof useLocalLLM>);
 
   vi.mocked(useAudioManager).mockReturnValue({
     speak: mockSpeak.mockResolvedValue({ engine: 'web-speech', ok: true, attempted: ['web-speech'] }),
@@ -64,16 +43,19 @@ beforeEach(() => {
 });
 
 describe('useRoleplayController', () => {
-  it('start carga el modelo, presenta la apertura y la sintetiza', async () => {
+  it('start presenta la apertura y la sintetiza, sin cargar nada', async () => {
     const { result } = renderHook(() => useRoleplayController(ownScenario));
 
     await act(async () => {
       await result.current.actions.start();
     });
 
-    expect(mockLoad).toHaveBeenCalledTimes(1);
     expect(result.current.phase).toBe('prompting');
-    expect(result.current.turns[0]).toEqual({ role: 'client', text: ownScenario.openingLine });
+    expect(result.current.turns[0]).toEqual({
+      role: 'client',
+      text: ownScenario.openingLine,
+      source: 'script',
+    });
     expect(mockSpeak).toHaveBeenCalledWith(
       ownScenario.openingLine,
       expect.objectContaining({ language: 'en' }),
@@ -90,10 +72,9 @@ describe('useRoleplayController', () => {
       result.current.actions.submitText('Could I see your reservation and passport?');
     });
 
-    // 2 términos (< 3): no completa, llama al LLM y añade la respuesta del cliente.
+    // 2 términos (< 3): no completa, responde el guion y añade la respuesta del cliente.
     expect(result.current.phase).toBe('prompting');
-    expect(mockGenerate).toHaveBeenCalledTimes(1);
-    expect(result.current.turns[result.current.turns.length - 1].role).toBe('client');
+    expect(lastTurn(result.current.turns)).toMatchObject({ role: 'client', source: 'script' });
   });
 
   it('completa la sesión al resolver en el mínimo de turnos con el vocabulario esperado', async () => {
@@ -148,7 +129,7 @@ describe('useRoleplayController', () => {
     await waitFor(() => {
       expect(result.current.turns.some((t) => t.role === 'user')).toBe(true);
     });
-    expect(mockGenerate).toHaveBeenCalled();
+    expect(lastTurn(result.current.turns)?.role).toBe('client');
   });
 
   it('toggleListening alterna entre iniciar y detener el reconocimiento', async () => {
@@ -173,38 +154,6 @@ describe('useRoleplayController', () => {
 
     act(() => result.current.actions.toggleListening());
     expect(mockStopListening).toHaveBeenCalledTimes(1);
-  });
-
-  it('si load falla (sin WebGPU/offline), inicia igualmente en fase prompting sin bloquearse', async () => {
-    mockLoad.mockRejectedValueOnce(new Error('WebGPU unsupported'));
-    const { result } = renderHook(() => useRoleplayController(ownScenario));
-
-    await act(async () => {
-      await result.current.actions.start();
-    });
-
-    expect(result.current.phase).toBe('prompting');
-    expect(result.current.turns[0]).toEqual({ role: 'client', text: ownScenario.openingLine });
-    expect(result.current.error).toBeNull();
-  });
-
-  it('si generate falla, recurre a la respuesta procedural sin arrojar error al usuario', async () => {
-    mockGenerate.mockRejectedValueOnce(new Error('Inference failure'));
-    const { result } = renderHook(() => useRoleplayController(ownScenario));
-
-    await act(async () => {
-      await result.current.actions.start();
-    });
-
-    await act(async () => {
-      result.current.actions.submitText('May I see your booking confirmation?');
-    });
-
-    expect(result.current.phase).toBe('prompting');
-    expect(result.current.error).toBeNull();
-    const lastTurn = result.current.turns[result.current.turns.length - 1];
-    expect(lastTurn.role).toBe('client');
-    expect(lastTurn.text.length).toBeGreaterThan(5);
   });
 });
 
@@ -345,66 +294,98 @@ describe('useRoleplayController — asistencia (FC-04)', () => {
       expect.arrayContaining(['room', 'apologise', 'confirmation', 'reservation', 'passport']),
     );
   });
+});
 
-  describe('con proxy cloud configurado (Cloudflare + Nous API)', () => {
-    it('inicia inmediatamente sin descargar el modelo local (sin llamar a load)', async () => {
-      const client = getCloudLLMClient();
-      vi.spyOn(client, 'isConfigured', 'get').mockReturnValue(true);
+describe('useRoleplayController — cliente con IA', () => {
+  const client = getCloudLLMClient();
+  const reply = (fullText: string) => ({ id: 'ai-1', fullText, elapsedMs: 200 });
+  let generate: MockInstance<typeof client.generate>;
 
-      const { result } = renderHook(() => useRoleplayController(ownScenario));
-      await act(async () => {
-        await result.current.actions.start();
-      });
-
-      expect(mockLoad).not.toHaveBeenCalled();
-      expect(result.current.phase).toBe('prompting');
-      expect(result.current.llmStatus).toBe('ready');
-      expect(result.current.loadProgress).toBeNull();
-    });
-
-    it('enruta los turnos a través del cliente cloud y sintetiza la respuesta', async () => {
-      const client = getCloudLLMClient();
-      vi.spyOn(client, 'isConfigured', 'get').mockReturnValue(true);
-      const cloudGenerateSpy = vi.spyOn(client, 'generate').mockResolvedValue({
-        id: 'cloud-1',
-        fullText: 'Yes, here is my passport.',
-        elapsedMs: 200,
-      });
-
-      const { result } = renderHook(() => useRoleplayController(ownScenario));
-      await act(async () => {
-        await result.current.actions.start();
-      });
-
-      await act(async () => {
-        result.current.actions.submitText('May I have your ID, please?');
-      });
-
-      expect(cloudGenerateSpy).toHaveBeenCalledTimes(1);
-      expect(result.current.turns[result.current.turns.length - 1]).toEqual({
-        role: 'client',
-        text: 'Yes, here is my passport.',
-      });
-      expect(mockSpeak).toHaveBeenCalledWith('Yes, here is my passport.', expect.anything());
-    });
-
-    it('si el cliente cloud falla o no hay conexión, degrada limpiamente al respondedor procedural', async () => {
-      const client = getCloudLLMClient();
-      vi.spyOn(client, 'isConfigured', 'get').mockReturnValue(true);
-      vi.spyOn(client, 'generate').mockRejectedValue(new Error('Network offline'));
-
-      const { result } = renderHook(() => useRoleplayController(ownScenario));
-      await act(async () => {
-        await result.current.actions.start();
-      });
-
-      await act(async () => {
-        result.current.actions.submitText('Could I see your reservation?');
-      });
-
-      expect(result.current.turns[result.current.turns.length - 1].role).toBe('client');
-      expect(result.current.turns[result.current.turns.length - 1].text.length).toBeGreaterThan(0);
-      expect(result.current.phase).toBe('prompting');
-    });
+  beforeEach(() => {
+    vi.spyOn(client, 'isConfigured', 'get').mockReturnValue(true);
+    generate = vi.spyOn(client, 'generate').mockResolvedValue(reply('Yes, here is my passport.'));
   });
+  afterEach(() => vi.restoreAllMocks());
+
+  async function startWith(options: Parameters<typeof useRoleplayController>[1], scenario = ownScenario) {
+    const view = renderHook(() => useRoleplayController(scenario, options));
+    await act(async () => view.result.current.actions.start());
+    return view;
+  }
+
+  it('si no se elige la IA, no se envía nada aunque el proxy esté disponible', async () => {
+    const { result } = await startWith({});
+    await act(async () => result.current.actions.submitText('May I have your ID, please?'));
+    expect(generate).not.toHaveBeenCalled();
+    expect(lastTurn(result.current.turns)?.source).toBe('script');
+  });
+
+  it('con IA, la respuesta es suya, se marca como tal y se dice en voz alta', async () => {
+    const { result } = await startWith({ mode: 'ai' });
+    await act(async () => result.current.actions.submitText('May I have your ID, please?'));
+    expect(lastTurn(result.current.turns)).toEqual({
+      role: 'client',
+      text: 'Yes, here is my passport.',
+      source: 'ai',
+    });
+    expect(mockSpeak).toHaveBeenCalledWith('Yes, here is my passport.', expect.anything());
+    expect(result.current.aiNotice).toBeNull();
+  });
+
+  it('los casos de alergia no se envían a la IA ni pidiéndolo', async () => {
+    const { result } = await startWith({ mode: 'ai' }, getScenario('restaurant')!);
+    await act(async () => result.current.actions.submitText('Good evening.'));
+    expect(generate).not.toHaveBeenCalled();
+  });
+
+  it('recorta los turnos muy largos', async () => {
+    const { result } = await startWith({ mode: 'ai' });
+    await act(async () => result.current.actions.submitText('a'.repeat(5000)));
+    const sent = generate.mock.calls[0][0];
+    expect(sent.find((m) => m.role === 'user')?.content).toHaveLength(500);
+  });
+
+  it.each([
+    [{ code: 'HTTP_ERROR', message: '', status: 429 }, /límite de uso/],
+    [{ code: 'NETWORK', message: '' }, /no ha respondido/],
+  ])('si la IA falla, avisa, sigue con el guion y no vuelve a llamarla', async (error, notice) => {
+    generate.mockRejectedValue(error);
+    const { result } = await startWith({ mode: 'ai' });
+    await act(async () => result.current.actions.submitText('Good evening.'));
+    await act(async () => result.current.actions.submitText('Of course.'));
+
+    expect(result.current.aiNotice).toMatch(notice);
+    expect(lastTurn(result.current.turns)?.source).toBe('script');
+    expect(result.current.phase).toBe('prompting');
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it('una respuesta vacía también pasa al guion', async () => {
+    generate.mockResolvedValue(reply('  *sighs*  '));
+    const { result } = await startWith({ mode: 'ai' });
+    await act(async () => result.current.actions.submitText('Good evening.'));
+    expect(lastTurn(result.current.turns)?.source).toBe('script');
+  });
+
+  it('si se sale mientras la IA piensa, su respuesta tardía se descarta', async () => {
+    let finish!: (value: ReturnType<typeof reply>) => void;
+    generate.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const { result } = await startWith({ mode: 'ai' });
+    act(() => result.current.actions.submitText('Good evening.'));
+    await act(async () => result.current.actions.reset());
+    mockSpeak.mockClear();
+    await act(async () => finish(reply('Too late.')));
+
+    expect(result.current.phase).toBe('idle');
+    expect(result.current.turns).toEqual([]);
+    expect(mockSpeak).not.toHaveBeenCalled();
+  });
+});
+
+describe('cleanAiReply', () => {
+  it.each([
+    ['Customer: *smiles* Yes, please.', 'Yes, please.'],
+    ['"I see. Thank you."', 'I see. Thank you.'],
+    ["It's room 204.", "It's room 204."],
+  ])('%s → %s', (input, expected) => expect(cleanAiReply(input)).toBe(expected));
 });

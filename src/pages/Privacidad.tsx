@@ -29,9 +29,9 @@ const SENT = [
     what: 'El navegador puede enviar el texto de la frase al proveedor de esa voz. Las marcadas como «Local» no salen de tu dispositivo.',
   },
   {
-    title: 'Modelo de IA para Roleplay',
-    when: 'Al empezar una conversación, solo si tu dispositivo es compatible (WebGPU).',
-    what: 'Se intenta descargar el modelo desde Hugging Face y GitHub, que reciben tu dirección IP. La conversación se procesa en tu dispositivo. Si no es compatible, el cliente responde con frases preparadas.',
+    title: 'Cliente con IA en Roleplay',
+    when: 'Solo si eliges «IA» antes de empezar la conversación. Por defecto responde un guion que no envía nada.',
+    what: 'El texto de la conversación pasa por el servidor de la app (en Cloudflare), que no la guarda, y llega a Nous Research, que puede usar otros proveedores para generar la respuesta. Cloudflare recibe además tu dirección IP. HostelEnglish no controla cuánto tiempo conservan el texto esos proveedores: no incluyas datos personales. Los casos de alergias usan siempre el guion.',
   },
   {
     title: 'Alojamiento y tipografía',

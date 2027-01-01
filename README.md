@@ -29,7 +29,7 @@ La aplicación ha sido rediseñada desde sus cimientos bajo una dirección de ar
 
 ## 💬 Roleplay y audio
 
-- **Roleplay:** 34 situaciones en 5 departamentos, más un generador que combina situaciones y tipos de cliente. Por defecto el cliente sigue un guion. En dispositivos compatibles con WebGPU se intenta cargar un modelo de lenguaje que se ejecuta en el propio dispositivo.
+- **Roleplay:** 34 situaciones en 5 departamentos, más un generador que combina situaciones y tipos de cliente. Por defecto el cliente sigue un guion escrito para cada situación, que funciona sin conexión. Antes de empezar se puede elegir un cliente con IA: necesita conexión, tiene un límite de uso y envía el texto de la conversación a un servicio externo. En la conversación se indica quién responde. Los casos de alergias usan siempre el guion.
 - **Cortesía:** la app busca en tu respuesta fórmulas de cortesía y vocabulario clave, y propone alternativas.
 - **Audio:** usa las voces de tu navegador. El euskera con conexión usa Google Translate; sin conexión, una voz del dispositivo. En los ajustes de voz puedes descargar una voz vasca (93 MB) que funciona en el dispositivo sin enviar las frases.
 - **Practicar en voz alta:** en cada frase puedes ver qué palabras entiende el navegador y grabarte para compararte. No hay nota de pronunciación.
@@ -132,7 +132,7 @@ npm run preview
 | **Motor de Estilos** | Tailwind CSS | `4.0.0` (Arquitectura `@theme` y Lightning CSS) |
 | **Gestión de Estado** | Zustand | `5.0.16` (Sliced Architecture) |
 | **Animaciones** | Framer Motion | `12.38.0` |
-| **Modelos de IA** | Transformers.js & WebLLM | `@huggingface/transformers` + `@mlc-ai/web-llm` |
+| **Cliente con IA** | Llama 3.3 70B a través de un proxy propio | Opcional; por defecto responde un guion local |
 | **Runtimes WASM/GPU**| ONNX Runtime Web | `1.22.0-dev` con aceleración WebGPU |
 | **Audio** | Web Speech API + Google Translate o Piper (euskera) | Voz del dispositivo como alternativa sin conexión |
 | **PWA & Offline** | vite-plugin-pwa / Workbox | Service Worker con precaché de 12 MiB para modelos |

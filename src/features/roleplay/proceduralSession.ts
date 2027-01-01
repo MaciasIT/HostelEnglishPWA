@@ -8,6 +8,7 @@ import type { ProceduralDepartment, ProceduralScenario } from '@/services/ai';
 import { generateProceduralScenario } from '@/services/ai';
 import { CANONICAL_ROLEPLAY_SCENARIOS } from './scenarios';
 import type { RoleplayDepartment, RoleplayScenario } from './schema';
+import { twistScriptKey } from './clientScripts';
 import { getClientAccent } from './accents';
 import type { ClientAccent } from './accents';
 
@@ -19,6 +20,8 @@ export interface SessionScenario {
   /** System prompt completo; si falta lo construye el controlador. */
   systemPrompt?: string;
   procedural?: boolean;
+  /** Guion del cliente; por defecto, el del escenario. */
+  scriptKey?: string;
 }
 
 const DEPARTMENT_MAP: Record<ProceduralDepartment, RoleplayDepartment> = {
@@ -50,6 +53,7 @@ export function toSessionScenario(
     title: procedural.title,
     systemPrompt: `${procedural.systemPrompt}\n${getClientAccent(accent).promptInstruction}`,
     procedural: true,
+    scriptKey: twistScriptKey(procedural.plotTwist),
   };
 }
 

@@ -70,6 +70,7 @@ export default function RoleplayControls({
           <input
             type="text"
             value={draft}
+            maxLength={500}
             disabled={disabled}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {

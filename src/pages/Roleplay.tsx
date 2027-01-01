@@ -22,6 +22,10 @@ import RoleplayControls from '@/features/roleplay/components/RoleplayControls';
 import RoleplayHint from '@/features/roleplay/components/RoleplayHint';
 import RoleplayCorrection from '@/features/roleplay/components/RoleplayCorrection';
 import RoleplayFeedbackCard from '@/features/roleplay/components/RoleplayFeedbackCard';
+import RoleplayModeSelector from '@/features/roleplay/components/RoleplayModeSelector';
+import { canUseAi, readRoleplayMode, saveRoleplayMode } from '@/features/roleplay/roleplayMode';
+import type { RoleplayMode } from '@/features/roleplay/roleplayMode';
+import { getCloudLLMClient } from '@/services/llm/cloudLLMClient';
 
 /** Pausa mínima del esqueleto de carga para que el cambio de estado sea perceptible. */
 const GENERATION_SKELETON_MS = 450;
@@ -179,9 +183,21 @@ interface RoleplaySessionProps {
 
 function RoleplaySession({ session, accent, onExit, onRegenerate }: RoleplaySessionProps) {
   const { scenario } = session;
+  const scriptKey = session.scriptKey ?? scenario.key;
+  const [preferredMode, setPreferredMode] = useState<RoleplayMode>(readRoleplayMode);
+  const aiBlockedReason = !canUseAi(scriptKey)
+    ? 'Con alergias e intolerancias se practica siempre con guion, por seguridad.'
+    : !getCloudLLMClient().isConfigured
+      ? 'La IA no está disponible en esta versión.'
+      : undefined;
+  const mode: RoleplayMode = aiBlockedReason ? 'script' : preferredMode;
+  const chooseMode = (next: RoleplayMode) => {
+    setPreferredMode(next);
+    saveRoleplayMode(next);
+  };
   const controllerOptions = useMemo(
-    () => ({ systemPrompt: session.systemPrompt, accent }),
-    [session.systemPrompt, accent],
+    () => ({ systemPrompt: session.systemPrompt, accent, mode, scriptKey }),
+    [session.systemPrompt, accent, mode, scriptKey],
   );
   const ctrl = useRoleplayController(scenario, controllerOptions);
   const meta = session.title
@@ -235,6 +251,11 @@ function RoleplaySession({ session, accent, onExit, onRegenerate }: RoleplaySess
               El cliente va a hablarte por voz. Responde en inglés con naturalidad
               ({scenario.targetTurns.min}–{scenario.targetTurns.max} turnos).
             </p>
+            <RoleplayModeSelector
+              value={mode}
+              onChange={chooseMode}
+              aiBlockedReason={aiBlockedReason}
+            />
             <button
               onClick={() => void ctrl.actions.start()}
               className="w-full sm:w-auto bg-accent hover:brightness-110 text-on-accent font-black py-3.5 sm:py-4 px-6 sm:px-12 rounded-2xl shadow-xl transition-all active:scale-95 text-sm sm:text-base cursor-pointer"
@@ -247,36 +268,7 @@ function RoleplaySession({ session, accent, onExit, onRegenerate }: RoleplaySess
     );
   }
 
-  // 2. Cargando modelo local.
-  if (ctrl.phase === 'loading') {
-    const pct = Math.round((ctrl.loadProgress?.progress ?? 0) * 100);
-    return (
-      <PageContainer title="Roleplay Conversacional">
-        <div className="max-w-lg mx-auto text-center animate-fade-in py-16">
-          {header}
-          <p className="text-primary font-black text-xl mb-4">
-            {ctrl.loadProgress?.text ?? 'Preparando el cliente…'}
-          </p>
-          <div
-            className="w-full h-4 bg-surface/5 rounded-full overflow-hidden border border-border/10"
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Carga del modelo de lenguaje"
-          >
-            <div
-              className="h-full bg-accent transition-all duration-300"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          <p className="text-tertiary text-sm mt-3">{pct}%</p>
-        </div>
-      </PageContainer>
-    );
-  }
-
-  // 3. Sesión terminada: resumen del resultado.
+  // 2. Sesión terminada: resumen del resultado.
   if (ctrl.phase === 'completed') {
     const r = ctrl.result;
     return (
@@ -333,7 +325,7 @@ function RoleplaySession({ session, accent, onExit, onRegenerate }: RoleplaySess
     );
   }
 
-  // 4. Conversación en curso (prompting / listening / thinking) o error.
+  // 3. Conversación en curso (prompting / listening / thinking) o error.
   return (
     <PageContainer title="Roleplay Conversacional">
       <div className="max-w-2xl mx-auto flex flex-col animate-fade-in">
@@ -361,6 +353,12 @@ function RoleplaySession({ session, accent, onExit, onRegenerate }: RoleplaySess
             userLabel="Tú"
             typing={ctrl.phase === 'thinking'}
           />
+
+          {ctrl.aiNotice && (
+            <p role="status" className="mb-4 text-sm text-secondary text-center">
+              {ctrl.aiNotice}
+            </p>
+          )}
 
           {ctrl.politeness &&
             (ctrl.phase === 'thinking' || ctrl.phase === 'prompting') && (

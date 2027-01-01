@@ -107,6 +107,8 @@ export interface LLMError {
   message: string;
   /** `true` si el error es transitorio y admite reintento (FC-08 fallback cloud). */
   retryable?: boolean;
+  /** Código HTTP del servicio, si respondió con error. */
+  status?: number;
 }
 
 /* ------------------------------------------------------------------------- */
