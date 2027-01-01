@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAppStore } from '@/store/useAppStore';
+import { localDay } from '@/utils/localDay';
+import { stopAudio } from '@/utils/audio';
+import MiTurno from './MiTurno';
+
+vi.mock('@/utils/audio', () => ({ playAudio: vi.fn(async () => {}), stopAudio: vi.fn() }));
+
+const data = (file: string) => JSON.parse(readFileSync(resolve(__dirname, '../../public/data', file), 'utf8'));
+const phrases = data('hostelenglish_dataset_clean.json').phrases;
+const conversations = data('conversations_extended_v4.json').conversations;
+const roleplays = data('roleplays.json');
+
+const open = () => render(<MemoryRouter><MiTurno /></MemoryRouter>);
+const state = () => useAppStore.getState();
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => roleplays })));
+  useAppStore.setState((s) => ({
+    frases: phrases,
+    conversations,
+    shift: null,
+    recentSituations: [],
+    reviewItems: {},
+    progress: {},
+    dailyActivity: {},
+    prefs: { ...s.prefs, selectedRole: 'bar', targetLanguage: 'en' },
+  }));
+});
+
+async function answer(user: ReturnType<typeof userEvent.setup>, rating: RegExp) {
+  await user.click(await screen.findByRole('button', { name: 'Ver cómo se dice' }));
+  await user.click(screen.getByRole('button', { name: rating }));
+}
+
+describe('Mi turno · cinco frases', () => {
+  it('enseña el español, destapa la frase y guarda el repaso', async () => {
+    const user = userEvent.setup();
+    open();
+    expect(await screen.findByText('Frase 1 de 5')).toBeInTheDocument();
+    const phrase = phrases.find((p: { id: number }) => String(p.id) === state().shift!.queue[0]);
+    expect(screen.getByRole('heading', { name: phrase.es })).toHaveFocus();
+    expect(screen.queryByText(phrase.en)).toBeNull();
+
+    await answer(user, /^Bien/);
+    expect(state().reviewItems[String(phrase.id)].reps).toBe(1);
+    expect(state().dailyActivity[localDay()]).toBe(1);
+    expect(screen.getByText('Frase 2 de 5')).toBeInTheDocument();
+  });
+
+  it('al cerrar y volver sigue en la misma frase y no apunta dos veces', async () => {
+    const user = userEvent.setup();
+    const first = open();
+    await answer(user, /^Bien/);
+    const saved = JSON.stringify([state().shift, state().reviewItems]);
+    first.unmount();
+    expect(stopAudio).toHaveBeenCalled();
+    open();
+    expect(await screen.findByText('Frase 2 de 5')).toBeInTheDocument();
+    expect(JSON.stringify([state().shift, state().reviewItems])).toBe(saved);
+  });
+
+  it('una fallada vuelve una vez y luego se pasa a la escucha', async () => {
+    const user = userEvent.setup();
+    open();
+    await answer(user, /^Otra vez/);
+    for (let i = 0; i < 4; i++) await answer(user, /^Fácil/);
+    expect(screen.getByText('Otra vez', { selector: 'p' })).toBeInTheDocument();
+    await answer(user, /^Otra vez/);
+    expect(screen.getByText(/Paso 2 de 3/)).toBeInTheDocument();
+  });
+
+  it('una ronda de ayer no se retoma', async () => {
+    open();
+    await screen.findByText('Frase 1 de 5');
+    const yesterday = { ...state().shift!, day: '2020-01-01', queue: state().shift!.queue.slice(3) };
+    useAppStore.setState({ shift: yesterday });
+    await waitFor(() => expect(state().shift!.day).toBe(localDay()));
+    expect(state().shift!.queue).toHaveLength(5);
+  });
+
+  it('en euskera enseña la frase en euskera', async () => {
+    useAppStore.setState((s) => ({ prefs: { ...s.prefs, targetLanguage: 'eu' } }));
+    const user = userEvent.setup();
+    open();
+    await user.click(await screen.findByRole('button', { name: 'Ver cómo se dice' }));
+    const phrase = phrases.find((p: { id: number }) => String(p.id) === state().shift!.queue[0]);
+    expect(screen.getByText(phrase.eu)).toHaveAttribute('lang', 'eu');
+  });
+
+  it('sin puesto elegido espera, no inventa una ronda', async () => {
+    useAppStore.setState((s) => ({ prefs: { ...s.prefs, selectedRole: null } }));
+    open();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(state().shift).toBeNull();
+  });
+});
