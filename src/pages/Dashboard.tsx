@@ -4,6 +4,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { ROLE_LABELS, filterByRole } from '@/utils/roleFilter';
 import { useDashboardLogic } from '@/features/dashboard/hooks/useDashboardLogic';
 import DashboardModule from '@/features/dashboard/components/DashboardModule';
+import ShiftLink from '@/features/shift/components/ShiftLink';
 import ReviewTodayCard from '@/features/review/ReviewTodayCard';
 import DailyChallengeCard from '@/features/dashboard/components/DailyChallengeCard';
 import PageContainer from '@/components/layout/PageContainer';
@@ -130,6 +131,8 @@ const Dashboard: React.FC = () => {
 
           <div className="absolute -right-20 -bottom-20 w-72 sm:w-96 h-72 sm:h-96 bg-accent opacity-10 blur-[100px] rounded-full" aria-hidden="true"></div>
         </section>
+
+        <ShiftLink />
 
         <ReviewTodayCard />
 

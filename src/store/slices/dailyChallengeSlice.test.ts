@@ -159,9 +159,9 @@ describe('dailyChallengeSlice', () => {
     });
 
     // Now ensure for today
-    const todaySpy = vi.spyOn(Date.prototype, 'toISOString').mockReturnValue('2026-11-01T10:00:00.000Z');
+    vi.useFakeTimers({ now: new Date(2026, 10, 1, 0, 30) });
     store.getState().ensureDailyChallenge('bar');
-    todaySpy.mockRestore();
+    vi.useRealTimers();
 
     const newChallenge = store.getState().currentChallenge!;
     expect(newChallenge.date).toBe('2026-11-01');

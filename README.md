@@ -53,6 +53,7 @@ El progreso se guarda en tu dispositivo. Algunas funciones usan servicios extern
 - 🌐 **Variantes regionales:** 41 equivalencias recopiladas, todavía sin pantalla en la app, entre inglés británico, americano y australiano (*bill/check*, *aubergine/eggplant*, *chips/fries/crisps*).
 - 🔁 **Repaso espaciado (FSRS):** cada frase que practicas en flashcards, quiz, dictado, examen o estudio se programa para otro día según cómo te haya salido. El panel muestra los repasos de hoy.
 - 🎮 **Gamificación y Modos de Aprendizaje:**
+  - **Mi turno:** Ronda de unos cinco minutos con cinco frases de tu puesto, una escucha y una situación con guion. Funciona sin conexión.
   - **Módulo de Frases:** Práctica por bloques o maratón con reproducción secuencial.
   - **Quiz de Mundos:** Sistema progresivo con vidas, rachas y multiplicadores.
   - **Módulo de Dictado:** Escucha y escribe o dicta lo que has oído.

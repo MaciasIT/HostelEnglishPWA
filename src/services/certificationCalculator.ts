@@ -1,4 +1,5 @@
 import { CategoryScore, Certification } from '@/store/types';
+import { localDay } from '@/utils/localDay';
 
 /**
  * Role metadata mapping.
@@ -113,7 +114,7 @@ export function buildCertification({
   const categoryScores = calculateCategoryScores(questionResults);
   const competencyIndex = calculateCompetencyIndex(accuracy, avgResponseTimeMs);
   const passed = accuracy >= passingThreshold;
-  const examDate = new Date().toISOString().split('T')[0];
+  const examDate = localDay();
   const roleLabel = ROLE_META[role]?.label || role;
 
   const base: Partial<Certification> = {

@@ -8,6 +8,8 @@ interface RoleplayChatProps {
   userLabel: string;
   typing?: boolean;
   emptyHint?: string;
+  /** Ocupa menos alto, para que la respuesta quepa en la misma pantalla. */
+  compact?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ export default function RoleplayChat({
   userLabel,
   typing = false,
   emptyHint,
+  compact = false,
 }: RoleplayChatProps) {
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -28,7 +31,7 @@ export default function RoleplayChat({
   }, [turns.length, typing]);
 
   return (
-    <div className="space-y-4 py-4 max-h-[50vh] overflow-y-auto custom-scrollbar">
+    <div className={`overflow-y-auto custom-scrollbar ${compact ? 'max-h-[28vh] my-3' : 'space-y-4 py-4 max-h-[50vh]'}`}>
       <div role="log" aria-live="polite" aria-label="Conversación de roleplay" className="space-y-4">
         {turns.length === 0 && emptyHint && (
           <p className="text-tertiary text-center text-sm italic py-8">{emptyHint}</p>

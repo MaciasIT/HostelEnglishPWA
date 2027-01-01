@@ -1,4 +1,5 @@
 import { get, set, del, withTimeout } from '../db';
+import { readShiftState } from '@/features/shift/lib/session';
 import { backfillFromProgress } from '@/services/fsrsScheduler';
 
 /** Tiempo máximo para leer/migrar el estado persistido antes de arrancar con el de por defecto. */
@@ -52,7 +53,7 @@ const readAndMigrate = async (name: string): Promise<string | null> => {
   const validated = DataValidator.validateAndRepair(data);
   // 3. Quien ya tenía progreso antes de existir los repasos recibe sus fichas.
   const reviewItems = backfillFromProgress(validated.progress, validated.reviewItems);
-  const state = { ...data, ...validated, reviewItems };
+  const state = { ...data, ...validated, reviewItems, ...readShiftState(data) };
 
   return JSON.stringify({ state, version: zustandVersion });
 };

@@ -6,6 +6,7 @@ import {
   HomeModernIcon,
   ArrowRightIcon,
 } from '@heroicons/react/24/outline';
+import ShiftLink from '@/features/shift/components/ShiftLink';
 
 const DEPARTMENTS = [
   { title: 'Sala & Comedor', desc: 'Comandas, alérgenos y trato en mesa.', to: '/frases', emoji: '🍽️' },
@@ -53,6 +54,9 @@ function HeroShowcase() {
   );
 }
 
+const SECONDARY_LINK =
+  'min-h-12 inline-flex items-center justify-center rounded-2xl border border-border bg-surface/60 px-4 text-center font-bold text-primary transition-all hover:bg-surface-elevated';
+
 export default function Home() {
   return (
     <div className="text-primary min-h-screen bg-background overflow-x-hidden">
@@ -77,20 +81,12 @@ export default function Home() {
               Practica con frases, diálogos, dictados y conversaciones simuladas de hostelería, a tu ritmo y desde el móvil.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full max-w-full">
-              <Link
-                to="/dashboard"
-                className="w-full max-w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 text-slate-950 font-black shadow-lg shadow-emerald-500/25 py-3.5 px-4 sm:px-10 rounded-2xl text-base sm:text-lg tracking-wide sm:tracking-widest transition-all active:scale-95"
-              >
-                EMPEZAR AHORA
-                <ArrowRightIcon className="w-5 h-5" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/progreso"
-                className="w-full max-w-full sm:w-auto bg-surface/60 hover:bg-surface-elevated text-primary font-bold py-3.5 px-4 sm:px-10 rounded-2xl text-base sm:text-lg border border-border transition-all text-center tracking-wide sm:tracking-widest"
-              >
-                MI PROGRESO
-              </Link>
+            <div className="mx-auto w-full max-w-xl space-y-3 lg:mx-0">
+              <ShiftLink />
+              <div className="grid grid-cols-2 gap-3">
+                <Link to="/dashboard" className={SECONDARY_LINK}>Ver todo</Link>
+                <Link to="/progreso" className={SECONDARY_LINK}>Mi progreso</Link>
+              </div>
             </div>
           </div>
 

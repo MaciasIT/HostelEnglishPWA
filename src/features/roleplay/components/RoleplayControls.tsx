@@ -66,7 +66,7 @@ export default function RoleplayControls({
           </button>
         )}
 
-        <div className="flex-grow flex items-center gap-2 bg-surface border border-border/15 rounded-2xl px-4 py-2">
+        <div className="min-w-0 flex-grow flex items-center gap-2 bg-surface border border-border/15 rounded-2xl px-4 py-2">
           <input
             type="text"
             value={draft}
@@ -81,7 +81,7 @@ export default function RoleplayControls({
             }}
             placeholder="Escribe tu respuesta en inglés…"
             aria-label="Respuesta del alumno"
-            className="flex-grow bg-transparent outline-none text-primary placeholder:text-tertiary text-sm"
+            className="min-w-0 flex-grow bg-transparent outline-none text-primary placeholder:text-tertiary text-sm"
           />
           <button
             onClick={submit}

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useAppStore, useShallow } from '@/store/useAppStore';
+import { localDay } from '@/utils/localDay';
 
 export function useProgressLogic() {
   const { frases, progress, dailyActivity, achievements, prefs, certifications } = useAppStore(
@@ -30,7 +31,7 @@ export function useProgressLogic() {
     const last7Days = [...Array(7)].map((_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - (6 - i));
-      return d.toISOString().split('T')[0];
+      return localDay(d);
     });
 
     return last7Days.map(date => ({

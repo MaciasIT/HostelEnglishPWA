@@ -60,17 +60,24 @@ export function createPiperSynth(
       throw new Error(`PiperEngine: sin voz Piper nativa para '${language}'`);
     }
 
+    // Generar la voz tarda: si mientras se ha pedido otra cosa, esta ya no debe sonar.
+    const mine = stops;
     const session = await rt.ensureSession(voice);
     const phonemeIds = await rt.phonemize(text, voice.espeakVoice);
+    if (mine !== stops) return;
     const audio = await rt.synthesize(session, phonemeIds, voice.inference);
+    if (mine !== stops) return;
     await play(audio, voice.sampleRate, options.rate ?? 1);
   };
 }
 
 let currentAudio: HTMLAudioElement | null = null;
+/** Veces que se ha mandado callar; sirve para descartar voces a medio generar. */
+let stops = 0;
 
-/** Detiene el audio que esté sonando. */
+/** Detiene el audio que esté sonando y el que aún se esté generando. */
 export function stopPcmAudio(): void {
+  stops += 1;
   currentAudio?.pause();
   currentAudio = null;
 }

@@ -16,6 +16,7 @@ import RushHour from '@/pages/RushHour';
 import Settings from '@/pages/Settings';
 import Equipo from '@/pages/Equipo';
 import Privacidad from '@/pages/Privacidad';
+import MiTurno from '@/pages/MiTurno';
 import NoEncontrado from '@/pages/NoEncontrado';
 import { PageSkeleton } from '@/components/Skeleton';
 
@@ -54,6 +55,7 @@ const AppRouter: React.FC = () => {
     <AnimatePresence mode="wait">
       <Routes>
         <Route path="/" element={<AnimatedPage><Home /></AnimatedPage>} />
+        <Route path="/mi-turno" element={<AnimatedPage><MiTurno /></AnimatedPage>} />
         <Route path="/frases" element={<AnimatedPage><Frases /></AnimatedPage>} />
         <Route path="/conversaciones" element={<AnimatedPage><Conversaciones /></AnimatedPage>} />
         <Route path="/dictado" element={<AnimatedPage><Dictation /></AnimatedPage>} />

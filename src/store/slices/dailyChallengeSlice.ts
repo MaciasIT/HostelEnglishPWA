@@ -1,5 +1,6 @@
 import { StateCreator } from 'zustand';
 import type { DailyChallenge, PreferredRole } from '@/store/types';
+import { localDay } from '@/utils/localDay';
 import { buildDailyChallenge } from '@/services/dailyChallengeService';
 
 export interface DailyChallengeSlice {
@@ -21,7 +22,7 @@ export const createDailyChallengeSlice: StateCreator<DailyChallengeSlice> = (set
   lastChallengeDate: '',
 
   ensureDailyChallenge: (role) => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDay();
     const { lastChallengeDate, currentChallenge } = get();
 
     // Si ya tenemos un reto para hoy, no hacemos nada

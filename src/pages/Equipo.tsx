@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { localDay } from '@/utils/localDay';
 import {
   DEPARTMENTS,
   PASS_GRADE,
@@ -63,7 +64,7 @@ const Equipo: React.FC = () => {
   const removeEntry = (code: string) => setState((s) => ({ ...s, entries: s.entries.filter((e) => e.code !== code) }));
 
   const exportReport = () => {
-    const html = buildReportHtml(summary, entries, establishment, new Date().toISOString().slice(0, 10));
+    const html = buildReportHtml(summary, entries, establishment, localDay());
     if (!printReport(html)) setStatus('El navegador bloqueó la ventana de impresión. Permite ventanas emergentes e inténtalo de nuevo.');
   };
 
