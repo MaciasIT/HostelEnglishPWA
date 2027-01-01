@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppStore, useShallow, Phrase } from '@/store/useAppStore';
 import { getTargetText } from '@/utils/language';
 import { shuffle } from '@/utils/shuffle';
+import { buildExamOptions } from '../lib/examOptions';
 import { haptics } from '@/utils/haptics';
 import type { Certification } from '@/store/types';
 import { ExamQuestionResult, buildCertification } from '@/services/certificationCalculator';
@@ -59,19 +60,13 @@ export function useExamLogic() {
 
   const currentQuestion = useMemo(() => examPhrases[currentIndex], [examPhrases, currentIndex]);
 
-  const generateOptions = useCallback((target: Phrase) => {
-    const correctText = getTargetText(target, targetLanguage);
-    const distractors = frases
-      .filter(f => f.id !== target.id)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3)
-      .map(f => getTargetText(f, targetLanguage));
-    return shuffle([...distractors, correctText]);
-  }, [frases, targetLanguage]);
-
+  // Solo cambian al pasar de pregunta: no deben moverse mientras se responde.
   const shuffledOptions = useMemo(
-    () => (examState === 'active' && currentQuestion ? generateOptions(currentQuestion) : []),
-    [examState, currentQuestion, generateOptions],
+    () =>
+      examState === 'active' && currentQuestion
+        ? buildExamOptions(currentQuestion, frases, targetLanguage)
+        : [],
+    [examState, currentQuestion, frases, targetLanguage],
   );
 
   const startExam = useCallback((config: ExamConfig) => {

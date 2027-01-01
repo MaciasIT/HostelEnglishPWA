@@ -85,9 +85,20 @@ describe('Examen Module', () => {
         expect(await screen.findByText(/Pregunta #1/i)).toBeDefined();
     });
 
-    it('completes the exam and shows results', async () => {
-        // For TDD, we expect a summary at the end
-        // This might require mocking more of the exam flow if it's many questions
-        // But let's assume we implement a short exam or easy way to skip.
+    it('las opciones no se mueven al responder', async () => {
+        render(
+            <HashRouter>
+                <Examen />
+            </HashRouter>
+        );
+        fireEvent.click(screen.getByText(/Empezar Ahora/i));
+        fireEvent.click(await screen.findByText(/Iniciar Certificación/i));
+        await screen.findByText(/Pregunta #1/i);
+        const texts = () =>
+            screen.getAllByRole('button', { name: /^Opción \d/ }).map((b) => b.textContent);
+        const before = texts();
+        expect(before).toHaveLength(4);
+        fireEvent.click(screen.getAllByRole('button', { name: /^Opción \d/ })[0]);
+        expect(texts()).toEqual(before);
     });
 });
