@@ -7,18 +7,17 @@ import RoleSelectionModal from './RoleSelectionModal';
 import RoleScopeTabs, { type RoleScope } from './RoleScopeTabs';
 import { useAppStore } from '@/store/useAppStore';
 import type { JobRole } from '@/store/types';
-import { filterByRole, roleMatchesCategory } from '@/utils/roleFilter';
+import { JOB_ROLES, filterByRole, roleMatchesCategory } from '@/utils/roleFilter';
 
 const setRole = (r: JobRole | null) =>
   useAppStore.setState((s) => ({ prefs: { ...s.prefs, selectedRole: r } }));
 
 describe('RoleSelectionModal', () => {
   beforeEach(() => {
-    useAppStore.setState({ isPremium: false, licenseInfo: null });
     setRole(null);
   });
 
-  it('se muestra en el primer arranque y guarda el rol básico elegido (Recepción)', () => {
+  it('se muestra en el primer arranque y guarda el rol elegido (Recepción)', () => {
     render(<RoleSelectionModal />);
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: /Recepción/ }));
@@ -32,7 +31,7 @@ describe('RoleSelectionModal', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('desde Ajustes permite cambiar entre roles básicos y cierra', () => {
+  it('desde Ajustes permite cambiar entre roles y cierra', () => {
     setRole('recepcion');
     const onClose = vi.fn();
     render(<RoleSelectionModal open onClose={onClose} />);
@@ -41,26 +40,16 @@ describe('RoleSelectionModal', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('bloquea roles Pro (Limpieza) sin licencia y no cambia el rol', () => {
-    setRole('recepcion');
-    render(<RoleSelectionModal open onClose={() => {}} />);
-    fireEvent.click(screen.getByRole('radio', { name: /Limpieza/ }));
-    expect(useAppStore.getState().prefs.selectedRole).toBe('recepcion');
-    expect(screen.getByText(/HostelEnglish Pro/i)).toBeTruthy();
-  });
-
-  it('permite seleccionar roles Pro si isPremium es true', () => {
-    useAppStore.setState({ isPremium: true });
-    setRole('recepcion');
+  it.each(JOB_ROLES.map((r) => [r.label, r.id, r.desc] as const))('el puesto %s está abierto a todo el mundo', (label, id, desc) => {
     const onClose = vi.fn();
     render(<RoleSelectionModal open onClose={onClose} />);
-    fireEvent.click(screen.getByRole('radio', { name: /Limpieza/ }));
-    expect(useAppStore.getState().prefs.selectedRole).toBe('limpieza');
+    fireEvent.click(screen.getByRole('radio', { name: `${label}: ${desc}` }));
+    expect(useAppStore.getState().prefs.selectedRole).toBe(id);
     expect(onClose).toHaveBeenCalled();
+    expect(screen.queryByText(/\bpro\b|🔒/i)).toBeNull();
   });
 
   it('general no altera preferredRole de retos', () => {
-    useAppStore.setState({ isPremium: true });
     useAppStore.getState().setSelectedRole('bar');
     useAppStore.getState().setSelectedRole('general');
     expect(useAppStore.getState().prefs.selectedRole).toBe('general');
@@ -92,18 +81,11 @@ describe('RoleScopeTabs', () => {
     const [scope, setScope] = useState<RoleScope>('role');
     return <RoleScopeTabs role={role} scope={scope} onChange={setScope} />;
   };
-  it('alterna entre mi departamento y todo con licencia activa', () => {
-    useAppStore.setState({ isPremium: true });
+  it('alterna entre mi departamento y todo', () => {
     render(<Wrapper role="bar" />);
     expect(screen.getByRole('tab', { name: 'Bar' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: 'Todo' }));
     expect(screen.getByRole('tab', { name: 'Todo' }).getAttribute('aria-selected')).toBe('true');
-  });
-  it('solicita Pro al pulsar Todo sin licencia', () => {
-    useAppStore.setState({ isPremium: false });
-    render(<Wrapper role="recepcion" />);
-    fireEvent.click(screen.getByRole('tab', { name: /Todo/ }));
-    expect(screen.getByText(/HostelEnglish Pro/i)).toBeTruthy();
   });
   it('se oculta con rol general', () => {
     render(<Wrapper role="general" />);

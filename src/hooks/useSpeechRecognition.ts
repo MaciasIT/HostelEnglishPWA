@@ -48,7 +48,7 @@ const useSpeechRecognition = (): SpeechRecognitionHook => {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [recognitionError, setError] = useState<string | null>(null);
-  // La solicitud de permisos es síncrona (start+stop), nunca queda pendiente entre renders.
+  // El navegador pide el permiso del micrófono al llamar a start(), es decir, al pulsar el botón.
   const requestingPermission = false;
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   
@@ -101,16 +101,6 @@ const useSpeechRecognition = (): SpeechRecognitionHook => {
       }
       setIsListening(false);
     };
-
-    // Automatically request microphone permissions
-    if (browserSupportsSpeechRecognition && recognitionRef.current) {
-      try {
-        recognitionRef.current.start();
-        recognitionRef.current.stop();
-      } catch (e) {
-        console.warn('No se pudo solicitar permisos automáticamente:', e);
-      }
-    }
 
     return () => {
       if (recognitionRef.current) {

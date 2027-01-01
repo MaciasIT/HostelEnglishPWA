@@ -15,6 +15,7 @@ import Roleplay from '@/pages/Roleplay';
 import RushHour from '@/pages/RushHour';
 import Settings from '@/pages/Settings';
 import Equipo from '@/pages/Equipo';
+import Privacidad from '@/pages/Privacidad';
 import { PageSkeleton } from '@/components/Skeleton';
 
 // Lazy load heavy page (recharts ~200KB)
@@ -60,6 +61,7 @@ const AppRouter: React.FC = () => {
         <Route path="/examen" element={<AnimatedPage><Examen /></AnimatedPage>} />
         <Route path="/dashboard" element={<AnimatedPage><Dashboard /></AnimatedPage>} />
         <Route path="/equipo" element={<AnimatedPage><Equipo /></AnimatedPage>} />
+        <Route path="/privacidad" element={<AnimatedPage><Privacidad /></AnimatedPage>} />
         <Route path="/configuracion" element={<AnimatedPage><Settings /></AnimatedPage>} />
       </Routes>
     </AnimatePresence>

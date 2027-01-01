@@ -50,7 +50,7 @@ const Dashboard: React.FC = () => {
       path: '/roleplay',
       icon: FaceSmileIcon,
       color: 'bg-accent-hover',
-      desc: 'IA como cliente real'
+      desc: 'Cliente simulado'
     },
     {
       title: 'Dictado',
@@ -112,12 +112,6 @@ const Dashboard: React.FC = () => {
             )}
 
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <StatBadge 
-                icon={AcademicCapIcon} 
-                label="Nivel Actual" 
-                value="Principiante Pro" 
-                color="bg-accent" 
-              />
               <StatBadge 
                 icon={BookmarkIcon} 
                 label="En Estudio" 

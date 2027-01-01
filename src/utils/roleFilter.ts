@@ -34,14 +34,3 @@ export function filterByRole<T extends { categoria?: string | null }>(items: T[]
   if (!role || role === 'general') return items;
   return items.filter((i) => roleMatchesCategory(role, i.categoria));
 }
-
-/** Roles disponibles en la versión básica abierta al público */
-export const BASIC_ROLES: JobRole[] = ['recepcion', 'restaurante'];
-
-/** Roles exclusivos de la versión Pro (por invitación) */
-export const PRO_ROLES: JobRole[] = ['bar', 'limpieza', 'mantenimiento', 'general'];
-
-export function isProRole(role: JobRole | null | undefined): boolean {
-  if (!role) return false;
-  return !BASIC_ROLES.includes(role);
-}

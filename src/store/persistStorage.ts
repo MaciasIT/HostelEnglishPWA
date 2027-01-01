@@ -46,7 +46,7 @@ const readAndMigrate = async (name: string): Promise<string | null> => {
   }
 
   // 2. Validación Zod + reparación. Zod descarta claves desconocidas
-  // (isPremium, licenseInfo, retos...), así que se conservan las originales.
+  // (retos, barra lateral...), así que se conservan las originales.
   const { DataValidator } = await import('../db/DataValidator');
   const validated = DataValidator.validateAndRepair(data);
   const state = { ...data, ...validated };

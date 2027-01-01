@@ -84,14 +84,6 @@ export type AppPrefs = {
   hapticsEnabled?: boolean;
 };
 
-export type LicenseDetails = {
-  email: string;
-  tier: 'pro';
-  type: 'lifetime' | 'annual';
-  issuedAt: number;
-  expiresAt: number;
-};
-
 export type JobRole = 'recepcion' | 'bar' | 'restaurante' | 'limpieza' | 'mantenimiento' | 'general';
 
 export type PreferredRole = 'bar' | 'recepcion' | 'restaurante' | 'mantenimiento' | 'limpieza';

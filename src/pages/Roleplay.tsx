@@ -22,8 +22,6 @@ import RoleplayControls from '@/features/roleplay/components/RoleplayControls';
 import RoleplayHint from '@/features/roleplay/components/RoleplayHint';
 import RoleplayCorrection from '@/features/roleplay/components/RoleplayCorrection';
 import RoleplayFeedbackCard from '@/features/roleplay/components/RoleplayFeedbackCard';
-import { useIsPremium } from '@/hooks/useIsPremium';
-import UpgradeProModal from '@/components/UpgradeProModal';
 
 /** Pausa mínima del esqueleto de carga para que el cambio de estado sea perceptible. */
 const GENERATION_SKELETON_MS = 450;
@@ -39,8 +37,6 @@ const Roleplay: React.FC = () => {
   const [generating, setGenerating] = useState(false);
   const [catalog, setCatalog] = useState<RoleplayScenario[]>(CANONICAL_ROLEPLAY_SCENARIOS);
   const dailyLaunchedRef = useRef(false);
-  const isPremium = useIsPremium();
-  const [showProModal, setShowProModal] = useState(false);
 
   const launchProcedural = useCallback(
     async (seed?: number) => {
@@ -88,7 +84,7 @@ const Roleplay: React.FC = () => {
           stats={[
             { label: 'Escenarios', value: catalog.length },
             { label: 'Turnos', value: '3–5' },
-            { label: 'Voz', value: 'ASR + TTS' },
+            { label: 'Voz', value: 'Habla o escribe' },
           ]}
         />
       </PageContainer>
@@ -121,7 +117,7 @@ const Roleplay: React.FC = () => {
       <PageContainer title="Roleplay Conversacional">
         <div className="max-w-4xl mx-auto animate-fade-in">
           <p className="text-tertiary text-center mb-6 max-w-xl mx-auto">
-            Elige una situación. La IA adoptará el rol de cliente y evaluará tu capacidad de resolución.
+            Elige una situación. Un cliente simulado te hablará y la app comprobará si usas las expresiones clave.
           </p>
           <div className="mb-8 max-w-xl mx-auto">
             <Link
@@ -149,23 +145,16 @@ const Roleplay: React.FC = () => {
           <div className="text-center mb-10">
             <button
               type="button"
-              onClick={() => {
-                if (!isPremium) {
-                  setShowProModal(true);
-                  return;
-                }
-                void launchProcedural();
-              }}
+              onClick={() => void launchProcedural()}
               className="inline-flex items-center gap-2 bg-accent hover:brightness-110 text-on-accent font-black py-3 sm:py-4 px-6 sm:px-8 rounded-2xl shadow-xl transition-all active:scale-95 text-sm sm:text-base"
             >
               <BoltIcon className="w-5 h-5" aria-hidden="true" />
-              Generar Situación Inesperada {!isPremium && <span className="ml-1 text-xs" aria-hidden="true">🔒</span>}
+              Generar Situación Inesperada
             </button>
-            <p className="text-xs text-tertiary mt-2">Práctica libre infinita: cada pulsación crea un escenario nuevo (Exclusivo Pro).</p>
+            <p className="text-xs text-tertiary mt-2">Práctica libre: cada pulsación combina una situación distinta.</p>
           </div>
           <RoleplayScenarioPicker onSelect={setScenario} scenarios={catalog} />
         </div>
-        <UpgradeProModal isOpen={showProModal} onClose={() => setShowProModal(false)} />
       </PageContainer>
     );
   }

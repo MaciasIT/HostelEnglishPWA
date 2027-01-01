@@ -8,7 +8,6 @@ import { useLocalLLM } from '@/hooks/useLocalLLM';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 import { CANONICAL_ROLEPLAY_SCENARIOS, resolveScenarioMeta } from '@/features/roleplay/scenarios';
-import { useAppStore } from '@/store/useAppStore';
 
 vi.mock('@/hooks/useLocalLLM');
 vi.mock('@/hooks/useAudioManager');
@@ -23,7 +22,6 @@ const checkinTitle = resolveScenarioMeta(checkin.key).title;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useAppStore.setState({ isPremium: false, licenseInfo: null });
 
   vi.mocked(useLocalLLM).mockReturnValue({
     status: 'ready',
@@ -116,8 +114,7 @@ describe('<Roleplay />', () => {
     );
   });
 
-  it('«Generar Situación Inesperada» muestra esqueleto y luego un escenario procedural con Pro', async () => {
-    useAppStore.setState({ isPremium: true });
+  it('«Generar Situación Inesperada» muestra esqueleto y luego un escenario procedural', async () => {
     const user = userEvent.setup();
     renderPage();
 
@@ -130,17 +127,6 @@ describe('<Roleplay />', () => {
       await screen.findByRole('button', { name: /COMENZAR CONVERSACIÓN/i }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Acento: Australiano/i)).toBeInTheDocument();
-  });
-
-  it('«Generar Situación Inesperada» abre el modal de invitación si no tiene licencia Pro', async () => {
-    useAppStore.setState({ isPremium: false });
-    const user = userEvent.setup();
-    renderPage();
-
-    await user.click(screen.getByRole('button', { name: /Empezar Ahora/i }));
-    await user.click(screen.getByRole('button', { name: /Generar Situación Inesperada/i }));
-
-    expect(screen.getByText(/HostelEnglish Pro/i)).toBeInTheDocument();
   });
 
   it('el reto de cortesía (?reto=cortesia) lanza un escenario sin pasar por la intro', async () => {

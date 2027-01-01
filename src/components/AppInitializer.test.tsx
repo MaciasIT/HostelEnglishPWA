@@ -32,10 +32,6 @@ const { mockUseAppStore, mockBaseState } = vi.hoisted(() => {
   return { mockUseAppStore: useAppStore, mockBaseState: baseState };
 });
 
-vi.mock('@/pushNotifications', () => ({
-  initNotifications: vi.fn(),
-}));
-
 vi.mock('@/monitoring/sentry', () => ({
   initSentry: vi.fn(),
 }));
@@ -112,6 +108,14 @@ describe('<AppInitializer />', () => {
     });
 
     expect(screen.getByTestId('app-shell')).toBeInTheDocument();
+  });
+
+  it('no pide permiso de notificaciones al arrancar', () => {
+    const requestPermission = vi.fn(() => Promise.resolve('denied'));
+    vi.stubGlobal('Notification', Object.assign(vi.fn(), { permission: 'default', requestPermission }));
+    render(<AppInitializer><div /></AppInitializer>);
+    expect(requestPermission).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it('debería cargar frases y conversaciones tras hidratar', () => {

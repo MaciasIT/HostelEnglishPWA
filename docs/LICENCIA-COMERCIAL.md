@@ -119,7 +119,7 @@ En cualquier dispositivo con navegador moderno: móviles, tablets y ordenadores 
 Puedes seleccionar el idioma en el que quieres recibir las instrucciones y explicaciones dentro de la app, independientemente del idioma que estés aprendiendo (inglés para hostelería).
 
 **¿Qué tipo de contenido incluye?**
-Frases organizadas por categorías laborales de hostelería, ejercicios de quiz para repasar, flashcards de vocabulario y una herramienta de dictation con audio (TTS) que escucha y corrige tu pronunciación.
+Frases organizadas por categorías laborales de hostelería, ejercicios de quiz para repasar, flashcards de vocabulario y un dictado con audio (TTS) para entrenar el oído.
 
 **¿Puedo controlar la velocidad y el tono del audio?**
 Sí. En la sección de dictation y audio puedes ajustar la velocidad de reproducción y el tono (pitch) para adaptar el ritmo a tu nivel de aprendizaje.

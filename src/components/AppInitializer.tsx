@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback, ReactNode } from 'react';
 import InstallPWAButton from './InstallPWAButton';
 import { useAppStore } from '@/store/useAppStore';
 import { HydrationProvider } from '@/contexts/HydrationContext';
-import { initNotifications } from '@/pushNotifications';
 import { initSentry } from '@/monitoring/sentry';
 import { initSync } from '@/services/syncService';
 import { initBadgeService } from '@/services/badgeService';
@@ -40,7 +39,7 @@ const AppInitializer = ({ children }: { children: ReactNode }) => {
         }, HYDRATION_TIMEOUT_MS);
 
         // Los servicios auxiliares nunca deben impedir el arranque.
-        for (const init of [initNotifications, initSentry, initSync]) {
+        for (const init of [initSentry, initSync]) {
             try {
                 init();
             } catch (err) {

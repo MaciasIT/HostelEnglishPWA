@@ -3,9 +3,6 @@ import { ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { useSmoothFocusScroll } from '@/hooks/useSmoothFocusScroll';
 import { useAppStore } from '@/store/useAppStore';
 import { ROLE_META } from '@/services/certificationCalculator';
-import { useIsPremium } from '@/hooks/useIsPremium';
-import { isProRole } from '@/utils/roleFilter';
-import UpgradeProModal from '@/components/UpgradeProModal';
 
 interface ExamSetupProps {
   onStart: (config: { limit: number; role: string; studentName: string }) => void;
@@ -27,8 +24,6 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
   const prefs = useAppStore(state => state.prefs);
   const setPreferredRole = useAppStore(state => state.setPreferredRole);
   const saveStudentName = useAppStore(state => state.setStudentName);
-  const isPremium = useIsPremium();
-  const [proModalOpen, setProModalOpen] = useState(false);
 
   const langLabel = targetLanguage === 'eu' ? 'euskera' : 'inglés';
   const handleFocusScroll = useSmoothFocusScroll();
@@ -50,22 +45,6 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
     }
   }, [studentName, saveStudentName]);
 
-  const handleRoleSelect = (roleVal: ExamRoleValue) => {
-    if (!isPremium && isProRole(roleVal)) {
-      setProModalOpen(true);
-      return;
-    }
-    setSelectedRole(roleVal);
-  };
-
-  const handleToggleExamType = (roleCert: boolean) => {
-    if (!roleCert && !isPremium) {
-      setProModalOpen(true);
-      return;
-    }
-    setIsRoleCert(roleCert);
-  };
-
   const handleStart = () => {
     if (isRoleCert) {
       onStart({ limit: 10, role: selectedRole, studentName: studentName.trim() || 'Estudiante' });
@@ -86,17 +65,17 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
           <button
             type="button"
             aria-pressed={!isRoleCert}
-            onClick={() => handleToggleExamType(false)}
+            onClick={() => setIsRoleCert(false)}
             className={`min-h-11 flex-1 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${
               !isRoleCert ? 'bg-surface/10 text-primary shadow-lg' : 'text-tertiary hover:text-primary'
             }`}
           >
-            Examen Global {!isPremium && <span className="ml-1 text-xs" aria-hidden="true">🔒</span>}
+            Examen Global
           </button>
           <button
             type="button"
             aria-pressed={isRoleCert}
-            onClick={() => handleToggleExamType(true)}
+            onClick={() => setIsRoleCert(true)}
             className={`min-h-11 flex-1 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${
               isRoleCert ? 'bg-accent text-on-accent shadow-lg' : 'text-tertiary hover:text-on-accent'
             }`}
@@ -127,14 +106,13 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {ROLES.map(role => {
-                  const isLocked = isProRole(role.value) && !isPremium;
                   return (
                     <button
                       key={role.value}
                       type="button"
                       aria-pressed={selectedRole === role.value}
-                      aria-label={`${role.label}${isLocked ? ' (Exclusivo Pro)' : ''}`}
-                      onClick={() => handleRoleSelect(role.value)}
+                      aria-label={role.label}
+                      onClick={() => setSelectedRole(role.value)}
                       className={`min-h-20 p-3 sm:p-4 rounded-2xl border-2 transition-all text-center relative ${
                         selectedRole === role.value
                           ? 'bg-accent/20 border-accent text-primary'
@@ -143,11 +121,6 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
                     >
                       <span className="text-2xl block mb-1">{role.icon}</span>
                       <span className="text-[11px] font-bold leading-tight block">{role.label}</span>
-                      {isLocked && (
-                        <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-accent/20 text-accent-text border border-accent/30 mt-1 inline-block">
-                          PRO 🔒
-                        </span>
-                      )}
                     </button>
                   );
                 })}
@@ -193,7 +166,6 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
         <div>Por Rol</div>
         <div>70% Mínimo</div>
       </div>
-      <UpgradeProModal isOpen={proModalOpen} onClose={() => setProModalOpen(false)} />
     </div>
   );
 }

@@ -3,25 +3,18 @@
 ![CI/CD](https://github.com/MaciasIT/HostelEnglishPWA/actions/workflows/deploy.yml/badge.svg)
 [![Version](https://img.shields.io/badge/version-2.6.4-emerald?style=for-the-badge)](https://github.com/MaciasIT/HostelEnglishPWA/releases)
 
-[![Security](https://img.shields.io/badge/Security-Audit_Passed-green?style=for-the-badge&logo=shield)](./AUDITORIA_360_HostelEnglishPWA.md)
 [![React](https://img.shields.io/badge/React-19.0.0-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.0.16-646CFF?style=for-the-badge&logo=vite)](https://vitejs.dev/)
 [![Tailwind](https://img.shields.io/badge/Tailwind-4.0.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/Tests-2180%20Passed-success?style=for-the-badge&logo=vitest)](https://vitest.dev/)
-[![E2E Playwright](https://img.shields.io/badge/E2E-24%20casos-success?style=for-the-badge&logo=playwright)](https://playwright.dev/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge)](https://www.gnu.org/licenses/agpl-3.0)
 
-**HostelInglés** es una Progressive Web App (PWA) interactiva y offline-first de nivel profesional, diseñada específicamente para capacitar al personal de hostelería en el dominio del inglés y euskera aplicados a situaciones laborales reales. Combina diseño de vanguardia, inteligencia artificial on-device, síntesis de voz neuronal y rigor pedagógico.
+**HostelInglés** es una aplicación web instalable (PWA) y gratuita para practicar el inglés y el euskera que se usan en hostelería: recepción, sala, bar, pisos y mantenimiento. No requiere registro.
 
 ➡️ **[Visita la Demo en Vivo](https://maciasit.github.io/HostelEnglishPWA/)** ⬅️
 
 > [!NOTE]
-> **Versión Básica vs. Versión Pro (Por Invitación):**
-> - **Versión Básica (Abierta al público):** Acceso completo a los departamentos de **Recepción** y **Restaurante** (biblioteca de frases, flashcards con FSRS-6, retos diarios y roleplays con IA).
-> - **Versión Pro (Por Invitación):** Desbloquea los departamentos de **Barra & Coctelería**, **Pisos & Limpieza** y **Mantenimiento Técnico**, la vista combinada "Todo", el generador de imprevistos procedurales y el **Examen de Certificación con Diploma QR**.
->
-> Esta aplicación es un proyecto personal sin fines comerciales ni pasarelas de pago. Si eres profesional de hostelería o conocido y te interesa la versión completa, escríbeme a **[michelmacias.it@gmail.com](mailto:michelmacias.it@gmail.com?subject=Invitaci%C3%B3n%20HostelIngl%C3%A9s%20Pro)** y te enviaré un código de activación personal.
+> Proyecto personal, sin fines comerciales. Todos los departamentos y funciones están abiertos: ya no hay versión Pro ni códigos de invitación.
 
 ---
 
@@ -30,26 +23,24 @@
 La aplicación ha sido rediseñada desde sus cimientos bajo una dirección de arte moderna, profesional y de alta gama:
 - **Atmósfera:** Base carbón mate profundo (`#090D12`), tarjetas y superficies en `#121820` / `#182230`, y acentos verde esmeralda eléctrico (`#10B981` / `#34D399`) combinados con sutiles toques cian.
 - **Home Dinámica:** Nueva portada interactiva que sustituye los assets estáticos por un panel de control con métricas en vivo, accesos rápidos por departamento y selector de modos de estudio.
-- **Dashboard & Gamificación:** Visualización de rachas con badges dinámicos en llamas, progreso diario, métricas de fluidez y contraste optimizado según estándares **WCAG** (pendiente de verificación AA/AAA, ver informe de auditoría).
+- **Dashboard:** Racha, progreso diario y frases aprendidas.
 
 ---
 
-## 🤖 Capa de Inteligencia Artificial & Audio On-Device
+## 💬 Roleplay y audio
 
-HostelInglés implementa una arquitectura híbrida pionera que prioriza la computación local y la privacidad del usuario:
+- **Roleplay:** 34 situaciones en 5 departamentos, más un generador que combina situaciones y tipos de cliente. Por defecto el cliente sigue un guion. En dispositivos compatibles con WebGPU se intenta cargar un modelo de lenguaje que se ejecuta en el propio dispositivo.
+- **Cortesía:** la app busca en tu respuesta fórmulas de cortesía y vocabulario clave, y propone alternativas.
+- **Audio:** usa las voces de tu navegador. El euskera con conexión usa Google Translate; sin conexión, una voz del dispositivo.
+- **Dictado por voz:** usa el reconocimiento del navegador y compara el texto con la frase. No puntúa la pronunciación.
 
-1. **Motor de Roleplay Procedural e Imprevistos:**
-   - Generación en tiempo real de situaciones hosteleras no guionizadas a través de 5 departamentos (Recepción, Restaurante, Bar, Pisos, Mantenimiento).
-   - Simulación de perfiles de clientes diversos (apresurado, exigente, diplomático, turista despistado) y selector de acentos lingüísticos (UK, US, Australiano, Internacional).
-2. **Evaluador de Cortesía Hostelera (*Politeness Evaluator*):**
-   - Análisis sintáctico y semántico del registro utilizado por el usuario, premiando fórmulas de diplomacia profesional (*«Could you please...»*, *«I would be delighted to...»*) frente a respuestas cortantes.
-3. **Síntesis de Voz Neuronal Local (Piper TTS):**
-   - Soporte para modelos de voz realistas ejecutados localmente mediante WebGPU/WASM, con degradación suave a síntesis cloud y Web Speech API nativo.
-4. **Transcripción y Reconocimiento Fonético (Whisper / Transformers.js):**
-   - Validación de pronunciación en tiempo real en el módulo de dictado con alineación de secuencias mediante DTW (*Dynamic Time Warping*).
-5. **Soporte Fonético Avanzado (Euskera):**
-   - Motor híbrido de transcripción fonética G2P (*grapheme-to-phoneme*) vasco-español que permite una pronunciación fluida y natural del euskera en cualquier dispositivo sin requerir librerías externas.
-   - Fonética **IPA (Alfabeto Fonético Internacional)** curada en todo el corpus para guiar la correcta articulación en inglés.
+### Limitaciones conocidas
+- La transcripción fonética (IPA) se generó automáticamente y contiene errores pendientes de corregir.
+- El repaso espaciado (FSRS) está en desarrollo y todavía no programa los repasos.
+- El examen es de tipo test: sirve para practicar y no acredita un nivel oficial.
+
+### Privacidad
+El progreso se guarda en tu dispositivo. Algunas funciones usan servicios externos (reconocimiento de voz del navegador, Google Translate, Google Fonts, Hugging Face y GitHub Pages). El detalle está en la app, en **Ajustes → Privacidad**.
 
 ---
 
@@ -58,13 +49,12 @@ HostelInglés implementa una arquitectura híbrida pionera que prioriza la compu
 - 📊 **Corpus Enriquecido (892 frases):** Vocabulario integral clasificado por áreas operativas: Recepción, Bar/Cafetería, Sala, Cocina/Alérgenos, Pisos y Asistencia Técnica.
 - 💬 **103 Diálogos Interactivos:** Escenarios de nivel A2 a B2 que abarcan gestión de quejas graves, protocolos de intoxicación o alergia cruzada, check-in VIP y peticiones complejas.
 - 🌐 **Matriz de Variantes Regionales:** Diccionario integrado con 41 equivalencias críticas entre inglés británico, americano y australiano (*bill/check*, *aubergine/eggplant*, *chips/fries/crisps*).
-- 🧠 **Repetición Espaciada Inteligente (FSRS):** Algoritmo basado en el modelo *Free Spaced Repetition Scheduler* para optimizar los intervalos de retención de la memoria a largo plazo.
 - 🎮 **Gamificación y Modos de Aprendizaje:**
   - **Módulo de Frases:** Práctica por bloques o maratón con reproducción secuencial.
   - **Quiz de Mundos:** Sistema progresivo con vidas, rachas y multiplicadores.
-  - **Módulo de Dictado:** Escucha y transcribe con evaluación fonética.
-  - **Certificación de Examen:** Evaluaciones integrales con diagnóstico detallado de áreas de mejora.
-- 📱 **Experiencia Mobile-First & PWA:** Totalmente operable offline, con almacenamiento local en IndexedDB y Service Worker configurado con Workbox 7.
+  - **Módulo de Dictado:** Escucha y escribe o dicta lo que has oído.
+  - **Examen:** Test de 10 preguntas por puesto, con áreas de mejora.
+- 📱 **Experiencia Mobile-First & PWA:** Frases, flashcards, quiz y diálogos disponibles sin conexión tras la primera visita, con almacenamiento local en IndexedDB y Service Worker configurado con Workbox 7.
 
 ---
 
@@ -78,14 +68,14 @@ HostelInglés funciona como una aplicación nativa completa mediante tecnología
 
 > [!NOTE]
 > **Permisos del Navegador:**
-> - **Micrófono:** Requerido para el módulo de Dictado y reconocimiento de voz (ASR).
+> - **Micrófono:** Opcional. Se pide al pulsar el botón del micrófono; también puedes escribir.
 > - **Almacenamiento Local (IndexedDB):** Imprescindible para conservar tu progreso, rachas, configuración de idioma y descargar los modelos y datasets offline.
 
-### Cómo entrenar con las nuevas funciones de IA
-1. **Accede a la sección Roleplay:** Selecciona tu departamento (Recepción, Restaurante, Bar, Pisos o Mantenimiento).
-2. **Selector de Acentos:** Cambia dinámicamente entre acento británico (UK), americano (US), australiano (AUS) o internacional para afinar tu oído.
-3. **Modo Imprevisto Procedural:** Pulsa **«Simular Imprevisto»** para generar un giro no guionizado en la conversación (p. ej. cliente con alergia severa o queja de última hora).
-4. **Panel de Cortesía Hostelera:** Al responder, el evaluador analizará si tu registro cumple el estándar de cortesía diplomática (*Polite Hospitality English*) y te ofrecerá alternativas profesionales en caso de respuestas demasiado directas.
+### Cómo hacer un roleplay
+1. Entra en **Roleplay** y elige el acento del cliente.
+2. Escoge una situación o pulsa **«Generar Situación Inesperada»**.
+3. Responde en inglés, hablando o escribiendo.
+4. Revisa las sugerencias de cortesía y vocabulario.
 
 ---
 
@@ -142,10 +132,10 @@ npm run preview
 | **Animaciones** | Framer Motion | `12.38.0` |
 | **Modelos de IA** | Transformers.js & WebLLM | `@huggingface/transformers` + `@mlc-ai/web-llm` |
 | **Runtimes WASM/GPU**| ONNX Runtime Web | `1.22.0-dev` con aceleración WebGPU |
-| **Audio** | Piper TTS + Web Speech API | Arquitectura jerárquica con caché local |
+| **Audio** | Web Speech API + Google Translate (euskera) | Voz del dispositivo como alternativa sin conexión |
 | **PWA & Offline** | vite-plugin-pwa / Workbox | Service Worker con precaché de 12 MiB para modelos |
-| **Persistencia** | IndexedDB (`idb`) | Almacenamiento local de progreso, métricas y licencias |
-| **Testing** | Vitest + RTL + Playwright | **320 ficheros / 2180 tests** unitarios e integración (vitest run, verificado) |
+| **Persistencia** | IndexedDB (`idb`) | Almacenamiento local de progreso y métricas |
+| **Testing** | Vitest + RTL + Playwright | Unitarios, integración y E2E |
 
 ---
 
@@ -153,7 +143,7 @@ npm run preview
 
 El proyecto cuenta con un pipeline automatizado de integración y entrega continua en GitHub Actions:
 - **Node.js 22 LTS**: Entorno de ejecución estandarizado.
-- **Quality Gates**: Auditoría de dependencias (`--audit-level=critical`), verificación estricta de tipos (`tsc -b`), linter de código y ejecución de los 2180 tests unitarios.
+- **Quality Gates**: Auditoría de dependencias (`--audit-level=critical`), verificación estricta de tipos (`tsc -b`), linter de código y ejecución de los tests unitarios.
 - **Despliegue Continuo**: Compilación optimizada y publicación instantánea en GitHub Pages.
 
 ---
@@ -162,7 +152,7 @@ El proyecto cuenta con un pipeline automatizado de integración y entrega contin
 
 Este proyecto está distribuido bajo la licencia **GNU Affero General Public License v3.0 (AGPL-3.0)**. Garantiza la libertad de uso, estudio y colaboración abierta para la comunidad.
 
-⚠️ **Uso Comercial y Activaciones Pro:** Este proyecto no se comercializa como producto SaaS ni de suscripción. El acceso Pro para la plantilla completa se gestiona mediante invitación personal y activación offline. Para cualquier colaboración, consulta o solicitud de activación, contacta con el autor en **[michelmacias.it@gmail.com](mailto:michelmacias.it@gmail.com)**.
+Contacto: **[michelmacias.it@gmail.com](mailto:michelmacias.it@gmail.com)**.
 
 ---
 

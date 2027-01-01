@@ -183,7 +183,7 @@ const VoiceSettings: React.FC<VoiceSettingsProps> = ({
                 )
               ) : (
                 <p className="text-[11px] text-accent-text font-medium leading-relaxed">
-                  ✨ Síntesis neuronal de alta fidelidad activa (con adaptación fonética automática si estás sin conexión).
+                  Con conexión, el euskera suena con la voz de Google Translate: la frase se envía a Google. Sin conexión se usa la voz de tu dispositivo.
                 </p>
               )}
 

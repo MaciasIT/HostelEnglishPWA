@@ -216,7 +216,6 @@ const ReceivePane = ({ onDone }: { onDone: () => void }) => {
           <li>{s.phrasesStudied} frases con progreso</li>
           <li>{s.reviewItems} elementos de repaso</li>
           <li>{s.certifications} certificaciones · {s.achievements} logros</li>
-          <li>Licencia Pro: {s.premium ? 'sí' : 'no'}</li>
         </ul>
         <p role="alert" className="text-sm font-bold text-red-500">
           Esto reemplazará todo el progreso actual de este dispositivo.

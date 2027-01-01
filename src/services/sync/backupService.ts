@@ -22,20 +22,7 @@ export const MAX_QR_CHUNKS = 40;
 /** Límite de seguridad al descomprimir (anti zip-bomb). */
 const MAX_DECOMPRESSED_BYTES = 20 * 1024 * 1024;
 
-const LicenseInfoSchema = z
-  .object({
-    email: z.string(),
-    tier: z.string(),
-    type: z.string(),
-    issuedAt: z.number(),
-    expiresAt: z.number(),
-  })
-  .nullable();
-
-export const BackupStateSchema = AppStateSchema.extend({
-  isPremium: z.boolean().default(false),
-  licenseInfo: LicenseInfoSchema.default(null),
-});
+export const BackupStateSchema = AppStateSchema;
 
 export type BackupState = z.infer<typeof BackupStateSchema>;
 
@@ -135,7 +122,7 @@ export const sha256Hex = async (text: string): Promise<string> => {
 
 /* ── Empaquetado ─────────────────────────────────────────────────────── */
 
-/** Extrae del store solo la parte transferible (prefs, progress, reviewItems, license…). */
+/** Extrae del store solo la parte transferible (prefs, progress, reviewItems…). */
 export const collectState = (): BackupState => {
   const s = useAppStore.getState();
   return BackupStateSchema.parse({
@@ -147,8 +134,6 @@ export const collectState = (): BackupState => {
     examHistory: s.examHistory,
     achievements: s.achievements,
     certifications: s.certifications,
-    isPremium: s.isPremium,
-    licenseInfo: s.licenseInfo,
   });
 };
 
@@ -199,7 +184,6 @@ export const summarizeState = (state: BackupState) => ({
   reviewItems: Object.keys(state.reviewItems).length,
   certifications: state.certifications.length,
   achievements: state.achievements.length,
-  premium: state.isPremium,
   studentName: state.prefs.studentName ?? '',
 });
 
@@ -215,8 +199,6 @@ export const restoreState = (state: BackupState): void => {
     examHistory: valid.examHistory,
     achievements: valid.achievements,
     certifications: valid.certifications,
-    isPremium: valid.isPremium,
-    licenseInfo: valid.licenseInfo as never,
   } as never);
 };
 
