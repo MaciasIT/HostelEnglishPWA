@@ -38,7 +38,8 @@ La aplicación ha sido rediseñada desde sus cimientos bajo una dirección de ar
 ### Limitaciones conocidas
 - La app aún no muestra la transcripción fonética (IPA) de las frases.
 - Las traducciones al euskera están pendientes de revisión por una persona nativa.
-- El examen es de tipo test: sirve para practicar y no acredita un nivel oficial.
+- El examen es de tipo test: sirve para practicar y no acredita un nivel oficial. Su diploma tampoco.
+- Los códigos de **Equipo** se crean en el móvil de cada persona: no demuestran quién hizo el examen.
 
 ### Privacidad
 El progreso se guarda en tu dispositivo. Algunas funciones usan servicios externos (reconocimiento de voz del navegador, Google Translate, Google Fonts, Hugging Face y GitHub Pages). El detalle está en la app, en **Ajustes → Privacidad**.
@@ -55,7 +56,8 @@ El progreso se guarda en tu dispositivo. Algunas funciones usan servicios extern
   - **Módulo de Frases:** Práctica por bloques o maratón con reproducción secuencial.
   - **Quiz de Mundos:** Sistema progresivo con vidas, rachas y multiplicadores.
   - **Módulo de Dictado:** Escucha y escribe o dicta lo que has oído.
-  - **Examen:** Test de 10 preguntas por puesto, con áreas de mejora.
+  - **Examen:** Test de 10 preguntas por puesto, con las frases falladas para repasar y un diploma de práctica si apruebas.
+  - **Equipo:** El encargado reúne los códigos de los diplomas y ve quién ha aprobado y con qué nota.
 - 📱 **Experiencia Mobile-First & PWA:** Frases, flashcards, quiz y diálogos disponibles sin conexión tras la primera visita, con almacenamiento local en IndexedDB y Service Worker configurado con Workbox 7.
 
 ---

@@ -94,9 +94,9 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
           </>
         ) : (
           <>
-            <h2 className="text-3xl font-black text-primary mb-2">Certificación Laboral</h2>
+            <h2 className="text-3xl font-black text-primary mb-2">Examen por puesto</h2>
             <p className="text-accent-text font-bold text-sm mb-6">
-              {ROLE_META[selectedRole]?.title || `Certificación: ${selectedRoleMeta?.label}`}
+              {ROLE_META[selectedRole]?.title || `Examen de práctica: ${selectedRoleMeta?.label}`}
             </p>
 
             {/* Role selector */}
@@ -138,7 +138,8 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
                 value={studentName}
                 onFocus={handleFocusScroll}
                 onChange={e => setStudentName(e.target.value)}
-                placeholder="Tu nombre para el certificado"
+                maxLength={60}
+                placeholder="Tu nombre para el diploma"
                 className="w-full min-h-11 bg-surface/5 border border-border/10 rounded-2xl px-5 py-3 text-primary text-sm font-semibold placeholder-gray-600 focus:outline-none focus:border-accent transition-colors"
               />
             </div>
@@ -163,8 +164,8 @@ export default function ExamSetup({ onStart, onBack, targetLanguage }: ExamSetup
 
       <div className="grid grid-cols-3 gap-4 px-6 text-[10px] font-black uppercase tracking-widest text-tertiary">
         <div>10 Preguntas</div>
-        <div>Por Rol</div>
-        <div>70% Mínimo</div>
+        <div>{isRoleCert ? 'Por puesto' : 'De todo'}</div>
+        <div>{isRoleCert ? '70%' : '80%'} Mínimo</div>
       </div>
     </div>
   );

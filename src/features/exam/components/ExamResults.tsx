@@ -10,11 +10,11 @@ import {
 import { Phrase } from '@/store/useAppStore';
 import { getTargetText } from '@/utils/language';
 import CertificationBadge from '@/components/CertificationBadge';
+import DiplomaDownload from '@/features/progress/components/DiplomaDownload';
 import type { Certification } from '@/store/types';
 
 interface ExamResultsProps {
   certification?: Certification | null;
-  onShare?: () => void;
   score: number;
   total: number;
   incorrectIds: string[];
@@ -32,11 +32,11 @@ export default function ExamResults({
   targetLanguage,
   onRestart,
   onExit,
-  certification,
-  onShare
+  certification
 }: ExamResultsProps) {
   const [showErrors, setShowErrors] = useState(false);
-  const passed = score >= total * 0.8;
+  // Por puesto manda la nota del propio examen (70 %); el global pide el 80 %.
+  const passed = certification ? certification.passed : score >= total * 0.8;
   const precision = Math.round((score / total) * 100);
 
   return (
@@ -74,7 +74,7 @@ export default function ExamResults({
 
         <p className="text-tertiary mb-10 text-lg">
           {passed
-            ? 'Has demostrado un gran dominio de la lengua.'
+            ? 'Has acertado la mayoría de las frases.'
             : 'Un poco más de estudio y lo conseguirás.'}
         </p>
 
@@ -97,7 +97,20 @@ export default function ExamResults({
 
         {certification && (
           <div className="mb-10">
-            <CertificationBadge certification={certification} onShare={onShare} />
+            <CertificationBadge certification={certification} />
+            {certification.passed && (
+              <div className="mt-6">
+                <DiplomaDownload
+                  data={{
+                    studentName: certification.studentName,
+                    department: certification.roleLabel,
+                    grade: Math.round(certification.accuracy * 100),
+                    date: certification.examDate,
+                    certId: certification.id,
+                  }}
+                />
+              </div>
+            )}
           </div>
         )}
 

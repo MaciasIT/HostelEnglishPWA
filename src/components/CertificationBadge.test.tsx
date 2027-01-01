@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import { HashRouter } from 'react-router';
 import CertificationBadge from '@/components/CertificationBadge';
 import { Certification } from '@/store/types';
@@ -40,7 +40,7 @@ describe('CertificationBadge', () => {
 
   it('renders exam date', () => {
     renderWithRouter(<CertificationBadge certification={makeCert()} />);
-    expect(screen.getByText(/Expedido el 2026-01-15/)).toBeDefined();
+    expect(screen.getByText(/Hecho el 2026-01-15/)).toBeDefined();
   });
 
   it('renders score', () => {
@@ -48,9 +48,10 @@ describe('CertificationBadge', () => {
     expect(screen.getByText('8/10')).toBeDefined();
   });
 
-  it('renders verification code', () => {
+  it('dice que no es oficial y no enseña un código que nadie puede comprobar', () => {
     renderWithRouter(<CertificationBadge certification={makeCert()} />);
-    expect(screen.getByText('HE-A1B2-C3D4')).toBeDefined();
+    expect(screen.getByText(/sin validez oficial/)).toBeDefined();
+    expect(screen.queryByText('HE-A1B2-C3D4')).toBeNull();
   });
 
   it('shows competency index', () => {
@@ -62,16 +63,6 @@ describe('CertificationBadge', () => {
     renderWithRouter(<CertificationBadge certification={makeCert()} />);
     expect(screen.getByText('reservas')).toBeDefined();
     expect(screen.getByText('check-in')).toBeDefined();
-  });
-
-  it('calls onShare when share button is clicked', () => {
-    const onShare = vi.fn();
-    renderWithRouter(
-      <CertificationBadge certification={makeCert()} onShare={onShare} />
-    );
-    const shareBtn = screen.getByLabelText('Copiar código de verificación');
-    fireEvent.click(shareBtn);
-    expect(onShare).toHaveBeenCalledTimes(1);
   });
 
   it('renders compact mode correctly', () => {

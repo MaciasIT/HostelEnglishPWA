@@ -42,6 +42,19 @@ describe('buildExamOptions', () => {
     expect(buildExamOptions(short[0], all, 'en').every((o) => o.length < 20)).toBe(true);
   });
 
+  it('si la correcta es una pregunta, prefiere falsas que también lo sean', () => {
+    const target = p(1, '¿Algo más?', 'Anything else?');
+    const phrases = [
+      target,
+      ...['Still water?', 'Red or white?', 'Cash or card?'].map((en, i) => p(10 + i, `pregunta ${en}`, en)),
+      ...Array.from({ length: 20 }, (_, i) => p(50 + i, `frase ${i}`, `Statement ${i}x`)),
+    ];
+    for (let i = 0; i < 20; i++) {
+      const options = buildExamOptions(target, phrases, 'en');
+      expect(options.filter((o) => o.endsWith('?')).length).toBe(4);
+    }
+  });
+
   it('no ofrece como falsa otra traducción válida de la misma pregunta', () => {
     const target = p(1, '¿Quiere pagar con tarjeta?', 'Would you like to pay by card?');
     const phrases = [

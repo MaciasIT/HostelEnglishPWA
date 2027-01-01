@@ -24,29 +24,35 @@ export function buildExamOptions(target: Phrase, phrases: readonly Phrase[], lan
   const correct = getTargetText(target, language);
   const targetEs = words(target.es);
   const targetAnswer = words(correct);
-  const byLength = (a: string, b: string) =>
+  // Entre una pregunta y tres afirmaciones, la correcta se adivina sin saber idiomas.
+  const sameKind = (text: string) => text.includes('?') === correct.includes('?');
+  const byResemblance = (a: string, b: string) =>
+    Number(sameKind(b)) - Number(sameKind(a)) ||
     Math.abs(a.length - correct.length) - Math.abs(b.length - correct.length);
 
   const used = new Set([normalizeText(correct)]);
   const wrong: string[] = [];
 
   const addFrom = (group: readonly Phrase[]) => {
-    const pool = group
+    const candidates = group
       .filter(
         (phrase) =>
           overlap(targetEs, words(phrase.es)) < SAME_MEANING &&
           overlap(targetAnswer, words(getTargetText(phrase, language))) < SAME_MEANING,
       )
       .map((phrase) => getTargetText(phrase, language))
-      .sort(byLength);
+      .sort(byResemblance);
 
-    const unique = pool.filter((text) => {
+    const unique = candidates.filter((text) => {
       const key = normalizeText(text);
       if (!key || used.has(key)) return false;
       used.add(key);
       return true;
     });
-    wrong.push(...shuffle(unique.slice(0, POOL_SIZE)).slice(0, WRONG_OPTIONS - wrong.length));
+    const missing = WRONG_OPTIONS - wrong.length;
+    const best = unique.filter(sameKind).slice(0, POOL_SIZE);
+    const pool = best.length >= missing ? best : unique.slice(0, missing);
+    wrong.push(...shuffle(pool).slice(0, missing));
   };
 
   const others = phrases.filter((phrase) => phrase.id !== target.id);

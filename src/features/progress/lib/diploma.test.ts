@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { signDiploma, verifyDiplomaCode, buildDiplomaSvg, qrMatrix, shortCode, type DiplomaData } from './diploma';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { diplomaToPngBlob, signDiploma, verifyDiplomaCode, buildDiplomaSvg, nameFontSize, qrMatrix, type DiplomaData } from './diploma';
 
 const data: DiplomaData = { studentName: 'Ana <García>', department: 'Recepción Hotelera', grade: 87.4, date: '2026-11-01', certId: 'c1' };
 
@@ -7,6 +7,11 @@ async function keys() {
   const pair = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
   return { privateKey: pair.privateKey, publicRaw: new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)) };
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe('diploma', () => {
   it('firma y verifica offline', async () => {
@@ -33,13 +38,36 @@ describe('diploma', () => {
     expect(m.length).toBeGreaterThan(20);
     expect(m.every((r) => r.length === m.length)).toBe(true);
   });
-  it('SVG incluye datos escapados, QR y código corto', async () => {
+  it('SVG incluye datos escapados, QR y dice que no es oficial', async () => {
     const d = await signDiploma(data, await keys());
     const svg = buildDiplomaSvg(d);
     expect(svg).toContain('Ana &lt;García&gt;');
     expect(svg).toContain('Recepción Hotelera');
     expect(svg).toContain('87/100');
-    expect(svg).toContain(shortCode(d.code));
+    expect(svg).toContain('Diploma de práctica');
+    expect(svg).toContain('Test de práctica sin validez oficial');
     expect(svg).toMatch(/<g fill="#000"><rect/);
+  });
+  it('un nombre de 60 caracteres se encoge para caber', () => {
+    expect(nameFontSize('Ana García')).toBe(88);
+    expect(nameFontSize('a'.repeat(60))).toBeLessThan(50);
+    expect(nameFontSize('M'.repeat(60))).toBeLessThan(nameFontSize('a'.repeat(60)));
+  });
+  it('dibuja el PNG sin blob:, que la CSP de la app bloquea en imágenes', async () => {
+    const sources: string[] = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        onload = () => {};
+        set src(value: string) {
+          sources.push(value);
+          queueMicrotask(() => this.onload());
+        }
+      },
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn() } as never);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob(['x'])));
+    await diplomaToPngBlob('<svg>ñ</svg>');
+    expect(sources).toEqual(['data:image/svg+xml;charset=utf-8,%3Csvg%3E%C3%B1%3C%2Fsvg%3E']);
   });
 });

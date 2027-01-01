@@ -215,7 +215,7 @@ const ReceivePane = ({ onDone }: { onDone: () => void }) => {
         <ul className="text-sm text-tertiary list-disc pl-5">
           <li>{s.phrasesStudied} frases con progreso</li>
           <li>{s.reviewItems} elementos de repaso</li>
-          <li>{s.certifications} certificaciones · {s.achievements} logros</li>
+          <li>{s.certifications} exámenes por puesto · {s.achievements} logros</li>
         </ul>
         <p role="alert" className="text-sm font-bold text-red-500">
           Esto reemplazará todo el progreso actual de este dispositivo.

@@ -92,16 +92,6 @@ export async function verifyDiplomaCode(code: string): Promise<VerifyResult> {
   }
 }
 
-/** Código corto legible para mostrar junto al QR (primeros 12 hex de la firma). */
-export function shortCode(code: string): string {
-  const sig = code.split('.')[2] ?? '';
-  const hex = Array.from(fromB64Url(sig).slice(0, 6))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
-    .toUpperCase();
-  return `HE-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
-}
-
 /** Matriz QR (true = módulo oscuro). */
 export function qrMatrix(text: string): boolean[][] {
   const qr = qrcode(0, 'L');
@@ -117,63 +107,65 @@ const esc = (s: string) =>
 export const DIPLOMA_WIDTH = 1600;
 export const DIPLOMA_HEIGHT = 1131;
 
+const NAME_MAX_WIDTH = 1300;
+const NAME_MAX_SIZE = 88;
+
+/** Tamaño de letra con el que el nombre cabe en una línea (ancho estimado por letra). */
+export function nameFontSize(name: string): number {
+  const ems = [...name].reduce((sum, char) => sum + (/[\p{Lu}mw@]/u.test(char) ? 0.95 : 0.55), 0);
+  return Math.min(NAME_MAX_SIZE, Math.floor(NAME_MAX_WIDTH / Math.max(1, ems)));
+}
+
 /** SVG autocontenido (sin recursos externos) del diploma con QR. */
 export function buildDiplomaSvg(diploma: SignedDiploma): string {
   const { data, code } = diploma;
   const m = qrMatrix(code);
   const cell = 5;
   const qrSize = m.length * cell;
-  const qx = DIPLOMA_WIDTH - qrSize - 120;
-  const qy = DIPLOMA_HEIGHT - qrSize - 120;
+  const qx = DIPLOMA_WIDTH - qrSize - 110;
+  const qy = DIPLOMA_HEIGHT - qrSize - 110;
   let rects = '';
   m.forEach((row, r) =>
     row.forEach((dark, c) => {
       if (dark) rects += `<rect x="${qx + c * cell}" y="${qy + r * cell}" width="${cell}" height="${cell}"/>`;
     })
   );
-  const font = 'font-family="Georgia, serif"';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${DIPLOMA_WIDTH}" height="${DIPLOMA_HEIGHT}" viewBox="0 0 ${DIPLOMA_WIDTH} ${DIPLOMA_HEIGHT}" role="img" aria-label="Diploma de ${esc(data.studentName)}">
-<rect width="100%" height="100%" fill="#fffdf6"/>
-<rect x="40" y="40" width="${DIPLOMA_WIDTH - 80}" height="${DIPLOMA_HEIGHT - 80}" fill="none" stroke="#b8860b" stroke-width="8"/>
-<rect x="64" y="64" width="${DIPLOMA_WIDTH - 128}" height="${DIPLOMA_HEIGHT - 128}" fill="none" stroke="#b8860b" stroke-width="2"/>
-<text x="800" y="220" text-anchor="middle" ${font} font-size="64" fill="#1f2937" letter-spacing="6">DIPLOMA DE CERTIFICACIÓN</text>
-<text x="800" y="290" text-anchor="middle" ${font} font-size="32" fill="#6b7280">Hostel English · Inglés profesional para hostelería</text>
-<text x="800" y="420" text-anchor="middle" ${font} font-size="30" fill="#374151">Se certifica que</text>
-<text x="800" y="520" text-anchor="middle" ${font} font-size="88" font-style="italic" fill="#111827">${esc(data.studentName)}</text>
-<line x1="400" y1="545" x2="1200" y2="545" stroke="#b8860b" stroke-width="2"/>
-<text x="800" y="620" text-anchor="middle" ${font} font-size="30" fill="#374151">ha completado la certificación del departamento</text>
-<text x="800" y="690" text-anchor="middle" ${font} font-size="48" font-weight="bold" fill="#1f2937">${esc(data.department)}</text>
-<text x="800" y="770" text-anchor="middle" ${font} font-size="36" fill="#374151">con una nota de ${Math.round(data.grade)}/100</text>
-<text x="120" y="${DIPLOMA_HEIGHT - 150}" ${font} font-size="26" fill="#374151">Fecha: ${esc(data.date)}</text>
-<text x="120" y="${DIPLOMA_HEIGHT - 110}" ${font} font-size="26" fill="#374151">Código: ${esc(shortCode(code))}</text>
-<text x="${qx + qrSize / 2}" y="${qy - 16}" text-anchor="middle" ${font} font-size="20" fill="#6b7280">Verificación Ed25519 offline</text>
-<rect x="${qx - 12}" y="${qy - 12}" width="${qrSize + 24}" height="${qrSize + 24}" fill="#fff"/>
+  const text = (y: number, size: number, fill: string, content: string, extra = '') =>
+    `<text x="110" y="${y}" font-family="system-ui, sans-serif" font-size="${size}" fill="${fill}" ${extra}>${content}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${DIPLOMA_WIDTH}" height="${DIPLOMA_HEIGHT}" viewBox="0 0 ${DIPLOMA_WIDTH} ${DIPLOMA_HEIGHT}" role="img" aria-label="Diploma de práctica de ${esc(data.studentName)}">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect width="100%" height="28" fill="#10b981"/>
+${text(160, 34, '#047857', 'HostelEnglish', 'font-weight="bold"')}
+${text(260, 84, '#0f172a', 'Diploma de práctica', 'font-weight="bold"')}
+${text(440, nameFontSize(data.studentName), '#0f172a', esc(data.studentName))}
+${text(520, 34, '#334155', 'ha aprobado el examen de práctica de')}
+${text(590, 50, '#0f172a', esc(data.department), 'font-weight="bold"')}
+${text(800, 120, '#047857', `${Math.round(data.grade)}/100`, 'font-weight="bold"')}
+${text(960, 30, '#334155', `Fecha: ${esc(data.date)}`)}
+${text(1010, 30, '#334155', 'Test de práctica sin validez oficial')}
+<text x="${qx + qrSize / 2}" y="${qy - 18}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#334155">Código para tu encargado</text>
 <g fill="#000">${rects}</g>
 </svg>`;
 }
 
 /** Rasteriza el SVG a PNG (alta resolución, `scale`× el tamaño base). */
 export async function diplomaToPngBlob(svg: string, scale = 2): Promise<Blob> {
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-  try {
-    const img = new Image();
-    await new Promise<void>((res, rej) => {
-      img.onload = () => res();
-      img.onerror = () => rej(new Error('No se pudo renderizar el diploma'));
-      img.src = url;
-    });
-    const canvas = document.createElement('canvas');
-    canvas.width = DIPLOMA_WIDTH * scale;
-    canvas.height = DIPLOMA_HEIGHT * scale;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas no disponible');
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((res, rej) =>
-      canvas.toBlob((b) => (b ? res(b) : rej(new Error('Exportación PNG fallida'))), 'image/png')
-    );
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  const img = new Image();
+  await new Promise<void>((res, rej) => {
+    img.onload = () => res();
+    img.onerror = () => rej(new Error('No se pudo renderizar el diploma'));
+    // data: y no blob:, porque la CSP de index.html solo permite `img-src 'self' data:`.
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = DIPLOMA_WIDTH * scale;
+  canvas.height = DIPLOMA_HEIGHT * scale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas no disponible');
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise<Blob>((res, rej) =>
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error('Exportación PNG fallida'))), 'image/png')
+  );
 }
 
 /** Cede el hilo principal para que el navegador pinte (spinner) antes de trabajo pesado. */

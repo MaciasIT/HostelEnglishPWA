@@ -1,15 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AREAS,
   DEPARTMENTS,
-  HEAT_LABEL,
+  PASS_GRADE,
+  PRACTICE_NOTICE,
   buildReportHtml,
   computeAudit,
   importCodes,
   printReport,
   type DeptId,
   type Headcount,
-  type HeatLevel,
   type StaffEntry,
 } from '@/features/equipo/equipoAudit';
 
@@ -30,13 +29,6 @@ function load(): Persisted {
   }
   return { establishment: '', headcount: {}, entries: [] };
 }
-
-const HEAT_STYLE: Record<HeatLevel, string> = {
-  ok: 'border-l-8 border-emerald-500',
-  warn: 'border-l-8 border-amber-500',
-  critical: 'border-l-8 border-red-500',
-  none: 'border-l-8 border-border/20',
-};
 
 const Equipo: React.FC = () => {
   const [state, setState] = useState<Persisted>(load);
@@ -71,7 +63,7 @@ const Equipo: React.FC = () => {
   const removeEntry = (code: string) => setState((s) => ({ ...s, entries: s.entries.filter((e) => e.code !== code) }));
 
   const exportReport = () => {
-    const html = buildReportHtml(summary, establishment, new Date().toISOString().slice(0, 10));
+    const html = buildReportHtml(summary, entries, establishment, new Date().toISOString().slice(0, 10));
     if (!printReport(html)) setStatus('El navegador bloqueó la ventana de impresión. Permite ventanas emergentes e inténtalo de nuevo.');
   };
 
@@ -82,20 +74,15 @@ const Equipo: React.FC = () => {
       <header>
         <h1 className="text-2xl sm:text-3xl font-black text-primary">Equipo · Auditoría de plantilla</h1>
         <p className="text-secondary mt-1">
-          Modo Encargado: importa los códigos QR de certificación de tu equipo y audita su preparación para turistas internacionales.
+          Reúne los códigos de los diplomas de tu equipo y mira quién ha aprobado el examen de práctica y con qué nota.
         </p>
+        <p className="text-sm text-secondary mt-2" data-testid="equipo-aviso">{PRACTICE_NOTICE}</p>
       </header>
 
       <div aria-live="polite" role="status" className="sr-only">{status}</div>
 
-      {summary.alerts.map((a) => (
-        <div key={a.dept} role="alert" data-testid="alerta-alergenos" className="rounded-2xl border-4 border-red-600 bg-surface p-4 text-error-text font-bold">
-          <span aria-hidden="true">🚨 </span>Alerta roja · {a.message}
-        </div>
-      ))}
-
       <section aria-labelledby="eq-import" className="rounded-2xl border border-border/20 bg-surface p-4 space-y-3">
-        <h2 id="eq-import" className="text-lg font-black text-primary">Plantilla y códigos de certificación</h2>
+        <h2 id="eq-import" className="text-lg font-black text-primary">Plantilla y códigos</h2>
         <label className="block text-sm font-semibold text-secondary">
           Nombre del establecimiento
           <input className={`${field} mt-1`} value={establishment} onChange={(e) => setState((s) => ({ ...s, establishment: e.target.value }))} placeholder="Hotel Miramar" />
@@ -127,63 +114,39 @@ const Equipo: React.FC = () => {
         </label>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={onImport} disabled={busy || !text.trim()} className="min-h-11 px-4 rounded-xl bg-accent text-on-accent font-black disabled:opacity-60">
-            {busy ? 'Verificando…' : 'Importar códigos'}
+            {busy ? 'Leyendo…' : 'Importar códigos'}
           </button>
           <button type="button" onClick={exportReport} className="min-h-11 px-4 rounded-xl border-2 border-accent text-primary font-black">
-            Exportar Certificado de Calidad (PDF)
+            Exportar resumen (PDF)
           </button>
         </div>
         <p className="text-sm text-secondary" data-testid="import-status">{status}</p>
       </section>
 
       <section aria-labelledby="eq-resumen" className="space-y-3">
-        <h2 id="eq-resumen" className="text-lg font-black text-primary">Matriz de competencias</h2>
+        <h2 id="eq-resumen" className="text-lg font-black text-primary">Aprobados por departamento</h2>
         <p className="text-secondary" data-testid="resumen-global">
-          {summary.totalCertified}/{summary.totalStaff} certificados{summary.overallPct == null ? '' : ` (${summary.overallPct}%)`} · Nivel oral medio: {summary.avgLevel ?? '—'} · A2: {summary.levelCounts.A2} · B1: {summary.levelCounts.B1} · B2: {summary.levelCounts.B2}
+          {summary.totalPassed} de {summary.totalStaff} aprobados{summary.overallPct == null ? '' : ` (${summary.overallPct}%)`} · Nota media: {summary.avgGrade ?? '—'}
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {summary.depts.map((d) => (
-            <article key={d.id} data-testid={`dept-${d.id}`} className="rounded-2xl border border-border/20 bg-surface p-4">
-              <h3 className="font-black text-primary">{d.label}</h3>
-              <p className="text-3xl font-black text-primary">{d.pct == null ? '—' : `${d.pct}%`}</p>
-              <p className="text-sm text-secondary">{d.certified}/{d.headcount} certificados</p>
-              <p className="text-sm text-secondary">Nivel oral: {d.level ?? '—'}</p>
-              <div className="h-2 mt-2 rounded bg-border/20" aria-hidden="true">
-                <div className="h-2 rounded bg-emerald-500" style={{ width: `${d.pct ?? 0}%` }} />
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="eq-heat" className="space-y-2">
-        <h2 id="eq-heat" className="text-lg font-black text-primary">Heatmap de áreas críticas</h2>
-        <p className="text-sm text-secondary">Nota media de los certificados de cada departamento que cubre el área. Sólido ≥ 80 · Mejorable 70–79 · Crítico &lt; 70.</p>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-separate border-spacing-1 text-left" data-testid="heatmap">
-            <thead>
-              <tr>
-                <th scope="col" className="p-2 text-secondary">Área</th>
-                {DEPARTMENTS.map((d) => (
-                  <th key={d.id} scope="col" className="p-2 text-secondary">{d.label}</th>
-                ))}
+        {/* El nombre «heatmap» lo usan los E2E. */}
+        <table className="w-full rounded-2xl bg-surface text-left" data-testid="heatmap">
+          <thead>
+            <tr className="text-sm text-secondary">
+              <th scope="col" className="p-3">Departamento</th>
+              <th scope="col" className="p-3">Aprobados</th>
+              <th scope="col" className="p-3">Nota media</th>
+            </tr>
+          </thead>
+          <tbody>
+            {summary.depts.map((d) => (
+              <tr key={d.id} data-testid={`dept-${d.id}`} className="border-t border-border/20 text-primary">
+                <th scope="row" className="p-3 font-bold">{d.label}</th>
+                <td className="p-3">{d.pct == null ? '—' : `${d.passed} de ${d.headcount} (${d.pct}%)`}</td>
+                <td className="p-3">{d.avgGrade ?? '—'}</td>
               </tr>
-            </thead>
-            <tbody>
-              {summary.areas.map((a) => (
-                <tr key={a.id}>
-                  <th scope="row" className="p-2 text-primary font-bold">{a.label}</th>
-                  {a.cells.map((c) => (
-                    <td key={c.dept} data-heat={c.relevant ? c.heat : 'na'} className={`p-2 rounded-lg bg-surface text-primary ${c.relevant ? HEAT_STYLE[c.heat] : ''}`}>
-                      {!c.relevant ? <span className="text-secondary">n/a</span> : c.grade == null ? 'Sin datos' : <>{c.grade} · {HEAT_LABEL[c.heat]}</>}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="sr-only">{AREAS.length} áreas críticas evaluadas.</p>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section aria-labelledby="eq-lista" className="space-y-2">
@@ -195,7 +158,7 @@ const Equipo: React.FC = () => {
             {entries.map((e) => (
               <li key={e.code} className="flex items-center justify-between gap-2 p-3">
                 <span className="text-primary">
-                  <strong>{e.studentName}</strong> · {e.department} · {Math.round(e.grade)}/100 {e.dept ? '' : '(departamento no reconocido)'}
+                  <strong>{e.studentName}</strong> · {e.department} · {Math.round(e.grade)}/100 · {e.grade >= PASS_GRADE ? 'Aprobado' : 'No aprobado'} {e.dept ? '' : '(departamento no reconocido)'}
                 </span>
                 <button type="button" onClick={() => removeEntry(e.code)} aria-label={`Quitar a ${e.studentName}`} className="min-h-11 px-3 rounded-xl border border-border/30 text-primary">
                   Quitar

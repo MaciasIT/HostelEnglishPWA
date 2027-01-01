@@ -31,7 +31,7 @@ import { motion } from 'framer-motion';
 const ACHIEVEMENT_METADATA: Record<string, { title: string, desc: string, icon: ComponentType<SVGProps<SVGSVGElement>>, color: string }> = {
   'first_exam': {
     title: 'Primer Paso',
-    desc: 'Completaste tu primer examen oficial.',
+    desc: 'Completaste tu primer examen.',
     icon: StarIcon,
     color: 'from-blue-400 to-blue-600'
   },
@@ -270,7 +270,7 @@ const Progreso: React.FC = () => {
             <div className="flex items-center gap-3 mb-6 sm:mb-8">
               <span className="w-2.5 sm:w-3 h-6 sm:h-8 bg-yellow-500 rounded-full" aria-hidden="true"></span>
               <h2 id="certifications-heading" className="text-xl sm:text-2xl font-black text-primary tracking-tight">
-                Certificaciones Laborales
+                Exámenes por puesto
               </h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
