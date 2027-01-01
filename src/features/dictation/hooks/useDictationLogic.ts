@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { normalizeText, levenshteinDistance } from '@/utils/normalize';
+import { matchesDictation } from '../lib/matchesDictation';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 import useAudioControl from '@/hooks/useAudioControl';
 import { useAppStore, useShallow, Phrase } from '@/store/useAppStore';
@@ -73,12 +73,7 @@ export function useDictationLogic() {
     const correctText = targetLanguage === 'eu' ? currentPhrase.eu : currentPhrase.en;
     if (!correctText) return;
 
-    const normalizedUserAnswer = normalizeText(textToCheck);
-    const normalizedCorrectAnswer = normalizeText(correctText);
-    const distance = levenshteinDistance(normalizedUserAnswer, normalizedCorrectAnswer);
-    const toleranceThreshold = Math.floor(normalizedCorrectAnswer.length * 0.15);
-
-    const isCorrect = distance <= toleranceThreshold;
+    const isCorrect = matchesDictation(textToCheck, correctText);
     reviewPhrase(String(currentPhrase.id), isCorrect ? 'good' : 'again');
 
     if (isCorrect) {

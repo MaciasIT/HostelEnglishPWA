@@ -4,12 +4,13 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createSession, type ShiftStep } from '@/features/shift/lib/session';
 import { useAppStore } from '@/store/useAppStore';
 import { localDay } from '@/utils/localDay';
-import { stopAudio } from '@/utils/audio';
+import { canSpeak, playAudio, stopAudio } from '@/utils/audio';
 import MiTurno from './MiTurno';
 
-vi.mock('@/utils/audio', () => ({ playAudio: vi.fn(async () => {}), stopAudio: vi.fn() }));
+vi.mock('@/utils/audio', () => ({ playAudio: vi.fn(async () => {}), stopAudio: vi.fn(), canSpeak: vi.fn(async () => true) }));
 
 const data = (file: string) => JSON.parse(readFileSync(resolve(__dirname, '../../public/data', file), 'utf8'));
 const phrases = data('hostelenglish_dataset_clean.json').phrases;
@@ -98,5 +99,66 @@ describe('Mi turno · cinco frases', () => {
     open();
     await new Promise((r) => setTimeout(r, 50));
     expect(state().shift).toBeNull();
+  });
+});
+
+/** Coloca la ronda directamente en un paso. */
+function at(step: ShiftStep, situationId = 'order_taking', language: 'en' | 'eu' = 'en') {
+  const bar = phrases.filter((p: { categoria: string }) => p.categoria === 'Bar').slice(0, 5);
+  const ids = bar.map((p: { id: number }) => String(p.id));
+  const context = { day: localDay(), role: 'bar' as const, language };
+  useAppStore.setState((s) => ({
+    prefs: { ...s.prefs, targetLanguage: language },
+    shift: { ...createSession({ phraseIds: ids, listeningId: ids[1], situationId }, context), step, queue: [] },
+  }));
+  return bar[1] as { id: number; es: string; en: string; eu: string };
+}
+
+describe('Mi turno · escucha', () => {
+  const write = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
+    await user.click(screen.getByLabelText('Escribe lo que has oído'));
+    await user.paste(text);
+    await user.click(screen.getByRole('button', { name: 'Comprobar' }));
+  };
+
+  it('suena normal y más despacio, y acertar deja seguir', async () => {
+    const phrase = at('listening');
+    const user = userEvent.setup();
+    open();
+    await user.click(await screen.findByRole('button', { name: 'Escuchar' }));
+    await user.click(screen.getByRole('button', { name: 'Más despacio' }));
+    const calls = vi.mocked(playAudio).mock.calls.slice(-2);
+    expect(calls.map((c) => c[0])).toEqual([phrase.en, phrase.en]);
+    expect(calls[1][2]!.rate).toBeLessThan(calls[0][2]!.rate);
+
+    await write(user, phrase.en.toLowerCase());
+    expect(screen.getByText('¡Bien! La has entendido.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Seguir' }));
+    expect(screen.getByText(/Paso 3 de 3/)).toBeInTheDocument();
+  });
+
+  it('al fallar enseña la frase, deja otro intento y solo cuenta el primero', async () => {
+    const phrase = at('listening');
+    const user = userEvent.setup();
+    open();
+    await screen.findByText('¿Qué te han dicho?');
+    await write(user, 'no lo sé');
+    expect(screen.getByText(phrase.en)).toBeInTheDocument();
+    const saved = JSON.stringify(state().reviewItems);
+    expect(state().reviewItems[String(phrase.id)].state).toBe('relearning');
+    await write(user, phrase.en);
+    expect(screen.getByText('¡Bien! La has entendido.')).toBeInTheDocument();
+    expect(JSON.stringify(state().reviewItems)).toBe(saved);
+  });
+
+  it('saltar no cuenta como fallo, y avisa si no hay voz', async () => {
+    vi.mocked(canSpeak).mockResolvedValueOnce(false);
+    at('listening');
+    const user = userEvent.setup();
+    open();
+    expect(await screen.findByText(/no tiene voz para leerla/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Saltar este paso' }));
+    expect(state().reviewItems).toEqual({});
+    expect(state().shift!.step).toBe('situation');
   });
 });

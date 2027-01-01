@@ -72,6 +72,18 @@ export const stopAudio = (): void => {
   stopPcmAudio();
 };
 
+/** ¿Hay con qué leer en ese idioma? Algunos móviles no traen ninguna voz. */
+export const canSpeak = async (lang: 'en' | 'eu'): Promise<boolean> => {
+  if (typeof window === 'undefined') return false;
+  if (lang === 'eu' && (navigator.onLine || (await isBasqueVoiceInstalled()))) return true;
+  const synth = window.speechSynthesis;
+  if (!synth) return false;
+  if (synth.getVoices().length > 0) return true;
+  // Chrome carga las voces tarde: se le da un momento.
+  await new Promise((done) => setTimeout(done, 1000));
+  return synth.getVoices().length > 0;
+};
+
 export const playAudio = async (
   text: string,
   lang: 'en' | 'eu' | 'es',

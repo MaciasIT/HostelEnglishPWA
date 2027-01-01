@@ -1,5 +1,6 @@
 import PageContainer from '@/components/layout/PageContainer';
 import { PageSkeleton } from '@/components/Skeleton';
+import ListeningStep from '@/features/shift/components/ListeningStep';
 import PhraseStep from '@/features/shift/components/PhraseStep';
 import ShiftHeader from '@/features/shift/components/ShiftHeader';
 import { primaryButton } from '@/features/shift/components/styles';
@@ -12,10 +13,11 @@ function phrasePosition({ phraseIds, queue, repeated }: ShiftSession): string {
 }
 
 export default function MiTurno() {
-  const { session, byId, language, rate, next } = useShift();
+  const { session, byId, language, rate, rateListening, next } = useShift();
   if (!session) return <PageSkeleton />;
 
   const phrase = byId.get(session.queue[0]);
+  const heard = byId.get(session.listeningId);
   return (
     <PageContainer>
       <div className="w-full max-w-xl mx-auto">
@@ -28,6 +30,8 @@ export default function MiTurno() {
             position={phrasePosition(session)}
             onRate={rate}
           />
+        ) : session.step === 'listening' && heard ? (
+          <ListeningStep phrase={heard} language={language} onFirstAnswer={rateListening} onDone={next} />
         ) : (
           <button type="button" onClick={next} className={primaryButton}>Seguir</button>
         )}

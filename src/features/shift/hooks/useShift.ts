@@ -75,9 +75,17 @@ export function useShift() {
     saveShift(afterRating(session, rating));
   };
 
+  /** La escucha solo cuenta el primer intento. */
+  const rateListening = (correct: boolean) => {
+    if (!session) return;
+    const { reviewPhrase, recordActivity } = useAppStore.getState();
+    reviewPhrase(session.listeningId, correct ? 'good' : 'again');
+    recordActivity();
+  };
+
   const next = () => {
     if (session) saveShift(nextStep(session));
   };
 
-  return { session, byId, scenarios, conversations, language, rate, next, startAnother: start };
+  return { session, byId, scenarios, conversations, language, rate, rateListening, next, startAnother: start };
 }
