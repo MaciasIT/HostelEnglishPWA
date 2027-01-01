@@ -1,5 +1,7 @@
 # HostelInglés PWA — Auditoría de Producto y Roadmap Funcional 2026
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Autor:** Asesoría de Producto  
 **Fecha:** 2026-11-01  
 **Versión actual del producto:** 2.5.2 (en despliegue)  

@@ -1,5 +1,7 @@
 # Auditoría UX/UI móvil 2026 — HostelEnglishPWA
 
+> **Documento histórico (noviembre de 2026).** Se conserva como registro. Puede describir funciones que cambiaron o se retiraron después. Lo vigente está en el [README](../../README.md) y el [CHANGELOG](../../CHANGELOG.md).
+
 **Fecha:** 2026-11-02  
 **Estado:** correcciones aplicadas; regresión automatizada en verde.  
 **Base examinada:** aplicación web en Chromium con viewports emulados de 360×800, 375×667 y 393×852. No se conectaron dispositivos físicos.
