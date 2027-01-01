@@ -1,5 +1,6 @@
 import { StateCreator } from 'zustand';
 import { ExamResult, Certification } from '../types';
+import { localDay } from '@/utils/localDay';
 import { queueProgressEvent, type ProgressEvent } from '@/services/syncService';
 
 export interface ProgressSlice {
@@ -36,7 +37,7 @@ export const createProgressSlice: StateCreator<ProgressSlice> = (set, get) => ({
   },
 
   recordActivity: () => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDay();
     set((state) => ({
       dailyActivity: {
         ...state.dailyActivity,
@@ -48,7 +49,7 @@ export const createProgressSlice: StateCreator<ProgressSlice> = (set, get) => ({
   },
 
   recordExamResult: (score: number, total: number) => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDay();
     const newResult = { date: today, score, total };
 
     set((state) => {

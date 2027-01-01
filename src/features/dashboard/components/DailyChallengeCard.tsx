@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { CheckCircleIcon, FireIcon, GiftIcon } from '@heroicons/react/24/outline';
 import { useAppStore, useShallow } from '@/store/useAppStore';
+import { localDay } from '@/utils/localDay';
 
 // ---------------------------------------------------------------------------
 // Hook: derived state for daily challenge
@@ -35,7 +36,7 @@ export function useDailyChallenge() {
     progress,
     completeStep,
     claimReward,
-    isToday: lastChallengeDate === new Date().toISOString().split('T')[0],
+    isToday: lastChallengeDate === localDay(),
   };
 }
 

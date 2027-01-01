@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { AppStateSchema } from '@/models/schemas';
 import { DataValidator } from '@/db/DataValidator';
 import { useAppStore } from '@/store/useAppStore';
+import { localDay } from '@/utils/localDay';
 
 /**
  * PM-05 · Respaldo y transferencia P2P zero-knowledge.
@@ -211,7 +212,7 @@ export const importBackupPayload = async (payload: string): Promise<BackupState>
 /* ── Fichero .he-backup ──────────────────────────────────────────────── */
 
 export const backupFileName = (date: Date = new Date()): string =>
-  `hostelenglish-${date.toISOString().slice(0, 10)}${BACKUP_EXTENSION}`;
+  `hostelenglish-${localDay(date)}${BACKUP_EXTENSION}`;
 
 export const payloadToBlob = (payload: string): Blob => new Blob([payload], { type: 'application/octet-stream' });
 

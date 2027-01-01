@@ -7,6 +7,7 @@ import {
   ROLE_META,
   type ExamQuestionResult,
 } from '@/services/certificationCalculator';
+import { localDay } from '@/utils/localDay';
 
 describe('certificationCalculator', () => {
   describe('calculateCategoryScores', () => {
@@ -132,7 +133,7 @@ describe('certificationCalculator', () => {
       expect(cert.passed).toBe(false); // 50% < 70%
       expect(cert.verificationCode).toMatch(/^HE-/);
       expect(cert.id).toMatch(/^cert-/);
-      expect(cert.examDate).toBe(new Date().toISOString().split('T')[0]);
+      expect(cert.examDate).toBe(localDay());
     });
 
     it('marks as passed when accuracy >= threshold', () => {

@@ -35,3 +35,26 @@ describe('fichas de repaso al recargar', () => {
     expect(isDue(state.reviewItems['5'])).toBe(true);
   });
 });
+
+describe('ronda de «Mi turno» al recargar', () => {
+  beforeEach(() => del(KEY));
+  const shift = {
+    day: '2027-01-15', role: 'bar', language: 'en', step: 'phrases',
+    phraseIds: ['1', '2'], listeningId: '1', situationId: 'order_taking', queue: ['2'], repeated: [],
+  };
+
+  it('sigue en la misma frase', async () => {
+    const state = await load({ shift, recentSituations: ['checkin'] });
+    expect(state.shift).toEqual(shift);
+    expect(state.recentSituations).toEqual(['checkin']);
+  });
+
+  it('una ronda rota se descarta y lo demás queda intacto', async () => {
+    const examHistory = [{ date: '2026-12-01', score: 8, total: 10 }];
+    const state = await load({
+      shift: { ...shift, queue: 7 }, reviewItems: { '1': good }, progress: { '1': 2 }, examHistory,
+    });
+    expect(state.shift).toBeNull();
+    expect(state).toMatchObject({ reviewItems: { '1': good }, progress: { '1': 2 }, examHistory });
+  });
+});

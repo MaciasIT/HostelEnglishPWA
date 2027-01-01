@@ -11,11 +11,12 @@ import { ProgressSlice, createProgressSlice } from "./slices/progressSlice";
 import { UISlice, createUISlice } from "./slices/uiSlice";
 import { ReviewSlice, createReviewSlice } from "./slices/reviewSlice";
 import { DailyChallengeSlice, createDailyChallengeSlice } from "./slices/dailyChallengeSlice";
+import { ShiftSlice, createShiftSlice } from "./slices/shiftSlice";
 
 /**
  * Unified application state type combining all slices
  */
-export type AppState = DataSlice & PrefsSlice & ProgressSlice & UISlice & ReviewSlice & DailyChallengeSlice & {
+export type AppState = DataSlice & PrefsSlice & ProgressSlice & UISlice & ReviewSlice & DailyChallengeSlice & ShiftSlice & {
   version: number;
 };
 
@@ -33,6 +34,7 @@ export const useAppStore = create<AppState>()(
       ...createUISlice(...a),
       ...createReviewSlice(...a),
       ...createDailyChallengeSlice(...a),
+      ...createShiftSlice(...a),
     }),
     {
       name: "hostelenglish-storage",
@@ -55,6 +57,8 @@ export const useAppStore = create<AppState>()(
         currentChallenge: state.currentChallenge,
         lastChallengeDate: state.lastChallengeDate,
         certifications: state.certifications,
+        shift: state.shift,
+        recentSituations: state.recentSituations,
       }),
     }
   )
