@@ -1,4 +1,5 @@
 import { get, set, del, withTimeout } from '../db';
+import { backfillFromProgress } from '@/services/fsrsScheduler';
 
 /** Tiempo máximo para leer/migrar el estado persistido antes de arrancar con el de por defecto. */
 export const STORAGE_READ_TIMEOUT_MS = 2000;
@@ -49,7 +50,9 @@ const readAndMigrate = async (name: string): Promise<string | null> => {
   // (retos, barra lateral...), así que se conservan las originales.
   const { DataValidator } = await import('../db/DataValidator');
   const validated = DataValidator.validateAndRepair(data);
-  const state = { ...data, ...validated };
+  // 3. Quien ya tenía progreso antes de existir los repasos recibe sus fichas.
+  const reviewItems = backfillFromProgress(validated.progress, validated.reviewItems);
+  const state = { ...data, ...validated, reviewItems };
 
   return JSON.stringify({ state, version: zustandVersion });
 };

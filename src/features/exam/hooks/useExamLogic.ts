@@ -26,6 +26,7 @@ export function useExamLogic() {
     frases,
     progress,
     advancePhraseProgress,
+    reviewPhrase,
     recordExamResult,
     frasesLoaded,
     loadFrases,
@@ -34,6 +35,7 @@ export function useExamLogic() {
     frases: state.frases,
     progress: state.progress,
     advancePhraseProgress: state.advancePhraseProgress,
+    reviewPhrase: state.reviewPhrase,
     recordExamResult: state.recordExamResult,
     recordCertification: state.recordCertification,
     frasesLoaded: state.frasesLoaded,
@@ -113,6 +115,8 @@ export function useExamLogic() {
     const isCorrect = option === correctText;
 
     setTimeout(() => {
+      reviewPhrase(String(currentQuestion!.id), isCorrect ? 'good' : 'again');
+
       if (isCorrect) {
         haptics.trigger('SUCCESS');
         setResults(prev => ({
@@ -171,7 +175,7 @@ export function useExamLogic() {
         setExamState('results');
       }
     }, 600);
-  }, [selectedOption, currentQuestion, targetLanguage, progress, advancePhraseProgress, currentIndex, examPhrases.length, examConfig, questionResults, results, recordExamResult]);
+  }, [selectedOption, currentQuestion, targetLanguage, progress, advancePhraseProgress, reviewPhrase, currentIndex, examPhrases.length, examConfig, questionResults, results, recordExamResult]);
 
   const resetExam = useCallback(() => {
     setExamState('setup');

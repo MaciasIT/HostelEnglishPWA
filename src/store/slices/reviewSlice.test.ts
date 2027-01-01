@@ -1,99 +1,49 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { create } from 'zustand';
 import { createReviewSlice, type ReviewSlice } from '@/store/slices/reviewSlice';
-import type { Phrase } from '@/store/types';
 
-const makePhrase = (id: number | string): Phrase => ({
-  id,
-  es: 'hola',
-  en: 'hello',
-  categoria: 'Saludos',
-});
+const buildStore = () => create<ReviewSlice>()((...a) => createReviewSlice(...a));
 
-const buildStore = () =>
-  create<ReviewSlice>()((...a) => ({
-    ...createReviewSlice(...a),
-  }));
-
-describe('reviewSlice', () => {
+describe('reviewSlice.reviewPhrase', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 1, 10, 0));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it('should initialize with empty reviewItems and duePhrases', () => {
+  it('crea la ficha la primera vez que se valora una frase', () => {
     const store = buildStore();
     expect(store.getState().reviewItems).toEqual({});
-    expect(store.getState().duePhrases).toEqual([]);
+    const item = store.getState().reviewPhrase('7', 'good');
+    expect(item).toMatchObject({ id: '7', reps: 1, state: 'review' });
+    expect(store.getState().reviewItems['7']).toEqual(item);
+    expect(Date.parse(item.dueDate)).toBeGreaterThan(Date.now());
   });
 
-  it('getDuePhrases returns only phrases with due items', () => {
+  it('acertar otra vez el mismo día no aleja la frase', () => {
     const store = buildStore();
-    store.setState({
-      reviewItems: {
-        '1': {
-          id: '1',
-          dueDate: new Date('2026-11-01T10:00:00Z'),
-          difficulty: 5,
-          stability: 10,
-          retrievability: 0.9,
-          lapses: 0,
-          reps: 1,
-          state: 'review',
-        },
-        '2': {
-          id: '2',
-          dueDate: new Date('2099-01-01T10:00:00Z'),
-          difficulty: 5,
-          stability: 10,
-          retrievability: 0.9,
-          lapses: 0,
-          reps: 1,
-          state: 'review',
-        },
-      },
-    });
-
-    const phrases = [makePhrase(1), makePhrase(2)];
-    const due = store.getState().getDuePhrases(phrases);
-
-    expect(due).toHaveLength(1);
-    expect(due[0].id).toBe(1);
+    const first = store.getState().reviewPhrase('7', 'good');
+    expect(store.getState().reviewPhrase('7', 'easy')).toBe(first);
   });
 
-  it('reviewPhrase updates reviewItems and removes from duePhrases', () => {
+  it('fallar el mismo día sí cuenta, pero solo una vez', () => {
     const store = buildStore();
-    const item = {
-      id: '1',
-      dueDate: new Date('2026-11-01T10:00:00Z'),
-      difficulty: 5,
-      stability: 10,
-      retrievability: 0.9,
-      lapses: 0,
-      reps: 1,
-      state: 'review' as const,
-    };
-
-    store.setState({ reviewItems: { '1': item }, duePhrases: [makePhrase(1)] });
-    const phrases = [makePhrase(1)];
-
-    const updated = store.getState().reviewPhrase('1', 'good', phrases);
-
-    expect(updated).not.toBeNull();
-    expect(store.getState().duePhrases).toHaveLength(0);
-    expect(store.getState().reviewItems['1'].reps).toBe(2);
+    store.getState().reviewPhrase('7', 'good');
+    vi.setSystemTime(new Date(2026, 10, 1, 12, 0));
+    const failed = store.getState().reviewPhrase('7', 'again');
+    expect(failed.lapses).toBe(1);
+    expect(store.getState().reviewPhrase('7', 'again')).toBe(failed);
+    expect(store.getState().reviewPhrase('7', 'good')).toBe(failed);
   });
 
-  it('reviewPhrase returns null for unknown phrase', () => {
+  it('otro día vuelve a programarla', () => {
     const store = buildStore();
-    const result = store.getState().reviewPhrase('unknown', 'good', []);
-    expect(result).toBeNull();
-  });
-
-  it('migrateLegacyProgress converts old progress levels', () => {
-    const store = buildStore();
-    store.getState().migrateLegacyProgress({ '1': 3, '2': 0 });
-
-    expect(store.getState().reviewItems['1'].stability).toBe(21);
-    expect(store.getState().reviewItems['2'].reps).toBe(0);
+    const first = store.getState().reviewPhrase('7', 'good');
+    vi.setSystemTime(new Date(first.dueDate));
+    const second = store.getState().reviewPhrase('7', 'good');
+    expect(second.reps).toBe(2);
+    expect(Date.parse(second.dueDate) - Date.now()).toBeGreaterThan(Date.parse(first.dueDate) - Date.parse(first.lastReview!));
   });
 });

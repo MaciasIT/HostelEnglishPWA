@@ -21,6 +21,7 @@ const mockState = {
   loadFrases: vi.fn(),
   progress: {},
   advancePhraseProgress: vi.fn(),
+  reviewPhrase: vi.fn(),
   categories: ['Saludos', 'General'],
   activePhraseSet: mockFrases, // Simula una sesión activa
   setActivePhraseSet: vi.fn(),

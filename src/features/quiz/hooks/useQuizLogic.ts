@@ -10,7 +10,7 @@ import type { JobRole } from '@/store/types';
 const STREAK_MILESTONE = 7;
 
 export const useQuizLogic = (category: string | null, mode: QuizMode, role?: JobRole | null) => {
-  const { frases, progress, advancePhraseProgress, prefs } = useAppStore();
+  const { frases, progress, advancePhraseProgress, reviewPhrase, prefs } = useAppStore();
   const { targetLanguage } = prefs;
 
   const [score, setScore] = useState(0);
@@ -91,6 +91,8 @@ export const useQuizLogic = (category: string | null, mode: QuizMode, role?: Job
       isCorrect = answer === targetText;
     }
 
+    reviewPhrase(String(currentQuestion.target.id), isCorrect ? 'good' : 'again');
+
     if (isCorrect) {
       const nextStreak = streak + 1;
       setScore(s => s + 1);
@@ -111,7 +113,7 @@ export const useQuizLogic = (category: string | null, mode: QuizMode, role?: Job
     }
     setTotalQuestions(t => t + 1);
     setQuestionsHandledInLevel(q => q + 1);
-  }, [currentQuestion, feedback, lives, streak, mode, progress, targetLanguage, advancePhraseProgress]);
+  }, [currentQuestion, feedback, lives, streak, mode, progress, targetLanguage, advancePhraseProgress, reviewPhrase]);
 
 
   const handleNextQuestion = useCallback(() => {

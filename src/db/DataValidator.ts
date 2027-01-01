@@ -1,4 +1,4 @@
-import { AppStateSchema, AppStateV1 } from '../models/schemas';
+import { AppStateSchema, AppStateV1, ReviewItemSchema, type ReviewItems } from '../models/schemas';
 
 const initialState: AppStateV1 = {
   version: 1,
@@ -23,6 +23,16 @@ const initialState: AppStateV1 = {
   certifications: [],
 };
 
+/** Conserva las fichas válidas: una rota no debe borrar el resto. */
+function rescueReviewItems(raw: unknown): ReviewItems {
+  const rescued: ReviewItems = {};
+  for (const [id, value] of Object.entries((raw ?? {}) as Record<string, unknown>)) {
+    const parsed = ReviewItemSchema.safeParse(value);
+    if (parsed.success) rescued[id] = parsed.data;
+  }
+  return rescued;
+}
+
 export class DataValidator {
   /**
    * Validates data with Zod and applies Soft Reset if it's partially broken.
@@ -42,10 +52,7 @@ export class DataValidator {
         result.progress = AppStateSchema.shape.progress.parse(raw.progress);
       } catch { console.warn("Omitiendo progreso corrupto"); }
 
-      // Rescatar reviewItems si es válido
-      try {
-        result.reviewItems = AppStateSchema.shape.reviewItems.parse(raw.reviewItems);
-      } catch { console.warn("Omitiendo reviewItems corruptos"); }
+      result.reviewItems = rescueReviewItems(raw.reviewItems);
 
       // Rescatar preferencias si son válidas
       try {
@@ -66,6 +73,11 @@ export class DataValidator {
       try {
         result.achievements = AppStateSchema.shape.achievements.parse(raw.achievements);
       } catch { console.warn("Omitiendo logros corruptos"); }
+
+      // Rescatar certificaciones si son válidas
+      try {
+        result.certifications = AppStateSchema.shape.certifications.parse(raw.certifications);
+      } catch { console.warn("Omitiendo certificaciones corruptas"); }
 
       return result;
     }

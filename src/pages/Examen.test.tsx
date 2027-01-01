@@ -24,6 +24,7 @@ describe('Examen Module', () => {
             frasesLoaded: true,
             loadFrases: vi.fn(),
             advancePhraseProgress: vi.fn(),
+  reviewPhrase: vi.fn(),
             recordExamResult: vi.fn(),
             recordCertification: vi.fn(),
             setPreferredRole: vi.fn(),

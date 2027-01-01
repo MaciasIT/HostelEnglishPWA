@@ -62,7 +62,7 @@ function nowMs(): number {
 function buildReviewItems(n: number, now = new Date()): ReviewItem[] {
   return Array.from({ length: n }, (_, i) => ({
     id: `phrase-${i}`,
-    dueDate: new Date(now.getTime() - i * 3600_000), // vencidas de forma escalonada
+    dueDate: new Date(now.getTime() - i * 3600_000).toISOString(), // vencidas de forma escalonada
     difficulty: 5,
     stability: 0.1,
     retrievability: 0,

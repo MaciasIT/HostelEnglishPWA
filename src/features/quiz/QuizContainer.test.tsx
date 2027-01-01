@@ -15,6 +15,7 @@ const mockState = {
   ],
   progress: {},
   advancePhraseProgress: vi.fn(),
+  reviewPhrase: vi.fn(),
   prefs: {
       targetLanguage: 'en',
       phraseSettings: { rate: 1, pitch: 1, voiceURI: '' }

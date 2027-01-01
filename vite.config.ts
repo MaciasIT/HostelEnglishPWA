@@ -41,10 +41,10 @@ export default defineConfig({
             icons: [{ src: "icons/pwa-192x192.png", sizes: "192x192", type: "image/png" }],
           },
           {
-            name: "Repaso Vencido",
+            name: "Repasos de hoy",
             short_name: "Repaso",
             description: "Repasa las frases que tocan hoy",
-            url: "/HostelEnglishPWA/#/frases?tab=due",
+            url: "/HostelEnglishPWA/#/flashcards?repaso=hoy",
             icons: [{ src: "icons/pwa-192x192.png", sizes: "192x192", type: "image/png" }],
           },
           {

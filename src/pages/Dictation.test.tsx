@@ -33,6 +33,7 @@ describe('<Dictation />', () => {
         setPhraseSetting: vi.fn(),
         progress: {},
         advancePhraseProgress: vi.fn(),
+  reviewPhrase: vi.fn(),
       };
       if (typeof selector === 'function') {
         return selector(state as unknown as AppState);

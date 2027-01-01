@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 export type ReviewItem = {
   id: string;
+  /** Fechas en ISO 8601: sobreviven a JSON, IndexedDB y respaldos. */
   dueDate: string;
+  /** Ausente en fichas guardadas antes de la fase 2. */
+  lastReview?: string;
   difficulty: number;
   stability: number;
   retrievability: number;
@@ -13,9 +16,12 @@ export type ReviewItem = {
 
 export type ReviewItems = Record<string, ReviewItem>;
 
+const DateStringSchema = z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'Fecha no válida');
+
 export const ReviewItemSchema: z.ZodType<ReviewItem> = z.object({
   id: z.string(),
-  dueDate: z.string(),
+  dueDate: DateStringSchema,
+  lastReview: DateStringSchema.optional(),
   difficulty: z.number().min(1).max(10),
   stability: z.number().nonnegative(),
   retrievability: z.number().min(0).max(1),

@@ -6,7 +6,7 @@ import { AcademicCapIcon, BookOpenIcon, StarIcon } from '@heroicons/react/24/out
 import PhraseCard from '@/components/PhraseCard';
 
 export default function Estudio() {
-  const { frases, categories, progress, advancePhraseProgress, frasesLoaded, loadFrases } = useAppStore();
+  const { frases, categories, progress, advancePhraseProgress, reviewPhrase, frasesLoaded, loadFrases } = useAppStore();
 
 
   const [showWelcome, setShowWelcome] = useState(true);
@@ -113,7 +113,10 @@ export default function Estudio() {
           <div className="w-full mb-12 animate-in fade-in zoom-in duration-500">
             <PhraseCard
               phrase={currentPhrase}
-              onAdvanceProgress={advancePhraseProgress}
+              onAdvanceProgress={(id) => {
+                advancePhraseProgress(id);
+                reviewPhrase(id, 'good');
+              }}
               progressLevel={progress[currentPhrase.id] || 0}
             />
           </div>

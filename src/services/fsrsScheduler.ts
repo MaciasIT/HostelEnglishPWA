@@ -1,230 +1,116 @@
-export type Rating = 'again' | 'hard' | 'good' | 'easy';
+import { createEmptyCard, fsrs, Rating as FsrsRating, State, type Card, type Grade } from 'ts-fsrs';
+import type { ReviewItem } from '@/models/schemas';
 
-export interface ReviewItem {
-  id: string;
-  dueDate: Date;
-  difficulty: number; // 1..10
-  stability: number;  // days
-  retrievability: number; // 0..1
-  lapses: number;
-  reps: number;
-  state: 'new' | 'learning' | 'review' | 'relearning';
-}
+export type { ReviewItem };
+export type Rating = 'again' | 'hard' | 'good' | 'easy';
 
 export interface ReviewResult {
   item: ReviewItem;
   nextDueDate: Date;
-  nextDifficulty: number;
-  nextStability: number;
-  nextRetrievability: number;
 }
 
-const DEFAULT_W = [
-  0.4, 0.6, 2.4, 5.8, 4.93, 0.94, 0.86, 0.01,
-  1.49, 0.14, 0.94, 2.18, 0.05, 0.34, 1.26, 0.29, 2.61,
-  0.0, 0.0, 0.0, 0.0,
-];
+const DAY_MS = 86_400_000;
+/** Tope de un año (la librería separa Difícil/Bien/Fácil sumando un día). */
+const MAXIMUM_INTERVAL_DAYS = 365;
+/** Repasos por día al crear las fichas de quien ya tenía progreso. */
+export const BACKFILL_PER_DAY = 20;
 
-const DEFAULT_REQUEST_RETENTION = 0.9;
-const DEFAULT_MAXIMUM_INTERVAL = 36500;
+// Sin pasos de minutos: una frase vuelve, como pronto, al día siguiente.
+const scheduler = fsrs({
+  enable_fuzz: false,
+  enable_short_term: false,
+  maximum_interval: MAXIMUM_INTERVAL_DAYS,
+});
 
-function clamp(v: number, min: number, max: number): number {
-  return Math.min(Math.max(v, min), max);
+const GRADES: Record<Rating, Grade> = {
+  again: FsrsRating.Again,
+  hard: FsrsRating.Hard,
+  good: FsrsRating.Good,
+  easy: FsrsRating.Easy,
+};
+
+/**
+ * Último repaso de la ficha. Las guardadas antes de existir `lastReview` se
+ * programaban a `stability` días vista, así que se deduce de la fecha prevista.
+ */
+function lastReviewOf(item: ReviewItem, now: Date): Date {
+  const known = item.lastReview
+    ? Date.parse(item.lastReview)
+    : Date.parse(item.dueDate) - Math.max(1, Math.round(item.stability)) * DAY_MS;
+  // Un reloj atrasado no debe dar tiempo transcurrido negativo.
+  return new Date(Number.isNaN(known) ? now : Math.min(known, now.getTime()));
 }
 
-function meanRevert(init: number, current: number): number {
-  return 0.01 * init + 0.99 * current;
+function toCard(item: ReviewItem, now: Date): Card {
+  if (item.reps === 0) return createEmptyCard(now);
+  return {
+    ...createEmptyCard(now),
+    due: new Date(item.dueDate),
+    stability: Math.max(item.stability, 0.1),
+    difficulty: item.difficulty,
+    reps: item.reps,
+    lapses: item.lapses,
+    state: State.Review,
+    last_review: lastReviewOf(item, now),
+  };
 }
 
-function nextInterval(stability: number, requestRetention: number, maximumInterval: number): number {
-  const interval = stability * 9 * (1 / requestRetention - 1);
-  return clamp(Math.round(interval), 1, maximumInterval);
-}
-
-function computeNextDifficulty(
-  difficulty: number,
-  rating: Rating,
-  w4: number,
-  _w5: number,
-  w6: number
-): number {
-  const delta = rating === 'again' ? 1 : rating === 'hard' ? 2 : rating === 'good' ? 3 : 4;
-  const nextD = difficulty - w6 * (delta - 3);
-  return clamp(meanRevert(w4, nextD), 1, 10);
-}
-
-function hardPenalty(rating: Rating, w15: number): number {
-  return rating === 'hard' ? w15 : 1;
-}
-
-function easyBonus(rating: Rating, w16: number): number {
-  return rating === 'easy' ? w16 : 1;
-}
-
-function nextRecallStability(
-  difficulty: number,
-  stability: number,
-  retrievability: number,
-  rating: Rating,
-  w: number[]
-): number {
-  const w8 = w[8];
-  const w9 = w[9];
-  const w10 = w[10];
-  const w15 = w[15];
-  const w16 = w[16];
-
-  const hp = hardPenalty(rating, w15);
-  const eb = easyBonus(rating, w16);
-
-  return (
-    stability *
-    (1 +
-      Math.exp(w8) *
-        (11 - difficulty) *
-        Math.pow(stability, -w9) *
-        (Math.exp((1 - retrievability) * w10) - 1) *
-        hp *
-        eb)
-  );
-}
-
-function nextForgetStability(
-  difficulty: number,
-  stability: number,
-  retrievability: number,
-  w: number[]
-): number {
-  const w11 = w[11];
-  const w12 = w[12];
-  const w13 = w[13];
-  const w14 = w[14];
-
-  return (
-    w11 *
-    Math.pow(difficulty, -w12) *
-    (Math.pow(stability + 1, w13) - 1) *
-    Math.exp((1 - retrievability) * w14)
-  );
-}
-
-function initStability(rating: Rating, w: number[]): number {
-  const idx = rating === 'again' ? 0 : rating === 'hard' ? 1 : rating === 'good' ? 2 : 3;
-  return Math.max(w[idx], 0.1);
-}
-
-function initDifficulty(rating: Rating, w: number[]): number {
-  const w4 = w[4];
-  const w5 = w[5];
-  const delta = rating === 'again' ? 1 : rating === 'hard' ? 2 : rating === 'good' ? 3 : 4;
-  const nextD = w4 - w5 * (delta - 3);
-  return clamp(meanRevert(w4, nextD), 1, 10);
-}
-
-export function computeRetrievability(stability: number, elapsedDays: number): number {
-  return Math.pow(1 + elapsedDays / (9 * stability), -1);
-}
-
-export function scheduleNextReview(
-  item: ReviewItem,
-  rating: Rating,
-  now: Date = new Date(),
-  w: number[] = DEFAULT_W,
-  requestRetention = DEFAULT_REQUEST_RETENTION,
-  maximumInterval = DEFAULT_MAXIMUM_INTERVAL
-): ReviewResult {
-  const elapsedDays =
-    item.state === 'new'
-      ? 0
-      : (now.getTime() - item.dueDate.getTime()) / 86400000;
-
-  const retrievability = computeRetrievability(item.stability, elapsedDays);
-  let nextDifficulty: number;
-  let nextStability: number;
-
-  if (item.reps === 0) {
-    nextDifficulty = initDifficulty(rating, w);
-    nextStability = initStability(rating, w);
-  } else if (rating === 'again') {
-    nextDifficulty = computeNextDifficulty(item.difficulty, rating, w[4], w[5], w[6]);
-    nextStability = nextForgetStability(item.difficulty, item.stability, retrievability, w);
-  } else {
-    nextDifficulty = computeNextDifficulty(item.difficulty, rating, w[4], w[5], w[6]);
-    nextStability = nextRecallStability(
-      item.difficulty,
-      item.stability,
-      retrievability,
-      rating,
-      w
-    );
-  }
-
-  const nextIntervalDays = nextInterval(nextStability, requestRetention, maximumInterval);
-  const nextDueDate = new Date(now.getTime() + nextIntervalDays * 86400000);
-
-  const newState =
-    rating === 'again' ? 'relearning' : 'review';
+export function scheduleNextReview(item: ReviewItem, rating: Rating, now: Date = new Date()): ReviewResult {
+  const card = toCard(item, now);
+  const next = scheduler.next(card, now, GRADES[rating]).card;
 
   return {
     item: {
-      ...item,
-      reps: item.reps + 1,
-      lapses: rating === 'again' ? item.lapses + 1 : item.lapses,
-      dueDate: nextDueDate,
-      difficulty: nextDifficulty,
-      stability: nextStability,
-      retrievability,
-      state: newState,
+      id: item.id,
+      dueDate: next.due.toISOString(),
+      lastReview: now.toISOString(),
+      difficulty: next.difficulty,
+      stability: next.stability,
+      retrievability: item.reps === 0 ? 0 : scheduler.get_retrievability(card, now, false),
+      lapses: next.lapses,
+      reps: next.reps,
+      state: rating === 'again' ? 'relearning' : 'review',
     },
-    nextDueDate,
-    nextDifficulty,
-    nextStability,
-    nextRetrievability: retrievability,
+    nextDueDate: next.due,
   };
 }
 
-export function migrateFromProgress(
-  phraseId: string,
-  oldLevel: number
-): ReviewItem {
-  const now = new Date();
-  const state: ReviewItem['state'] =
-    oldLevel >= 3 ? 'review' : oldLevel === 1 ? 'learning' : 'new';
+/** Toca repasar si vence antes de que acabe el día local. Las nunca estudiadas no cuentan. */
+export function isDue(item: Pick<ReviewItem, 'dueDate'> & { reps?: number }, now: Date = new Date()): boolean {
+  if (item.reps === 0) return false;
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return Date.parse(item.dueDate) < tomorrow.getTime();
+}
 
-  if (oldLevel >= 3) {
-    return {
-      id: phraseId,
-      dueDate: now,
-      difficulty: 5,
-      stability: 21,
-      retrievability: 0.9,
-      lapses: 0,
-      reps: 3,
-      state,
-    };
-  }
+const LEGACY_LEVELS: Pick<ReviewItem, 'stability' | 'retrievability' | 'reps' | 'state'>[] = [
+  { stability: 0.1, retrievability: 0, reps: 0, state: 'new' },
+  { stability: 0.1, retrievability: 0, reps: 1, state: 'learning' },
+  { stability: 7, retrievability: 0.9, reps: 2, state: 'review' },
+  { stability: 21, retrievability: 0.9, reps: 3, state: 'review' },
+];
 
-  if (oldLevel === 1) {
-    return {
-      id: phraseId,
-      dueDate: now,
-      difficulty: 5,
-      stability: 0.1,
-      retrievability: 0,
-      lapses: 0,
-      reps: 1,
-      state,
-    };
-  }
+/** Convierte un nivel de progreso (0-3) en una ficha de repaso. */
+export function migrateFromProgress(phraseId: string, oldLevel: number, due: Date = new Date()): ReviewItem {
+  const level = Math.min(Math.max(Math.trunc(oldLevel) || 0, 0), 3);
+  return { id: phraseId, dueDate: due.toISOString(), difficulty: 5, lapses: 0, ...LEGACY_LEVELS[level] };
+}
 
-  return {
-    id: phraseId,
-    dueDate: now,
-    difficulty: 5,
-    stability: 0.1,
-    retrievability: 0,
-    lapses: 0,
-    reps: 0,
-    state,
-  };
+/**
+ * Crea las fichas que faltan a partir del progreso ya guardado, repartidas en
+ * varios días para no acumular todo hoy. Devuelve el mismo objeto si no falta nada.
+ */
+export function backfillFromProgress(
+  progress: Record<string, number>,
+  items: Record<string, ReviewItem>,
+  now: Date = new Date(),
+): Record<string, ReviewItem> {
+  const missing = Object.entries(progress).filter(([id, level]) => level > 0 && !items[id]?.reps);
+  if (missing.length === 0) return items;
+
+  const result = { ...items };
+  missing.forEach(([id, level], i) => {
+    const due = new Date(now.getTime() + Math.floor(i / BACKFILL_PER_DAY) * DAY_MS);
+    result[id] = migrateFromProgress(id, level, due);
+  });
+  return result;
 }
